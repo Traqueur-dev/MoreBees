@@ -437,7 +437,9 @@ With [Jobs](https://www.spigotmc.org/resources/4216/), a player who harvests a h
 | Bee | Name to declare in the job |
 |-----|----------------------------|
 | Custom bee | `<type>_honeycomb`, for example `redstone-bee_honeycomb` |
-| Vanilla bee | `honeycomb` |
+| Vanilla bee, and every custom bee without its own entry | `honeycomb` |
+
+A comb is paid once: with the entry of its bee when one of the player's jobs has it, else as a normal honeycomb.
 
 ```yaml
 Collect:
@@ -449,7 +451,7 @@ Collect:
     experience: 1.0
 ```
 
-**Limit of Jobs:** it only accepts such a name when the part before the first `-` is a material name. `redstone-bee`, `emerald-bee` and `diamond-bee` work. `gold-bee`, `iron-bee` or `ruby-bee` are refused (`invalid Collect type property`), so their honeycombs cannot be paid. Checked with Jobs 5.2.6.2.
+**Limit of Jobs:** it only accepts such a name when the part before the first `-` is a material name. `redstone-bee`, `emerald-bee` and `diamond-bee` work. `gold-bee`, `iron-bee` or `ruby-bee` are refused (`invalid Collect type property`): do not declare them, their honeycombs are paid as `honeycomb`. Checked with Jobs 5.2.6.2.
 
 ## Creating Custom Hooks
 

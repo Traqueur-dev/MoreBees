@@ -149,7 +149,7 @@ public class ToolsListener implements Listener {
         Bukkit.getScheduler().runTaskLater(this.plugin, () -> this.releasers.remove(player.getUniqueId()), 2L);
     }
 
-    // Runs before BeeListener, which cancels every click on a bee
+    // Runs before BeeListener, which handles food and spawn eggs
     @EventHandler(priority = EventPriority.HIGH)
     public void onEntityInteract(PlayerInteractEntityEvent event) {
         BeeManager beeManager = plugin.getManager(BeeManager.class);

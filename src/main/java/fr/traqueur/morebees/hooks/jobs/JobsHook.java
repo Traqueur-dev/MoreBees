@@ -19,17 +19,26 @@ public class JobsHook implements Hook {
     }
 
     /**
-     * Counts one Jobs action per collected comb: {@code <type>_honeycomb} for a custom bee,
-     * {@code HONEYCOMB} for a vanilla one.
+     * Counts one Jobs action per collected comb: {@code <type>_honeycomb} when a job of the player pays
+     * for it, else {@code HONEYCOMB}. Jobs refuses some custom names, so these bees are paid as vanilla ones.
      */
     public void collectHoneycomb(Player player, Block beehive, BeeType type, int amount) {
         JobsPlayer jobsPlayer = Jobs.getPlayerManager().getJobsPlayer(player);
-        ActionInfo action = type.equals(BeeType.NORMAL)
-                ? new BlockCollectInfo(CMIMaterial.HONEYCOMB, ActionType.COLLECT)
-                : new MoreBeesActionInfo(type);
+        if (jobsPlayer == null) {
+            return;
+        }
+        ActionInfo action = new MoreBeesActionInfo(type);
+        if (!this.isPaid(jobsPlayer, action)) {
+            action = new BlockCollectInfo(CMIMaterial.HONEYCOMB, ActionType.COLLECT);
+        }
         for (int i = 0; i < amount; i++) {
             Jobs.action(jobsPlayer, action, beehive);
         }
+    }
+
+    private boolean isPaid(JobsPlayer jobsPlayer, ActionInfo action) {
+        return jobsPlayer.getJobProgression().stream()
+                .anyMatch(progression -> progression.getJob().getJobInfo(action, progression.getLevel()) != null);
     }
 
 }
