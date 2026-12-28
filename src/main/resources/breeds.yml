@@ -5,6 +5,11 @@ breeds:
   child: emerald-bee
   chance: 1.0
 mutations:
+- parent: normal
+  child: redstone-bee
+  blocks:
+  - REDSTONE_ORE
+  - DEEPSLATE_REDSTONE_ORE
 - parent: redstone-bee
   child: emerald-bee
   blocks:

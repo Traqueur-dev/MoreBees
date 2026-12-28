@@ -2,7 +2,7 @@
 
 There are two ways to get a new bee without a command: breed two bees, or let a bee fly over a block. Both are in `plugins/MoreBees/breeds.yml`.
 
-The file that comes with the plugin has one breed and one mutation, and both start from a custom bee. Players then need a command to get their first one. This complete file changes that:
+This is a complete file:
 
 ```yaml
 breeds:
@@ -18,7 +18,7 @@ mutations:
 
 Run `/morebees reload` after a change. If you have no breed or no mutation, keep the key with an empty list: `breeds: []`.
 
-`normal` is the bee of Minecraft. With this mutation, a wild bee with nectar gives a redstone bee when it flies over redstone ore.
+`normal` is the bee of Minecraft. This mutation comes with the plugin: a wild bee with nectar gives a redstone bee when it flies over redstone ore. If your `breeds.yml` is older than MoreBees 1.4.0, add it yourself, or players need a command to get their first bee.
 
 ## Breeding
 
