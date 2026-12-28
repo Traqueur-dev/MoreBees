@@ -49,6 +49,9 @@ public final class MoreBees extends BeePlugin {
 
         new Metrics(this, BSTATS_PLUGIN_ID);
 
+        // Loading the settings can already log warnings, so the logger comes first.
+        Logger.init(this.getSLF4JLogger(), false);
+
         this.saveDefaultConfig();
         this.reloadConfig();
 
@@ -144,8 +147,12 @@ public final class MoreBees extends BeePlugin {
     }
 
     private <T extends Settings> void loadSettings(String path, Class<T> clazz) {
-        T instance = Structura.load(this.getDataPath().resolve(path), clazz);
-        Settings.register(clazz, instance);
+        try {
+            T instance = Structura.load(this.getDataPath().resolve(path), clazz);
+            Settings.register(clazz, instance);
+        } catch (RuntimeException e) {
+            throw new IllegalStateException("Could not load " + path + ": " + e.getMessage(), e);
+        }
     }
 
     private void saveDefault(String path) {
