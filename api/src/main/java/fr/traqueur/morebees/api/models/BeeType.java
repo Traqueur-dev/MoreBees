@@ -38,15 +38,43 @@ public record BeeType(String type,
     public static final BeeType NORMAL = new BeeType("normal", null, "Bee", List.of(), List.of(), null, null);
 
     public BeeType {
-        if(foods.isEmpty() && !type.equalsIgnoreCase("normal")) {
+        if(foods.isEmpty() && product != null && !type.equalsIgnoreCase("normal")) {
             LOGGER.warn("No foods defined for the bee type {}", type);
         }
-        if(flowers.isEmpty() && !type.equalsIgnoreCase("normal")) {
+        if(flowers.isEmpty() && product != null && !type.equalsIgnoreCase("normal")) {
             LOGGER.warn("No flowers defined for the bee type {}", type);
         }
     }
 
+    /**
+     * Creates the type read for an id that is not in {@code config.yml}.
+     * It only keeps the id, so that saving it again loses nothing, and its bees behave like {@link #NORMAL} ones.
+     *
+     * @param type the id found in the saved data
+     * @return a type for which {@link #isUnknown()} is true
+     */
+    public static BeeType unknown(@NotNull String type) {
+        return new BeeType(type, null, type, List.of(), List.of(), null, null);
+    }
+
+    /**
+     * Tells whether this type is missing from {@code config.yml}: it was renamed or removed after some data was saved.
+     * Such a type has an id but no product: {@link #honey(int, boolean)} and {@link #productItem()} cannot be used.
+     *
+     * @return true if only the id of this type is known
+     */
+    public boolean isUnknown() {
+        return product == null && !this.equals(NORMAL);
+    }
+
+    /**
+     * Builds the additional product of this type.
+     *
+     * @return the item
+     * @throws IllegalStateException if this type is unknown, see {@link #isUnknown()}
+     */
     public @NotNull ItemStack productItem() {
+        this.requireKnown();
         return product.additional().build();
     }
 
@@ -67,7 +95,16 @@ public record BeeType(String type,
         return item;
     }
 
+    /**
+     * Builds the honeycombs, or the honeycomb blocks, of this type.
+     *
+     * @param amount the amount of the stack
+     * @param block  true for blocks, false for combs
+     * @return the item
+     * @throws IllegalStateException if this type is unknown, see {@link #isUnknown()}
+     */
     public @NotNull ItemStack honey(int amount, boolean block) {
+        this.requireKnown();
         if(this.equals(NORMAL)) {
             Material material = block ? Material.HONEYCOMB_BLOCK : Material.HONEYCOMB;
             return ItemStack.of(material, amount);
@@ -86,7 +123,7 @@ public record BeeType(String type,
     public boolean isFood(@NotNull ItemStack item) {
         Material type = item.getType();
 
-        if(this.equals(NORMAL)) {
+        if(this.equals(NORMAL) || this.isUnknown()) {
             return Tag.FLOWERS.isTagged(type);
         }
 
@@ -96,10 +133,16 @@ public record BeeType(String type,
     }
 
     public boolean isFlower(Block block) {
-        if(this.equals(NORMAL)) {
+        if(this.equals(NORMAL) || this.isUnknown()) {
             return Tag.FLOWERS.isTagged(block.getType());
         }
 
        return Util.isValidBlock(block, flowers);
+    }
+
+    private void requireKnown() {
+        if (this.isUnknown()) {
+            throw new IllegalStateException("The bee type '" + type + "' is not in config.yml");
+        }
     }
 }

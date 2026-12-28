@@ -43,14 +43,7 @@ public class BeeManagerImpl implements BeeManager {
         Bukkit.getScheduler().runTask(this.getPlugin(), () -> {
 
             this.registerRecipes();
-
-            for (World world : Bukkit.getWorlds()) {
-                for (Bee bee : world.getEntitiesByClass(Bee.class)) {
-                    this.getBeeTypeFromEntity(bee).ifPresent(beeType -> {
-                        this.patchBee(bee, beeType);
-                    });
-                }
-            }
+            this.patchBees();
         });
     }
 
@@ -167,7 +160,7 @@ public class BeeManagerImpl implements BeeManager {
         PersistentDataContainer data = bee.getPersistentDataContainer();
         Keys.BEE_TYPE.set(data, BeeTypeDataType.INSTANCE, beeType);
 
-        if(!beeType.equals(BeeType.NORMAL)) {
+        if(!beeType.equals(BeeType.NORMAL) && !beeType.isUnknown()) {
             Optional<ModelEngineHook> hookOptional = Hooks.MODEL_ENGINE.get();
             boolean textured = hookOptional.map(hook -> hook.overrideModel(bee, beeType)).orElse(false);
 
@@ -189,6 +182,15 @@ public class BeeManagerImpl implements BeeManager {
         this.replaceGoal(bee, 3, new BeeTemptGoal(this.getPlugin(), bee, 1.25F, beeType::isFood));
     }
 
+    @Override
+    public void patchBees() {
+        for (World world : Bukkit.getWorlds()) {
+            for (Bee bee : world.getEntitiesByClass(Bee.class)) {
+                this.getBeeTypeFromEntity(bee).ifPresent(beeType -> this.patchBee(bee, beeType));
+            }
+        }
+    }
+
     // A bee is patched several times (spawn, chunk load, breeding): the goal of the previous patch must not stay.
     private void replaceGoal(Bee bee, int priority, Goal<@NotNull Bee> goal) {
         Bukkit.getMobGoals().removeGoal(bee, goal.getKey());
@@ -197,6 +199,13 @@ public class BeeManagerImpl implements BeeManager {
 
     @Override
     public @NotNull BeeType computeChildType(@NotNull BeeType mother, @NotNull BeeType father) {
+        if (mother.isUnknown()) {
+            return father.isUnknown() ? BeeType.NORMAL : father;
+        }
+        if (father.isUnknown()) {
+            return mother;
+        }
+
         List<String> parentsIds = new ArrayList<>();
         parentsIds.add(mother.type());
         parentsIds.add(father.type());
@@ -236,9 +245,10 @@ public class BeeManagerImpl implements BeeManager {
 
     @Override
     public void mutate(Bee bee, Mutation mutation, Location to) {
-        bee.setHasNectar(false);
-        to.getBlock().setType(Material.AIR);
+        // Without a child to give, the bee keeps its nectar and the block stays
         this.getPlugin().getSettings(GlobalSettings.class).getBeeType(mutation.child()).ifPresent(beeType -> {
+            bee.setHasNectar(false);
+            to.getBlock().setType(Material.AIR);
             to.getWorld().dropItem(to, beeType.egg());
         });
     }

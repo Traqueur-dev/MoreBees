@@ -54,6 +54,7 @@ public interface BeeManager extends Manager {
      * Patches a bee with the specified BeeType.
      * <p>
      * Patch a bee to apply all goals and properties of the BeeType to the bee.
+     * With an unknown type, the bee gets the goals of a normal one and keeps its name and its model.
      * </p>
      * @param bee the bee to patch
      * @param beeType the BeeType to apply to the bee
@@ -61,7 +62,13 @@ public interface BeeManager extends Manager {
     void patchBee(Bee bee, @NotNull BeeType beeType);
 
     /**
+     * Patches every loaded bee again with its own type, so that it follows the current settings.
+     */
+    void patchBees();
+
+    /**
      * Computes the child type of bee based on its parents' types.
+     * The child never gets an unknown type: it gets the one of the other parent, or the normal one.
      *
      * @param mother the BeeType of the mother
      * @param father the BeeType of the father
@@ -79,6 +86,7 @@ public interface BeeManager extends Manager {
 
     /**
      * Mutates a bee to a new location with the specified mutation.
+     * Nothing happens if the child of the mutation is not in the settings.
      *
      * @param bee the bee to mutate
      * @param mutation the mutation to apply

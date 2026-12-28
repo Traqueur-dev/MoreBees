@@ -89,7 +89,7 @@ public class BeehiveImpl implements Beehive {
             PersistentDataContainer container = itemMeta.getPersistentDataContainer();
             Keys.BEEHIVE.set(container, BeehiveDataType.INSTANCE, this);
             List<String> additionalLore = BeePlugin.getPlugin(BeePlugin.class).getSettings(GlobalSettings.class).beehiveLore();
-            if(!this.upgrade.equals(Upgrade.NONE) && additionalLore != null) {
+            if(!this.upgrade.equals(Upgrade.NONE) && !this.upgrade.isUnknown() && additionalLore != null) {
                 itemMeta.lore(Util.parseLore(additionalLore, this.upgrade.formatters()));
             }
         });

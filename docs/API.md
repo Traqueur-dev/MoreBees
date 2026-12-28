@@ -203,6 +203,14 @@ void patchBee(Bee bee, BeeType beeType)
 - Applies custom name or model
 - Updates AI goals (food, pollination)
 
+With an [unknown type](#unknown-types), the bee keeps its name and its model and gets the goals of a normal bee.
+
+```java
+void patchBees()
+```
+
+**Description:** Patches every loaded bee again with its own type. `/morebees reload` calls it.
+
 **Example:**
 ```java
 // Transform vanilla bee to custom type
@@ -225,6 +233,7 @@ BeeType computeChildType(BeeType mother, BeeType father)
 **Returns:**
 - Configured child type (if breed rule matches and succeeds)
 - Random parent type (fallback)
+- Never an unknown type: the type of the other parent, or `BeeType.NORMAL`
 
 **Example:**
 ```java
@@ -271,6 +280,8 @@ void mutate(Bee bee, Mutation mutation, Location location)
 - Remove nectar from bee
 - Destroy block at location
 - Drop mutation result egg
+
+Nothing happens if the child type is not in `config.yml`.
 
 **Example:**
 ```java
@@ -540,9 +551,12 @@ void loadBeehive(org.bukkit.block.Beehive beehiveState, Stream<Entity> nearbyEnt
 
 // Do it for every hive whose icon can be in this chunk
 void loadBeehives(Chunk chunk)
+
+// Do it for every hive of the loaded chunks
+void loadBeehives()
 ```
 
-**Description:** Check the upgrade icons: create the missing one, remove the extra ones, turn it like the hive.
+**Description:** Check the upgrade icons: create the missing one, remove the extra ones, turn it like the hive. The icon of an unknown upgrade is left as it is.
 
 **Note:** Called automatically by the plugin.
 
@@ -567,6 +581,7 @@ public record BeeType(
     public static final BeeType NORMAL = ...;
 
     // Methods
+    boolean isUnknown();
     ItemStack egg();
     ItemStack productItem();
     ItemStack honey(int amount, boolean block);
@@ -606,6 +621,16 @@ boolean canEat = beeType.isFood(itemStack);
 
 // Check if block is flower
 boolean canPollinate = beeType.isFlower(block);
+```
+
+#### Unknown Types
+
+The saved data can hold a type that is no longer in `config.yml`. You then get a `BeeType` that only has its id, and `isUnknown()` returns `true`. Saving it again keeps the id. It has no product: `honey()` and `productItem()` throw an `IllegalStateException`.
+
+```java
+beeManager.getBeeTypeFromEntity(bee)
+    .filter(type -> !type.isUnknown())
+    .ifPresent(type -> player.getInventory().addItem(type.honey(1, false)));
 ```
 
 #### Product Record
@@ -791,6 +816,7 @@ public record Upgrade(
 ) {
     public static final Upgrade NONE = ...;
 
+    boolean isUnknown();
     Formatter[] formatters(); // %max-bees%, %production-multiplier%, %produce-blocks%
     ItemStack build();
 }
@@ -808,6 +834,8 @@ settings.getUpgrade("level-1").ifPresent(upgrade -> {
     ItemStack item = upgrade.build();
 });
 ```
+
+`isUnknown()` returns `true` for the upgrade of a hive or an item that is no longer in `upgrades.yml`. It keeps its id and has no effect. It has no item: `build()` throws an `IllegalStateException`. Do not replace it in a hive, the player would lose it.
 
 ## Configuration System
 

@@ -41,13 +41,16 @@ public class UpgradesManagerImpl implements UpgradesManager {
     public UpgradesManagerImpl() {
         this.getPlugin().registerListener(new UpgradesListener(this.getPlugin()));
 
-        Bukkit.getScheduler().runTask(this.getPlugin(),() -> {
-            for (World world : Bukkit.getWorlds()) {
-                for (Chunk loadedChunk : world.getLoadedChunks()) {
-                    this.loadBeehives(loadedChunk, block -> true);
-                }
+        Bukkit.getScheduler().runTask(this.getPlugin(), () -> this.loadBeehives());
+    }
+
+    @Override
+    public void loadBeehives() {
+        for (World world : Bukkit.getWorlds()) {
+            for (Chunk loadedChunk : world.getLoadedChunks()) {
+                this.loadBeehives(loadedChunk, block -> true);
             }
-        });
+        }
     }
 
     @Override
@@ -90,7 +93,7 @@ public class UpgradesManagerImpl implements UpgradesManager {
 
     @Override
     public ItemDisplay createUpgradeDisplay(Block beehiveBlock, Upgrade upgrade) {
-        if (upgrade.equals(Upgrade.NONE)) {
+        if (upgrade.equals(Upgrade.NONE) || upgrade.isUnknown()) {
             return null;
         }
 
@@ -153,6 +156,14 @@ public class UpgradesManagerImpl implements UpgradesManager {
             Upgrade upgrade = beehive.getUpgrade();
             if (upgrade.equals(Upgrade.NONE)) {
                 icons.forEach(Entity::remove);
+                return;
+            }
+
+            // The upgrade was removed from the settings, put back or changed since the last save
+            if (beehiveState.getMaxEntities() != upgrade.maxBees()) {
+                beehiveManager.saveBeehiveToBlock(block, beehive);
+            }
+            if (upgrade.isUnknown()) {
                 return;
             }
 

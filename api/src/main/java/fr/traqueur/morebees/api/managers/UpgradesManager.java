@@ -33,7 +33,7 @@ public interface UpgradesManager extends Manager {
      *
      * @param beehiveBlock the block representing the beehive
      * @param upgrade      the upgrade to display
-     * @return an ItemDisplay representing the upgrade
+     * @return an ItemDisplay representing the upgrade, or null if there is no upgrade or if it is unknown
      */
     ItemDisplay createUpgradeDisplay(Block beehiveBlock, Upgrade upgrade);
 
@@ -47,6 +47,7 @@ public interface UpgradesManager extends Manager {
     /**
      * Makes sure a beehive with an upgrade has exactly one icon, facing the same way as the hive, and removes the
      * extra ones. Does nothing while the entities of the chunk where the icon sits are not loaded.
+     * The icon of an unknown upgrade is left as it is.
      *
      * @param beehiveState the Beehive state to load
      * @param entities     the entities around the beehive, the icon can be in the next chunk
@@ -60,4 +61,9 @@ public interface UpgradesManager extends Manager {
      * @param chunk the chunk whose entities are loaded
      */
     void loadBeehives(Chunk chunk);
+
+    /**
+     * Loads every beehive of the loaded chunks, so that they follow the current settings.
+     */
+    void loadBeehives();
 }

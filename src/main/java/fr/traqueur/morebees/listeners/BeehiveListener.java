@@ -140,6 +140,9 @@ public class BeehiveListener implements Listener {
             Map<BeeType, Integer> honeyCombCounts = new HashMap<>(beehive.getHoneyCombCounts());
             for (Map.Entry<BeeType, Integer> beeTypeIntegerEntry : honeyCombCounts.entrySet()) {
                 BeeType beeType = beeTypeIntegerEntry.getKey();
+                if (beeType.isUnknown()) {
+                    continue; // Its item cannot be built: the honey stays in the hive
+                }
                 int count = beeTypeIntegerEntry.getValue();
                 this.collectForType(beeType, count, beehive, event.getClickedBlock(), event.getPlayer());
             }

@@ -8,6 +8,7 @@ import fr.traqueur.morebees.api.settings.GlobalSettings;
 import fr.traqueur.morebees.api.settings.ItemStackWrapper;
 import fr.traqueur.morebees.api.settings.UpgradeSettings;
 import fr.traqueur.structura.api.Structura;
+import fr.traqueur.structura.exceptions.StructuraException;
 import org.bukkit.Material;
 import org.junit.jupiter.api.Test;
 import org.yaml.snakeyaml.Yaml;
@@ -25,6 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -72,6 +74,26 @@ class BundledConfigurationTest {
             assertTrue(upgrade.maxBees() > 0, upgrade.id());
             assertTrue(upgrade.productionMultiplier() > 0, upgrade.id());
         }
+    }
+
+    // BeeType and Upgrade tell the ids missing from the files by these two fields.
+    @Test
+    void theProductOfABeeAndTheItemOfAnUpgradeAreRequired() {
+        assertThrows(StructuraException.class, () -> Structura.parse("""
+                type: iron-bee
+                display-name: Iron Bee
+                foods: [IRON_INGOT]
+                flowers: [IRON_BLOCK]
+                """, BeeType.class));
+        assertThrows(StructuraException.class, () -> Structura.parse("""
+                id: level-1
+                max-bees: 3
+                production-multiplier: 1.5
+                produce-blocks: false
+                """, Upgrade.class));
+
+        assertTrue(globalSettings().bees().stream().noneMatch(BeeType::isUnknown));
+        assertTrue(upgradeSettings().upgrades().stream().noneMatch(Upgrade::isUnknown));
     }
 
     @Test
