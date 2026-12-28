@@ -1,8 +1,8 @@
 package fr.traqueur.morebees.commands;
 
-import fr.traqueur.commands.api.arguments.Arguments;
-import fr.traqueur.commands.spigot.Command;
-import fr.traqueur.morebees.api.BeePlugin;
+import fr.traqueur.commands.command.CommandContext;
+import fr.traqueur.commands.command.CommandDefinition;
+import fr.traqueur.commands.command.Parameter;
 import fr.traqueur.morebees.api.Messages;
 import fr.traqueur.morebees.api.models.Tool;
 import fr.traqueur.morebees.api.util.Formatter;
@@ -10,34 +10,28 @@ import fr.traqueur.morebees.api.util.Util;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
-public class ToolCommand extends Command<@NotNull BeePlugin> {
-    /**
-     * The constructor of the command.
-     *
-     * @param plugin The plugin that owns the command.
-     */
-    public ToolCommand(BeePlugin plugin) {
-        super(plugin, "tool");
+public class ToolCommand extends CommandDefinition<CommandSender> {
 
-        this.setPermission("morebees.command.tool");
-        this.setDescription(Messages.TOOL_COMMAND_DESC.raw());
+    private final Parameter<Player> player = this.required("player", Player.class);
+    private final Parameter<Tool> tool = this.required("tool", Tool.class);
 
-        this.addArgs("player", Player.class, "tool", Tool.class);
+    public ToolCommand() {
+        super("tool");
+
+        this.permission("morebees.command.tool");
+        this.description(Messages.TOOL_COMMAND_DESC.raw());
     }
 
     @Override
-    public void execute(CommandSender sender, Arguments arguments) {
-        Player targetPlayer = arguments.get("player");
+    protected void execute(CommandContext<CommandSender> context) {
+        Player targetPlayer = context.get(this.player);
+        Tool type = context.get(this.tool);
 
-        Tool tool = arguments.get("tool");
-        ItemStack stack = tool.itemStack(List.of());
+        Util.giveItem(targetPlayer, type.itemStack(List.of()));
 
-        Util.giveItem(targetPlayer, stack);
-
-        Messages.TOOL_COMMAND_SUCCESS.send(sender, Formatter.all("player", targetPlayer.getName(), "tool", tool.name()));
+        Messages.TOOL_COMMAND_SUCCESS.send(context.sender(), Formatter.all("player", targetPlayer.getName(), "tool", type.name()));
     }
 }

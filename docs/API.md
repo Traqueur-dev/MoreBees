@@ -73,7 +73,7 @@ BeePlugin plugin = JavaPlugin.getPlugin(BeePlugin.class);
 <T extends Settings> T getSettings(Class<T> settingsClass)
 
 // Get command manager
-CommandManager<BeePlugin> getCommandManager()
+CommandManager<CommandSender> getCommandManager()
 
 // Get recipes API
 RecipesAPI getRecipesAPI()

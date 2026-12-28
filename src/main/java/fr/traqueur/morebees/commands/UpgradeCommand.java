@@ -1,8 +1,8 @@
 package fr.traqueur.morebees.commands;
 
-import fr.traqueur.commands.api.arguments.Arguments;
-import fr.traqueur.commands.spigot.Command;
-import fr.traqueur.morebees.api.BeePlugin;
+import fr.traqueur.commands.command.CommandContext;
+import fr.traqueur.commands.command.CommandDefinition;
+import fr.traqueur.commands.command.Parameter;
 import fr.traqueur.morebees.api.Messages;
 import fr.traqueur.morebees.api.models.Upgrade;
 import fr.traqueur.morebees.api.util.Formatter;
@@ -10,31 +10,26 @@ import fr.traqueur.morebees.api.util.Util;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-import org.jetbrains.annotations.NotNull;
 
-public class UpgradeCommand extends Command<@NotNull BeePlugin> {
-    /**
-     * The constructor of the command.
-     *
-     * @param plugin The plugin that owns the command.
-     */
-    public UpgradeCommand(BeePlugin plugin) {
-        super(plugin, "upgrade");
+public class UpgradeCommand extends CommandDefinition<CommandSender> {
 
-        this.setPermission("morebees.command.upgrade");
-        this.setDescription(Messages.UPGRADE_COMMAND_DESC.raw());
+    private final Parameter<Player> player = this.required("player", Player.class);
+    private final Parameter<Upgrade> upgrade = this.required("upgrade", Upgrade.class);
 
-        this.addArgs("player", Player.class, "upgrade", Upgrade.class);
+    public UpgradeCommand() {
+        super("upgrade");
+
+        this.permission("morebees.command.upgrade");
+        this.description(Messages.UPGRADE_COMMAND_DESC.raw());
     }
 
     @Override
-    public void execute(CommandSender sender, Arguments arguments) {
-        Player targetPlayer = arguments.get("player");
-        Upgrade upgrade = arguments.get("upgrade");
-        ItemStack stack = upgrade.build();
+    protected void execute(CommandContext<CommandSender> context) {
+        Player targetPlayer = context.get(this.player);
+        Upgrade toGive = context.get(this.upgrade);
 
-        Util.giveItem(targetPlayer, stack);
+        Util.giveItem(targetPlayer, toGive.build());
 
-        Messages.UPGRADE_COMMAND_SUCCESS.send(sender, Formatter.all("player", targetPlayer.getName(), "upgrade", upgrade.id()));
+        Messages.UPGRADE_COMMAND_SUCCESS.send(context.sender(), Formatter.all("player", targetPlayer.getName(), "upgrade", toGive.id()));
     }
 }

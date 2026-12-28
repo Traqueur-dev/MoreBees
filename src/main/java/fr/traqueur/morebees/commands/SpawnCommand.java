@@ -1,7 +1,8 @@
 package fr.traqueur.morebees.commands;
 
-import fr.traqueur.commands.api.arguments.Arguments;
-import fr.traqueur.commands.spigot.Command;
+import fr.traqueur.commands.command.CommandContext;
+import fr.traqueur.commands.command.CommandDefinition;
+import fr.traqueur.commands.command.Parameter;
 import fr.traqueur.morebees.api.BeePlugin;
 import fr.traqueur.morebees.api.Messages;
 import fr.traqueur.morebees.api.managers.BeeManager;
@@ -12,40 +13,35 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.event.entity.CreatureSpawnEvent;
-import org.jetbrains.annotations.NotNull;
 
-import java.util.Optional;
+public class SpawnCommand extends CommandDefinition<CommandSender> {
 
-public class SpawnCommand extends Command<@NotNull BeePlugin> {
+    private final BeePlugin plugin;
+    private final Parameter<BeeType> beeType = this.required("beetype", BeeType.class);
+    private final Parameter<Boolean> baby = this.optional("baby", Boolean.class, false);
+    private final Parameter<Boolean> nectar = this.optional("nectar", Boolean.class, false);
 
     public SpawnCommand(BeePlugin plugin) {
-        super(plugin, "spawn");
+        super("spawn");
+        this.plugin = plugin;
 
-        this.setPermission("morebees.command.spawn");
-        this.setDescription(Messages.SPAWN_COMMAND_DESC.raw());
-
-        this.addArgs("beetype", BeeType.class);
-        this.addOptionalArgs("baby", Boolean.class);
-        this.addOptionalArgs("nectar", Boolean.class);
-        this.setGameOnly(true);
+        this.permission("morebees.command.spawn");
+        this.description(Messages.SPAWN_COMMAND_DESC.raw());
+        this.senderType(Player.class);
     }
 
     @Override
-    public void execute(CommandSender sender, Arguments arguments) {
-        BeeType beeType = arguments.get("beetype");
-        Player player = (Player) sender;
-        Optional<Boolean> babyOptional = arguments.getOptional("baby");
-        Optional<Boolean> nectarOptional = arguments.getOptional("nectar");
-        boolean nectar = nectarOptional.orElse(false);
-        boolean baby = babyOptional.orElse(false);
+    protected void execute(CommandContext<CommandSender> context) {
+        Player player = (Player) context.sender();
+        BeeType type = context.get(this.beeType);
 
-        BeeManager beeManager = getPlugin().getManager(BeeManager.class);
+        BeeManager beeManager = this.plugin.getManager(BeeManager.class);
 
-        if (!beeManager.spawnBee(player.getLocation(), beeType, CreatureSpawnEvent.SpawnReason.COMMAND, baby, nectar)) {
+        if (!beeManager.spawnBee(player.getLocation(), type, CreatureSpawnEvent.SpawnReason.COMMAND, context.get(this.baby), context.get(this.nectar))) {
             // Same text as the vanilla /summon command, translated by the client
-            sender.sendMessage(Component.translatable("commands.summon.failed", NamedTextColor.RED));
+            player.sendMessage(Component.translatable("commands.summon.failed", NamedTextColor.RED));
             return;
         }
-        Messages.SPAWN_COMMAND_SUCCESS.send(sender, Formatter.format("beetype", beeType.displayName()));
+        Messages.SPAWN_COMMAND_SUCCESS.send(player, Formatter.format("beetype", type.displayName()));
     }
 }

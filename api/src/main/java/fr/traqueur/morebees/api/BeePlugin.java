@@ -1,15 +1,15 @@
 package fr.traqueur.morebees.api;
 
-import fr.traqueur.commands.spigot.CommandManager;
+import fr.traqueur.commands.CommandManager;
 import fr.traqueur.morebees.api.settings.Settings;
 import fr.traqueur.morebees.api.settings.SettingsProvider;
 import fr.traqueur.recipes.api.RecipeLoader;
 import fr.traqueur.recipes.api.RecipesAPI;
+import org.bukkit.command.CommandSender;
 import org.bukkit.event.Listener;
 import org.bukkit.plugin.RegisteredServiceProvider;
 import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.NoSuchElementException;
 
@@ -28,7 +28,7 @@ public abstract class BeePlugin extends JavaPlugin implements ManagerProvider, S
      *
      * @return the command manager
      */
-    public abstract CommandManager<@NotNull BeePlugin> getCommandManager();
+    public abstract CommandManager<CommandSender> getCommandManager();
 
     /**
      * Retrieves the {@link RecipesAPI} instance for this plugin.

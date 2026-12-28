@@ -27,7 +27,8 @@ allprojects {
         compileOnly("io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT")
 
         // Runtime libraries — resolved at runtime by MoreBeesLoader (see plugin.yml `libraries:`).
-        compileOnly("fr.traqueur.commands:platform-spigot:5.1.1")
+        compileOnly("dev.traqueur.commands:platform-bukkit:6.0.0")
+        compileOnly("dev.traqueur.commands:addon-brigadier:6.0.0")
         compileOnly("fr.traqueur:recipesapi:3.2.1")
         compileOnly("fr.traqueur.structura:structura-core:2.0.0")
 

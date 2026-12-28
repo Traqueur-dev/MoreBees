@@ -1,26 +1,28 @@
 package fr.traqueur.morebees.commands;
 
-import fr.traqueur.commands.api.arguments.Arguments;
-import fr.traqueur.commands.spigot.Command;
+import fr.traqueur.commands.command.CommandContext;
+import fr.traqueur.commands.command.CommandDefinition;
 import fr.traqueur.morebees.api.BeePlugin;
 import fr.traqueur.morebees.api.Messages;
 import org.bukkit.command.CommandSender;
-import org.jetbrains.annotations.NotNull;
 
-public class ReloadCommand extends Command<@NotNull BeePlugin> {
+public class ReloadCommand extends CommandDefinition<CommandSender> {
+
+    private final BeePlugin plugin;
 
     public ReloadCommand(BeePlugin plugin) {
-        super(plugin, "reload");
+        super("reload");
+        this.plugin = plugin;
 
-        this.setPermission("morebees.command.reload");
-        this.setDescription(Messages.RELOAD_COMMAND_DESC.raw());
+        this.permission("morebees.command.reload");
+        this.description(Messages.RELOAD_COMMAND_DESC.raw());
     }
 
     @Override
-    public void execute(CommandSender sender, Arguments arguments) {
-        this.getPlugin().reloadConfig();
+    protected void execute(CommandContext<CommandSender> context) {
+        this.plugin.reloadConfig();
 
-        this.getPlugin().reloadRecipes();
-        Messages.RELOAD_SUCCESS.send(sender);
+        this.plugin.reloadRecipes();
+        Messages.RELOAD_SUCCESS.send(context.sender());
     }
 }
