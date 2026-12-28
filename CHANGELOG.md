@@ -8,6 +8,7 @@ The changes of MoreBees that matter to a server or to a plugin that uses the API
 
 - **Minecraft 1.21.4 or newer is required.** Older servers refuse to load the plugin.
 - **Recipe files have a new format.** Old files are refused, with a message that names the file. If you never changed them, delete the `recipes/` folder and restart: MoreBees creates it again. If you did, rewrite them with the [recipe documentation](https://github.com/Traqueur-dev/MoreBees/blob/main/docs/recipes.md#files-from-morebees-13-or-older).
+- The first harvest of an old hive can be big: it gives once all the honeycombs that were never removed from it.
 - Players have to unlock the recipes again in the recipe book.
 - Bee type and upgrade ids used in commands can only contain letters, digits and `_ - . +`.
 - If your permission plugin ignores the child permissions of `plugin.yml`, also give `morebees.command.help` to the players who use a subcommand.
@@ -32,10 +33,14 @@ The changes of MoreBees that matter to a server or to a plugin that uses the API
 - A message missing from `messages.yml` uses its default text, and the other messages are kept.
 - One mistake in a bee, a recipe or a hook no longer stops the whole plugin.
 - Honey blocks can be crafted anywhere in the grid, and in the inventory.
+- An explosion or a fire drops the upgrade of a hive.
+- One click does one thing: sneaking with shears on an upgraded hive takes the upgrade off, without a harvest.
 - `debug` is off by default.
+- The [documentation](https://github.com/Traqueur-dev/MoreBees/blob/main/docs/README.md) is rewritten, with one page per task.
 
 ### Fixed
 
+- A harvest did not remove the honeycombs from the hive, so the next one gave them again.
 - Other plugins can refuse a click, a spawn or a mutation, and nothing is lost.
 - With a recent version of Oraxen, bees were removed from the world.
 - Catching a bee with stacked jars or boxes copied it into the whole stack.
@@ -49,6 +54,7 @@ The changes of MoreBees that matter to a server or to a plugin that uses the API
 
 ### For developers
 
+- Compile your plugin again: some methods and records have changed, see below.
 - The API is on Maven Central: `dev.traqueur.morebees:api`. See the [API documentation](https://github.com/Traqueur-dev/MoreBees/blob/main/docs/api-getting-started.md).
 - `getRecipesAPI()` and `getCommandManager()` use RecipesAPI 4 and CommandsAPI 6.
 - `fr.traqueur.morebees.api.Logger` is removed. Use the logger of your plugin.
