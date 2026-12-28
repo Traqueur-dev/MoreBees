@@ -14,8 +14,10 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Cancellable;
+import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.event.entity.EntityBreedEvent;
@@ -27,7 +29,7 @@ import org.bukkit.inventory.ItemStack;
 
 import java.util.Optional;
 
-public class BeeListener extends InteractListener {
+public class BeeListener implements Listener {
 
     private final BeePlugin plugin;
 
@@ -35,9 +37,12 @@ public class BeeListener extends InteractListener {
         this.plugin = plugin;
     }
 
-    @Override
-    protected void handleInteract(PlayerInteractEvent event, Denial denial) {
-        if (denial.any() || event.getAction() != Action.RIGHT_CLICK_BLOCK) {
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onInteract(PlayerInteractEvent event) {
+        if (event.useInteractedBlock() == Event.Result.DENY || event.useItemInHand() == Event.Result.DENY) {
+            return;
+        }
+        if (event.getAction() != Action.RIGHT_CLICK_BLOCK) {
             return;
         }
 

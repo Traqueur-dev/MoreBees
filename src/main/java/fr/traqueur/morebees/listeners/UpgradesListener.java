@@ -11,8 +11,10 @@ import org.bukkit.GameMode;
 import org.bukkit.block.Block;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
+import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
@@ -24,7 +26,7 @@ import java.util.Arrays;
 import java.util.Optional;
 import java.util.UUID;
 
-public class UpgradesListener extends InteractListener {
+public class UpgradesListener implements Listener {
 
     private final BeePlugin plugin;
 
@@ -32,9 +34,9 @@ public class UpgradesListener extends InteractListener {
         this.plugin = plugin;
     }
 
-    @Override
-    protected void handleInteract(PlayerInteractEvent event, Denial denial) {
-        if (denial.block()) return;
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onInteract(PlayerInteractEvent event) {
+        if (event.useInteractedBlock() == Event.Result.DENY) return;
         UpgradesManager upgradesManager = this.plugin.getManager(UpgradesManager.class);
         BeehiveManager beehiveManager = this.plugin.getManager(BeehiveManager.class);
         if(event.getHand() != EquipmentSlot.HAND) return;
@@ -78,7 +80,7 @@ public class UpgradesListener extends InteractListener {
             return;
         }
 
-        if (denial.item()) return;
+        if (event.useItemInHand() == Event.Result.DENY) return;
 
         ItemStack upgradeItem = event.getItem();
         upgradesManager.getUpgradeFromItem(upgradeItem).ifPresent(toAdd -> {

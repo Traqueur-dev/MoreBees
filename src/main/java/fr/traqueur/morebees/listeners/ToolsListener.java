@@ -14,8 +14,10 @@ import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Bee;
 import org.bukkit.entity.Player;
+import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
 import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
@@ -24,7 +26,7 @@ import org.bukkit.inventory.ItemStack;
 
 import java.util.*;
 
-public class ToolsListener extends InteractListener {
+public class ToolsListener implements Listener {
 
     private final BeePlugin plugin;
     private final Set<UUID> catchers;
@@ -34,9 +36,15 @@ public class ToolsListener extends InteractListener {
         this.catchers = new HashSet<>();
     }
 
-    @Override
-    protected void handleInteract(PlayerInteractEvent event, Denial denial) {
-        if (denial.any() || event.getHand() != EquipmentSlot.HAND) {
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onInteract(PlayerInteractEvent event) {
+        if (event.getHand() != EquipmentSlot.HAND) {
+            return;
+        }
+
+        // The block of a click in the air is always denied, so it only counts when there is one
+        boolean blockDenied = event.getClickedBlock() != null && event.useInteractedBlock() == Event.Result.DENY;
+        if (blockDenied || event.useItemInHand() == Event.Result.DENY) {
             return;
         }
 

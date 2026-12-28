@@ -20,6 +20,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockDropItemEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
@@ -33,7 +34,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-public class BeehiveListener extends InteractListener {
+public class BeehiveListener implements Listener {
 
     private final BeePlugin plugin;
 
@@ -112,9 +113,9 @@ public class BeehiveListener extends InteractListener {
         }, 1L);
     }
 
-    @Override
-    protected void handleInteract(PlayerInteractEvent event, Denial denial) {
-        if(denial.any()) return;
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onPlayerInteractEvent(PlayerInteractEvent event) {
+        if(event.useInteractedBlock() == Event.Result.DENY || event.useItemInHand() == Event.Result.DENY) return;
         if(event.getClickedBlock() == null) return;
         if(event.getHand() != EquipmentSlot.HAND) return;
         if(event.getAction() != Action.RIGHT_CLICK_BLOCK) return;
