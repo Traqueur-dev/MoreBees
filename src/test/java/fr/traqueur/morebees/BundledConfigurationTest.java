@@ -18,6 +18,7 @@ import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -150,18 +151,15 @@ class BundledConfigurationTest {
             Map<String, Object> file = yaml("/recipes/" + recipe + ".yml");
             List<String> items = new ArrayList<>();
             items.add((String) ((Map<String, Object>) file.get("result")).get("item"));
-            ((List<Map<String, Object>>) file.get("ingredients"))
-                    .forEach(ingredient -> items.add((String) ingredient.get("item")));
+            items.addAll(((Map<String, String>) file.get("ingredients")).values());
 
             for (String item : items) {
-                String[] parts = item.split(":", 2);
-                switch (parts[0]) {
-                    case "material" -> assertMaterial(parts[1]);
-                    case "morebees" -> assertTrue(
-                            tools.contains(parts[1].toUpperCase()) || upgrades.getUpgrade(parts[1]).isPresent(),
+                if (item.startsWith("morebees:")) {
+                    String id = item.substring("morebees:".length());
+                    assertTrue(tools.contains(id.toUpperCase(Locale.ROOT)) || upgrades.getUpgrade(id).isPresent(),
                             recipe + " refers to an unknown item: " + item);
-                    case "tag" -> assertFalse(parts[1].isBlank(), recipe);
-                    default -> throw new AssertionError(recipe + " uses an unexpected item id: " + item);
+                } else if (!item.startsWith("#")) {
+                    assertMaterial(item.toUpperCase(Locale.ROOT));
                 }
             }
         }

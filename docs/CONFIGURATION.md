@@ -10,6 +10,7 @@ Complete reference for all MoreBees configuration files with examples and best p
 - [upgrades.yml](#upgradesyml)
 - [messages.yml](#messagesyml)
 - [ItemStackWrapper Format](#itemstackwrapper-format)
+- [Recipe files](#recipe-files)
 - [Advanced Configuration](#advanced-configuration)
 
 ## Configuration Files Overview
@@ -23,7 +24,7 @@ MoreBees uses four YAML configuration files:
 | `upgrades.yml` | Beehive upgrade definitions     | Yes            |
 | `messages.yml` | Translatable messages           | Yes            |
 
-Crafting recipes are in the `recipes/` folder.
+Crafting recipes are in the `recipes/` folder, see [Recipe files](#recipe-files).
 
 All files support:
 - **MiniMessage** color/formatting tags
@@ -738,6 +739,43 @@ lore:
 model-id: 2001
 ```
 
+## Recipe files
+
+Each file of the `recipes/` folder is one recipe. MoreBees creates the folder with the recipes of the tools and of the upgrades. You can change them, or add your own files:
+
+```yaml
+type: shaped
+pattern:
+  - "###"
+  - "#H#"
+  - "###"
+ingredients:
+  "#": "#planks"
+  H: honeycomb
+result:
+  item: "morebees:BEE_BOX"
+  amount: 1
+```
+
+| Item                          | How to write it                     |
+|-------------------------------|-------------------------------------|
+| A vanilla item                | `honeycomb`                         |
+| A tag (ingredients only)      | `"#planks"`                         |
+| A tool                        | `morebees:BEE_BOX`, `morebees:BEE_JAR` |
+| An upgrade                    | `morebees:` and its id: `morebees:level-1` |
+| An item of another plugin     | `itemsadder:namespace:item_id`, `nexo:item_id`, `oraxen:item_id` |
+
+A wrong file is skipped, and the console says which field to fix. The other recipes still work. `/morebees reload` reads the files again.
+
+The [RecipesAPI documentation](https://github.com/Traqueur-Dev/RecipesAPI/blob/main/docs/files.md) lists the other types of recipes and all the fields.
+
+### Files from MoreBees 1.3 or older
+
+The format of the recipe files changed. The old files are not read any more, and the console names each of them.
+
+- If you never changed them, delete the `recipes/` folder and restart the server: MoreBees creates it again.
+- If you changed them, rewrite them with the new format. The [migration guide of RecipesAPI](https://github.com/Traqueur-Dev/RecipesAPI/blob/main/MIGRATING.md#recipe-files) shows each change.
+
 ## Advanced Configuration
 
 ### MiniMessage Tags
@@ -796,7 +834,7 @@ material: "item_id"
 
 **Note:** Custom items require the respective plugin installed.
 
-**In recipe files** (`recipes/` folder), custom items need a prefix: `itemsadder:namespace:item_id` or `oraxen:item_id`. There is no Nexo prefix. `itemsadder:` works for ingredients only, not for the result.
+**In recipe files** (`recipes/` folder), custom items need a prefix: `itemsadder:namespace:item_id`, `nexo:item_id` or `oraxen:item_id`. It works for the ingredients and for the result.
 
 ### Configuration Tips
 

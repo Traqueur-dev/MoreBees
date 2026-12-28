@@ -1,8 +1,8 @@
-type: CRAFTING_SHAPED
+type: shaped
 
 group: beetools
 
-category: MISC
+category: misc
 
 pattern:
   - "###"
@@ -14,7 +14,5 @@ result:
   amount: 1
 
 ingredients:
-  - item: "tag:planks"
-    sign: '#'
-  - item: "material:HONEYCOMB"
-    sign: 'H'
+  "#": "#planks"
+  H: "honeycomb"

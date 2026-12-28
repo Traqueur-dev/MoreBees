@@ -20,9 +20,8 @@ import fr.traqueur.morebees.goals.BeeTemptGoal;
 import fr.traqueur.morebees.hooks.Hooks;
 import fr.traqueur.morebees.hooks.modelengine.ModelEngineHook;
 import fr.traqueur.morebees.listeners.BeeListener;
-import fr.traqueur.recipes.api.RecipeType;
-import fr.traqueur.recipes.impl.domains.ItemRecipe;
-import fr.traqueur.recipes.impl.domains.recipes.RecipeBuilder;
+import fr.traqueur.recipes.api.Ingredient;
+import fr.traqueur.recipes.api.RecipesAPI;
 import net.kyori.adventure.text.Component;
 import org.bukkit.*;
 import org.bukkit.block.Block;
@@ -88,40 +87,25 @@ public class BeeManagerImpl implements BeeManager {
         ItemStack honeyBlock = item("product.honey-block", () -> bee.honey(1, true));
         ItemStack resource = item("product.additional", bee::productItem);
 
-        ItemRecipe honeyToBlock = new RecipeBuilder()
-                .setType(RecipeType.CRAFTING_SHAPED)
-                .setName(type + "_honeyblock")
-                .setResult(honeyBlock)
-                .setAmount(1)
-                .setPattern(
-                        "HH ",
-                        "HH ",
-                        "   "
-                )
-                .addIngredient(honey, 'H', true)
-                .build();
+        // Compared by bee type: the combs already harvested still work when their name or their lore changes
+        Ingredient honeyIngredient = Ingredient.byKey(honey, Keys.BEE_TYPE.key());
+        Ingredient honeyBlockIngredient = Ingredient.byKey(honeyBlock, Keys.BEE_TYPE.key());
 
-        ItemRecipe blockToHoney = new RecipeBuilder()
-                .setType(RecipeType.CRAFTING_SHAPELESS)
-                .setName(type + "_block_to_honey")
-                .setResult(honey)
-                .setAmount(4)
-                .addIngredient(honeyBlock, true)
-                .build();
-
-        ItemRecipe honeyToResource = new RecipeBuilder()
-                .setType(RecipeType.CRAFTING_SHAPELESS)
-                .setName(type + "_honey_to_resource")
-                .setResult(resource)
-                .setAmount(1)
-                .addIngredient(honey, true)
-                .build();
-
-        // addRecipe can keep a recipe with an invalid key in its list and then fail for all the next ones.
-        honeyToResource.getKey();
-        this.getPlugin().getRecipesAPI().addRecipe(honeyToResource);
-        this.getPlugin().getRecipesAPI().addRecipe(blockToHoney);
-        this.getPlugin().getRecipesAPI().addRecipe(honeyToBlock);
+        RecipesAPI recipes = this.getPlugin().getRecipesAPI();
+        recipes.shapeless(type + "_honey_to_resource")
+                .ingredient(honeyIngredient)
+                .result(resource)
+                .register();
+        recipes.shapeless(type + "_block_to_honey")
+                .ingredient(honeyBlockIngredient)
+                .result(honey)
+                .amount(4)
+                .register();
+        recipes.shaped(type + "_honeyblock")
+                .pattern("HH", "HH")
+                .ingredient('H', honeyIngredient)
+                .result(honeyBlock)
+                .register();
     }
 
     private ItemStack item(String field, Supplier<ItemStack> supplier) {

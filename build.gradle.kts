@@ -29,7 +29,7 @@ allprojects {
         // Runtime libraries — resolved at runtime by MoreBeesLoader (see plugin.yml `libraries:`).
         compileOnly("dev.traqueur.commands:platform-bukkit:6.0.0")
         compileOnly("dev.traqueur.commands:addon-brigadier:6.0.0")
-        compileOnly("fr.traqueur:recipesapi:3.2.1")
+        compileOnly("dev.traqueur.recipes:core:4.0.0")
         compileOnly("fr.traqueur.structura:structura-core:2.0.0")
 
         // Tests run without a server: they need the Bukkit types and Structura to read the bundled files.

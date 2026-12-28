@@ -197,7 +197,9 @@ With **RecipesAPI**, you can:
 * Automatically validate crafting inputs and prevent invalid crafts.
 * Use custom items, tags, and even advanced conditions in your recipes.
 
-🔍 For full documentation, visit the [**GitHub Wiki**](https://github.com/Traqueur-Dev/RecipesAPI/wiki). It includes everything you need — from YAML format examples to Java integration guides — to get started and make the most of RecipesAPI.
+🔍 See [**how to write a recipe file**](https://github.com/Traqueur-Dev/RecipesAPI/blob/main/docs/files.md) for the format, with an example for each type of recipe.
+
+⚠️ Recipe files written for MoreBees 1.3 or older are not read any more: see [Recipe files](docs/CONFIGURATION.md#recipe-files).
 
 ## 🌸 How Bees Find Flowers
 

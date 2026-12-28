@@ -2,9 +2,11 @@ package fr.traqueur.morebees.hooks;
 
 import fr.traqueur.morebees.api.BeePlugin;
 import fr.traqueur.morebees.api.hooks.Hook;
+import fr.traqueur.morebees.api.hooks.ItemProviderHook;
 import fr.traqueur.morebees.hooks.jobs.JobsHook;
 import fr.traqueur.morebees.hooks.modelengine.ModelEngineHook;
 import fr.traqueur.morebees.hooks.worldguard.WorldGuardHook;
+import fr.traqueur.morebees.recipes.ItemProviderRecipeHook;
 import org.bukkit.Bukkit;
 
 import java.util.HashSet;
@@ -63,6 +65,9 @@ public enum Hooks {
                 hook = hookSupplier.get();
             }
             Hook.register(hook);
+            if (hook instanceof ItemProviderHook provider) {
+                plugin.getRecipesAPI().registerHook(new ItemProviderRecipeHook(pluginName, provider));
+            }
             enabled = true;
         } catch (Exception | LinkageError e) {
             // A LinkageError means an incompatible version of the plugin: only this hook is lost.

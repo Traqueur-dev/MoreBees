@@ -1,8 +1,8 @@
-type: CRAFTING_SHAPED
+type: shaped
 
 group: beeupgrade
 
-category: MISC
+category: misc
 
 pattern:
   - "###"
@@ -14,7 +14,5 @@ result:
   amount: 1
 
 ingredients:
-  - item: "material:SHORT_GRASS"
-    sign: '#'
-  - item: "material:BEEHIVE"
-    sign: 'H'
+  "#": "short_grass"
+  H: "beehive"
