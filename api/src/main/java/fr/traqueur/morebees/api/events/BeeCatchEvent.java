@@ -22,6 +22,14 @@ public class BeeCatchEvent extends PlayerEvent implements Cancellable {
     private final Tool tool;
     private boolean cancelled;
 
+    /**
+     * Creates the event.
+     *
+     * @param player  the player
+     * @param bee     the bee
+     * @param beeType the type of the bee
+     * @param tool    the kind of tool
+     */
     public BeeCatchEvent(@NotNull Player player, @NotNull Bee bee, @NotNull BeeType beeType, @NotNull Tool tool) {
         super(player);
         this.bee = bee;
@@ -29,12 +37,19 @@ public class BeeCatchEvent extends PlayerEvent implements Cancellable {
         this.tool = tool;
     }
 
+    /**
+     * Gets the listeners of this event, as Bukkit asks for.
+     *
+     * @return the listeners
+     */
     public static @NotNull HandlerList getHandlerList() {
         return HANDLERS;
     }
 
     /**
      * Gets the bee to catch.
+     *
+     * @return the bee
      */
     public @NotNull Bee getBee() {
         return this.bee;
@@ -42,6 +57,8 @@ public class BeeCatchEvent extends PlayerEvent implements Cancellable {
 
     /**
      * Gets the type of the bee.
+     *
+     * @return the type of the bee
      */
     public @NotNull BeeType getBeeType() {
         return this.beeType;
@@ -49,6 +66,8 @@ public class BeeCatchEvent extends PlayerEvent implements Cancellable {
 
     /**
      * Gets the tool in the hand of the player.
+     *
+     * @return the kind of tool
      */
     public @NotNull Tool getTool() {
         return this.tool;

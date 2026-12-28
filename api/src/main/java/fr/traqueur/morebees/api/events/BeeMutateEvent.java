@@ -20,12 +20,24 @@ public class BeeMutateEvent extends EntityEvent implements Cancellable {
     private final Block block;
     private boolean cancelled;
 
+    /**
+     * Creates the event.
+     *
+     * @param bee      the bee
+     * @param mutation the mutation about to happen
+     * @param block    the block under the bee
+     */
     public BeeMutateEvent(@NotNull Bee bee, @NotNull Mutation mutation, @NotNull Block block) {
         super(bee);
         this.mutation = mutation;
         this.block = block;
     }
 
+    /**
+     * Gets the listeners of this event, as Bukkit asks for.
+     *
+     * @return the listeners
+     */
     public static @NotNull HandlerList getHandlerList() {
         return HANDLERS;
     }

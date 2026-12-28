@@ -27,6 +27,7 @@ public record Conditions(@Options(optional = true) List<String> biomes,
     /** No condition at all. */
     public static final Conditions NONE = new Conditions(null, null, null);
 
+    /** Adds {@code minecraft:} to the biomes without a namespace. */
     public Conditions {
         biomes = biomes == null ? List.of() : biomes.stream()
                 .map(biome -> biome.contains(":") ? biome : NamespacedKey.MINECRAFT + ":" + biome)

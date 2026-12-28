@@ -31,6 +31,11 @@ public record Mutation(String parent,
 
     private static final Logger LOGGER = LoggerFactory.getLogger("MoreBees");
 
+    /**
+     * Checks the values, and warns in the console about unknown bee types and biomes.
+     *
+     * @throws IllegalArgumentException if the chance is not from 0 to 1
+     */
     public Mutation {
         conditions = conditions == null ? Conditions.NONE : conditions;
         if (chance < 0 || chance > 1) {
@@ -53,6 +58,12 @@ public record Mutation(String parent,
         }
     }
 
+    /**
+     * Tells whether a block triggers this mutation now. The chance is not used here.
+     *
+     * @param block the block under the bee
+     * @return true if it is one of the blocks and the conditions are met
+     */
     public boolean canMutate(Block block) {
         return Util.isValidBlock(block, blocks) && conditions.test(block.getLocation());
     }

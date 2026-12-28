@@ -22,6 +22,17 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
+/**
+ * A type of bee, as written in {@code config.yml}.
+ *
+ * @param type        the id
+ * @param modelId     the custom model data of the egg, or null
+ * @param displayName the name in MiniMessage
+ * @param foods       the names of the items it eats
+ * @param flowers     the names of the blocks where it takes nectar
+ * @param product     what its honey gives, or null for {@link #NORMAL} and unknown types
+ * @param model       the id of its ModelEngine model, or null
+ */
 public record BeeType(String type,
                       @Options(optional = true) Integer modelId,
                       String displayName,
@@ -33,10 +44,19 @@ public record BeeType(String type,
     private static final Logger LOGGER = LoggerFactory.getLogger("MoreBees");
 
 
+    /**
+     * What the honey of a bee gives.
+     *
+     * @param honey      the honeycomb
+     * @param honeyBlock the honey block
+     * @param additional the item crafted from a honeycomb
+     */
     public record Product(ItemStackWrapper honey, ItemStackWrapper honeyBlock, ItemStackWrapper additional) implements Loadable {}
 
+    /** The bee of Minecraft. It is always there, and it has no product. */
     public static final BeeType NORMAL = new BeeType("normal", null, "Bee", List.of(), List.of(), null, null);
 
+    /** Warns in the console about a type without food or flowers. */
     public BeeType {
         if(foods.isEmpty() && product != null && !type.equalsIgnoreCase("normal")) {
             LOGGER.warn("No foods defined for the bee type {}", type);
@@ -78,6 +98,11 @@ public record BeeType(String type,
         return product.additional().build();
     }
 
+    /**
+     * Builds the spawn egg of this type.
+     *
+     * @return the item
+     */
     public @NotNull ItemStack egg() {
         ItemStack item = ItemStack.of(Material.BEE_SPAWN_EGG);
         if(this.equals(NORMAL)) {
@@ -120,6 +145,12 @@ public record BeeType(String type,
         return item;
     }
 
+    /**
+     * Tells whether a bee of this type eats an item.
+     *
+     * @param item the item
+     * @return true if it is one of its foods
+     */
     public boolean isFood(@NotNull ItemStack item) {
         Material type = item.getType();
 
@@ -132,6 +163,12 @@ public record BeeType(String type,
         return foods.contains(itemName);
     }
 
+    /**
+     * Tells whether a bee of this type takes nectar from a block.
+     *
+     * @param block the block
+     * @return true if it is one of its flowers
+     */
     public boolean isFlower(Block block) {
         if(this.equals(NORMAL) || this.isUnknown()) {
             return Tag.FLOWERS.isTagged(block.getType());

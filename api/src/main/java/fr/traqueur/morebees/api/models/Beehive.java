@@ -89,5 +89,11 @@ public interface Beehive {
         return taken;
     }
 
+    /**
+     * Copies an item and writes the upgrade and the honeycombs of this hive in it, so that they come back when it is placed.
+     *
+     * @param item the item of a beehive
+     * @return the copy
+     */
     @NotNull ItemStack patch(@NotNull ItemStack item);
 }

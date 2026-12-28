@@ -26,6 +26,11 @@ public record Breed(List<String> parents,
 
     private static final Logger LOGGER = LoggerFactory.getLogger("MoreBees");
 
+    /**
+     * Checks the values, and warns in the console about unknown bee types and biomes.
+     *
+     * @throws IllegalArgumentException if there are not two parents, no child, or if the chance is not from 0 to 1
+     */
     public Breed {
         conditions = conditions == null ? Conditions.NONE : conditions;
         if (parents.size() != 2) {

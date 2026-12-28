@@ -19,7 +19,11 @@ import java.util.Map;
 import java.util.function.BiFunction;
 import java.util.function.Supplier;
 
+/**
+ * The tools that catch bees.
+ */
 public enum Tool {
+        /** The bee box, which takes as many bees as {@code bee-box-size}. */
         BEE_BOX(() -> BeePlugin.getPlugin(BeePlugin.class).getSettings(GlobalSettings.class).beeBoxSize(),
                 () ->  BeePlugin.getPlugin(BeePlugin.class).getSettings(GlobalSettings.class).beeBox(),
                 "bees",
@@ -60,6 +64,7 @@ public enum Tool {
                     return Formatter.all(placeholder, builder.toString());
                 }),
 
+        /** The bee jar, for one bee. */
         BEE_JAR(() -> 1,
                 () ->  BeePlugin.getPlugin(BeePlugin.class).getSettings(GlobalSettings.class).beeJar(),
                 "bee",
@@ -86,10 +91,22 @@ public enum Tool {
             this.formatters = formatters;
         }
 
+        /**
+         * Gets how many bees this tool takes.
+         *
+         * @return the number of bees
+         */
         public int maxBees() {
             return this.maxBees.get();
         }
 
+        /**
+         * Builds the item of this tool, with its lore. The bees are only written in the lore: use
+         * {@link fr.traqueur.morebees.api.managers.ToolsManager#catchBee} to put a bee inside.
+         *
+         * @param bees the bees to show in the lore
+         * @return the item
+         */
         public @NotNull ItemStack itemStack(List<BeeData> bees) {
             ItemStackWrapper itemStackWrapper = itemStackSupplier.get();
             ItemStack itemStack = itemStackWrapper.build(this.formatters.apply(this.placeholder, bees));
@@ -100,6 +117,12 @@ public enum Tool {
             return itemStack;
         }
 
+        /**
+         * Builds the lore of this tool.
+         *
+         * @param bees the bees to show
+         * @return the lines
+         */
         public @NotNull List<Component> lore(List<BeeData> bees) {
             List<String> lore = this.itemStackSupplier.get().lore();
             if(lore == null) {

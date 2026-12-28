@@ -15,22 +15,35 @@ import java.util.Optional;
  */
 public enum Keys {
 
+    /** The type of a bee, an egg, a honeycomb or a honey block. */
     BEE_TYPE,
+    /** The name the plugin gave to a bee, to tell it from a name given by a player. */
     BEE_NAME,
+    /** Set on a bee that is invisible because of its 3D model. */
     BEE_HIDDEN_BY_MODEL,
 
+    /** The upgrade and the honeycombs of a hive, on the block or on its item. */
     BEEHIVE,
 
+    /** Inside {@link #BEEHIVE}: the honeycombs of each type. */
     INTERNAL_BEEHIVE_BEE_TYPES,
+    /** Inside {@link #BEEHIVE}: the upgrade. */
     INTERNAL_BEEHIVE_UPGRADE,
+    /** Inside {@link #BEEHIVE}: the entity that shows the upgrade. */
     INTERNAL_BEEHIVE_DISPLAY_ID,
 
+    /** The kind of a tool. */
     TOOL_ID,
+    /** The bees inside a tool. */
     BEES,
 
+    /** Inside {@link #BEES}: the type of the bee. */
     INTERNAL_BEE_DATA_BEE_TYPE,
+    /** Inside {@link #BEES}: whether the bee has nectar. */
     INTERNAL_BEE_DATA_HAS_NECTAR,
+    /** Inside {@link #BEES}: whether the bee is an adult. */
     INTERNAL_BEE_DATA_IS_ADULT,
+    /** The id of an upgrade item. */
     UPGRADE_ID;
 
     private static final BeePlugin PLUGIN = JavaPlugin.getPlugin(BeePlugin.class);

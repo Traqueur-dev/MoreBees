@@ -12,6 +12,14 @@ import java.util.Optional;
  * This class holds the configuration for bees, bee tools, and other global settings.
  * <p>
  * {@link #bees()} always holds the built-in {@link BeeType#NORMAL} type: it replaces any type declared with its id.
+ *
+ * @param debug        whether the details are written in the log file
+ * @param flyAnimation the ModelEngine animation of the bees
+ * @param bees         the bee types
+ * @param beeBox       the item of the bee box
+ * @param beeBoxSize   how many bees a bee box takes
+ * @param beeJar       the item of the bee jar
+ * @param beehiveLore  the lore of the item of an upgraded hive, or null
  */
 public record GlobalSettings(boolean debug,
                              String flyAnimation,
@@ -22,6 +30,7 @@ public record GlobalSettings(boolean debug,
                              @Options(optional = true) List<String> beehiveLore
                              ) implements Settings {
 
+    /** Adds {@link BeeType#NORMAL} to the bee types. */
     public GlobalSettings {
         bees = new ArrayList<>(bees);
         bees.removeIf(bee -> bee.type().equals(BeeType.NORMAL.type()));
