@@ -22,12 +22,14 @@ The changes of MoreBees that matter to a server or to a plugin that uses the API
 - The client completes and checks the arguments of the commands.
 - Oraxen string, chorus and shaped blocks and furniture, and ItemsAdder furniture, can be flowers and mutation blocks.
 - A mistake in a config file is reported with its line and its field.
+- A wrong item or block name in `foods`, `flowers` or `blocks` is reported in the console, with the closest name.
 
 ### Changed
 
 - Bees look for flowers like vanilla bees: the nearest one they have a way to. Bees without a flower no longer slow the server down.
 - A bee type or an upgrade removed from the config is kept on the bees and hives. It works again when it is back in the files.
 - `/morebees reload` applies the settings files together, or none of them if one has a mistake.
+- A message missing from `messages.yml` uses its default text, and the other messages are kept.
 - One mistake in a bee, a recipe or a hook no longer stops the whole plugin.
 - Honey blocks can be crafted anywhere in the grid, and in the inventory.
 - `debug` is off by default.
@@ -50,7 +52,7 @@ The changes of MoreBees that matter to a server or to a plugin that uses the API
 - The API is on Maven Central: `dev.traqueur.morebees:api`. See the [API documentation](https://github.com/Traqueur-dev/MoreBees/blob/main/docs/API.md).
 - `getRecipesAPI()` and `getCommandManager()` use RecipesAPI 4 and CommandsAPI 6.
 - `fr.traqueur.morebees.api.Logger` is removed. Use the logger of your plugin.
-- New cancellable `BeeMutateEvent`, called before a mutation.
+- New cancellable events: `BeeMutateEvent`, `BeeBreedEvent`, `BeehiveHarvestEvent`, `BeeCatchEvent` and `BeeReleaseEvent`. See the [list](https://github.com/Traqueur-dev/MoreBees/blob/main/docs/API.md#events).
 - New `ItemProviderHook#removeBlock`, to remove a custom block through its own plugin.
 - `BeeManager#spawnBee` returns whether the bee was spawned, and `BeeManager#computeChildType` needs a location.
 - `Breed` and `Mutation` have `conditions`, and `Mutation` has a `chance`.

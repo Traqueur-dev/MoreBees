@@ -10,6 +10,7 @@ Developer documentation for integrating with the MoreBees plugin API.
 - [Data Models](#data-models)
 - [Configuration System](#configuration-system)
 - [Serialization](#serialization)
+- [Events](#events)
 - [Hook System](#hook-system)
 - [Utilities](#utilities)
 - [Examples](#examples)
@@ -1065,6 +1066,33 @@ item.setItemMeta(meta);
 // Retrieve bee type
 BeeType type = Keys.BEE_TYPE.get(pdc, BeeTypeDataType.INSTANCE, BeeType.NORMAL);
 ```
+
+## Events
+
+All the events are in `fr.traqueur.morebees.api.events` and can be cancelled.
+
+| Event | Called when | If it is cancelled |
+|-------|-------------|--------------------|
+| `BeeMutateEvent` | a bee is about to mutate over a block | the block and the nectar stay |
+| `BeeBreedEvent` | two bees have a child. `setChildType` changes its type | there is no child |
+| `BeehiveHarvestEvent` | a player or a dispenser shears a full hive. `getDrops` can be changed | the hive keeps its honey |
+| `BeeCatchEvent` | a player catches a bee with a jar or a box | the bee stays in the world |
+| `BeeReleaseEvent` | a player releases a bee, once for each bee | the bee stays in the tool |
+
+`BeeCatchEvent` and `BeeReleaseEvent` are not called when a plugin uses `ToolsManager` itself.
+
+**Example:** twice as many honeycombs in one world.
+
+```java
+@EventHandler(ignoreCancelled = true)
+public void onHarvest(BeehiveHarvestEvent event) {
+    if (event.getBlock().getWorld().getName().equals("event")) {
+        event.getDrops().replaceAll((beeType, amount) -> amount * 2);
+    }
+}
+```
+
+---
 
 ## Hook System
 

@@ -1,6 +1,7 @@
 package fr.traqueur.morebees.listeners;
 
 import fr.traqueur.morebees.api.BeePlugin;
+import fr.traqueur.morebees.api.events.BeeBreedEvent;
 import fr.traqueur.morebees.api.managers.BeeManager;
 import fr.traqueur.morebees.api.models.BeeType;
 import fr.traqueur.morebees.api.serialization.Keys;
@@ -170,7 +171,12 @@ public class BeeListener implements Listener {
 
         Util.ifBothPresent(motherType, fatherType, (mother, father) -> {
             BeeType child = beeManager.computeChildType(mother, father, event.getMother().getLocation());
-            beeManager.patchBee(bee, child);
+            BeeBreedEvent breedEvent = new BeeBreedEvent(bee, (Bee) event.getMother(), (Bee) event.getFather(), child);
+            if (!breedEvent.callEvent()) {
+                event.setCancelled(true);
+                return;
+            }
+            beeManager.patchBee(bee, breedEvent.getChildType());
         });
     }
 

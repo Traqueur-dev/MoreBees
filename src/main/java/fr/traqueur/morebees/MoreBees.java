@@ -4,7 +4,8 @@ import fr.traqueur.commands.CommandManager;
 import fr.traqueur.commands.brigadier.Brigadier;
 import fr.traqueur.commands.bukkit.BukkitCommands;
 import fr.traqueur.morebees.api.BeePlugin;
-import fr.traqueur.morebees.api.Messages;
+import fr.traqueur.morebees.api.hooks.Hook;
+import fr.traqueur.morebees.api.hooks.ItemProviderHook;
 import fr.traqueur.morebees.api.managers.BeeManager;
 import fr.traqueur.morebees.api.managers.BeehiveManager;
 import fr.traqueur.morebees.api.managers.ToolsManager;
@@ -15,6 +16,7 @@ import fr.traqueur.morebees.api.settings.BreedSettings;
 import fr.traqueur.morebees.api.settings.GlobalSettings;
 import fr.traqueur.morebees.api.settings.Settings;
 import fr.traqueur.morebees.api.settings.UpgradeSettings;
+import fr.traqueur.morebees.api.util.Util;
 import fr.traqueur.morebees.commands.MoreBeesRootCommand;
 import fr.traqueur.morebees.commands.arguments.BeeTypeArgument;
 import fr.traqueur.morebees.commands.arguments.UpgradeArgument;
@@ -25,6 +27,8 @@ import fr.traqueur.morebees.managers.ToolsManagerImpl;
 import fr.traqueur.morebees.managers.UpgradesManagerImpl;
 import fr.traqueur.morebees.recipes.MoreBeesHook;
 import fr.traqueur.morebees.serialization.*;
+import fr.traqueur.morebees.settings.MessagesFile;
+import fr.traqueur.morebees.settings.NameCheck;
 import fr.traqueur.recipes.api.RecipeLoader;
 import fr.traqueur.recipes.api.RecipesAPI;
 import fr.traqueur.structura.api.Structura;
@@ -32,7 +36,16 @@ import fr.traqueur.structura.exceptions.StructuraException;
 import org.apache.logging.log4j.Level;
 import org.apache.logging.log4j.core.config.Configurator;
 import org.bstats.bukkit.Metrics;
+import org.bukkit.Bukkit;
+import org.bukkit.Material;
 import org.bukkit.command.CommandSender;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 public final class MoreBees extends BeePlugin {
 
@@ -81,6 +94,9 @@ public final class MoreBees extends BeePlugin {
 
         this.registerCommands();
 
+        // One tick later every hook is there, but the item plugins may still be loading their items
+        Bukkit.getScheduler().runTask(this, () -> this.checkNames(Hook.getByClass(ItemProviderHook.class).isEmpty()));
+
         this.getSLF4JLogger().info("MoreBees has been enabled in {}ms", (System.currentTimeMillis() - startTime));
     }
 
@@ -116,6 +132,8 @@ public final class MoreBees extends BeePlugin {
         this.recipesAPI.unregisterAll();
         this.recipeLoader.load();
         this.getManager(BeeManager.class).registerRecipes();
+        // Called by the reload command, and by the item plugins once their items are loaded
+        this.checkNames(true);
     }
 
     @Override
@@ -146,11 +164,49 @@ public final class MoreBees extends BeePlugin {
         }
         // The console only shows INFO and above, debug messages go to logs/latest.log
         Configurator.setLevel(this.getSLF4JLogger().getName(), settings.debug() ? Level.DEBUG : Level.INFO);
+        this.loadMessages();
+    }
+
+    private void loadMessages() {
+        MessagesFile file = new MessagesFile(this.getDataPath().resolve("messages.yml"));
         try {
-            Structura.loadEnum(this.getDataPath().resolve("messages.yml"), Messages.class);
+            file.load();
+            List<String> missing = file.missingKeys();
+            if (!missing.isEmpty()) {
+                this.getSLF4JLogger().warn("Missing in messages.yml, the default text is used: {}", String.join(", ", missing));
+            }
         } catch (StructuraException e) {
-            this.getSLF4JLogger().error("Failed to load messages.yml, some messages will be by default", e);
+            this.getSLF4JLogger().error("Some messages could not be loaded. {}", e.getMessage());
         }
+    }
+
+    private void checkNames(boolean customItemsLoaded) {
+        Predicate<String> isCustom = name -> {
+            if (Material.getMaterial(name) != null) {
+                return false;
+            }
+            // Too early to ask the item plugins: only a name written like a vanilla one can be wrong
+            return customItemsLoaded ? this.isCustomItem(name) : !name.equals(name.toUpperCase(Locale.ROOT));
+        };
+        new NameCheck(this.materialNames(Material::isItem), this.materialNames(Material::isBlock), isCustom)
+                .problems(this.getSettings(GlobalSettings.class), this.getSettings(BreedSettings.class))
+                .forEach(problem -> this.getSLF4JLogger().warn("{}", problem));
+    }
+
+    private boolean isCustomItem(String name) {
+        try {
+            Util.getItemFromId(name);
+            return true;
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
+    }
+
+    private Set<String> materialNames(Predicate<Material> filter) {
+        return Arrays.stream(Material.values())
+                .filter(material -> !material.isLegacy() && filter.test(material))
+                .map(Material::name)
+                .collect(Collectors.toSet());
     }
 
     private void registerCommands() {

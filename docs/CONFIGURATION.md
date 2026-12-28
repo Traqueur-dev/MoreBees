@@ -32,9 +32,9 @@ All files support:
 - **Validation** on load with error messages
 - **Comments**, like any YAML file
 
-Missing files are created at startup. The plugin does not add new options to existing files.
+Missing files are created at startup. The plugin does not add new options to existing files. A new message uses its default text until you add it.
 
-`/morebees reload` applies `config.yml`, `breeds.yml` and `upgrades.yml` together. If one of them is wrong, nothing changes and the message says which file and why. A wrong `messages.yml` only leaves messages to their default.
+`/morebees reload` applies `config.yml`, `breeds.yml` and `upgrades.yml` together. If one of them is wrong, nothing changes and the message says which file and why. A name in `foods`, `flowers` or `blocks` that no item or block has is reported in the console, with the closest name. A mistake in `messages.yml` only affects the messages that are wrong.
 
 ## config.yml
 
@@ -621,7 +621,7 @@ Translatable messages for commands and feedback.
 
 ### Structure
 
-The file is a flat list: one key per message. Keep every key. If one is missing, the file is rejected.
+The file is a flat list: one key per message. If a key is missing, for example after an update, its default text is used and the console says which one. The other messages are kept.
 
 This is the default file:
 
