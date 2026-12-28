@@ -105,6 +105,8 @@ public class BeeManagerImpl implements BeeManager {
                 .addIngredient(honey, true)
                 .build();
 
+        // addRecipe can keep a recipe with an invalid key in its list and then fail for all the next ones.
+        honeyToResource.getKey();
         this.getPlugin().getRecipesAPI().addRecipe(honeyToResource);
         this.getPlugin().getRecipesAPI().addRecipe(blockToHoney);
         this.getPlugin().getRecipesAPI().addRecipe(honeyToBlock);
