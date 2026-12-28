@@ -70,10 +70,12 @@ public final class MoreBees extends BeePlugin {
         this.registerManager(BeehiveManager.class, new BeehiveManagerImpl());
         this.registerManager(ToolsManager.class, new ToolsManagerImpl());
 
-        Hooks.initAll(this);
-
         this.recipesAPI = new RecipesAPI(this, settings.debug());
         this.recipesAPI.registerHook(new MoreBeesHook(this));
+
+        // The item plugins give their items to RecipesAPI, so it must exist before them
+        Hooks.initAll(this);
+
         this.recipeLoader = this.recipesAPI.createLoader().addFolder("recipes");
         this.recipeLoader.load();
 

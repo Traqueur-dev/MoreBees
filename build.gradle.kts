@@ -29,10 +29,8 @@ allprojects {
         // Runtime libraries — resolved at runtime by MoreBeesLoader (see plugin.yml `libraries:`).
         compileOnly("dev.traqueur.commands:platform-bukkit:6.0.0")
         compileOnly("dev.traqueur.commands:addon-brigadier:6.0.0")
-        compileOnly("fr.traqueur.structura:structura-core:2.0.0")
-
-        // In the jar of the plugin: downloaded by the server, it could not reach the items of Nexo, Oraxen or ItemsAdder.
         compileOnly("dev.traqueur.recipes:core:4.0.0")
+        compileOnly("fr.traqueur.structura:structura-core:2.0.0")
 
         // Tests run without a server: they need the Bukkit types and Structura to read the bundled files.
         testImplementation("io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT")
@@ -84,9 +82,6 @@ dependencies {
 
     // Shaded into the jar and relocated to avoid clashes.
     implementation("org.bstats:bstats-bukkit:3.1.0")
-
-    // Shaded but not relocated: BeePlugin gives it to the plugins that use the API.
-    implementation("dev.traqueur.recipes:core:4.0.0")
 
     // Provided by the server, used to turn debug messages on.
     compileOnly("org.apache.logging.log4j:log4j-core:2.24.1")

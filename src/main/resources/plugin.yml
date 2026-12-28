@@ -15,6 +15,7 @@ paper-plugin-loader: fr.traqueur.morebees.MoreBeesLoader
 libraries:
   - "dev.traqueur.commands:platform-bukkit:6.0.0"
   - "dev.traqueur.commands:addon-brigadier:6.0.0"
+  - "dev.traqueur.recipes:core:4.0.0"
   - "fr.traqueur.structura:structura-core:2.0.0"
 permissions:
   morebees.command.help:
