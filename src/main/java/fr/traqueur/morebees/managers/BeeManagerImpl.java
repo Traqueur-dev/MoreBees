@@ -112,7 +112,7 @@ public class BeeManagerImpl implements BeeManager {
         this.getPlugin().getRecipesAPI().addRecipe(honeyToBlock);
     }
 
-    private static ItemStack item(String field, Supplier<ItemStack> supplier) {
+    private ItemStack item(String field, Supplier<ItemStack> supplier) {
         try {
             return supplier.get();
         } catch (IllegalArgumentException e) {

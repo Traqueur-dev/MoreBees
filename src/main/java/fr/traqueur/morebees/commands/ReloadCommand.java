@@ -4,7 +4,6 @@ import fr.traqueur.commands.api.arguments.Arguments;
 import fr.traqueur.commands.spigot.Command;
 import fr.traqueur.morebees.api.BeePlugin;
 import fr.traqueur.morebees.api.Messages;
-import fr.traqueur.morebees.recipes.RecipeFiles;
 import org.bukkit.command.CommandSender;
 import org.jetbrains.annotations.NotNull;
 
@@ -21,7 +20,7 @@ public class ReloadCommand extends Command<@NotNull BeePlugin> {
     public void execute(CommandSender sender, Arguments arguments) {
         this.getPlugin().reloadConfig();
 
-        RecipeFiles.reload(this.getPlugin());
+        this.getPlugin().reloadRecipes();
         Messages.RELOAD_SUCCESS.send(sender);
     }
 }

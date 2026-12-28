@@ -8,7 +8,6 @@ import com.nexomc.nexo.mechanics.custom_block.CustomBlockRegistry;
 import fr.traqueur.morebees.api.BeePlugin;
 import fr.traqueur.morebees.api.Logger;
 import fr.traqueur.morebees.api.hooks.ItemProviderHook;
-import fr.traqueur.morebees.recipes.RecipeFiles;
 import org.bukkit.Bukkit;
 import org.bukkit.block.Block;
 import org.bukkit.event.EventHandler;
@@ -51,7 +50,7 @@ public class NexoHook implements ItemProviderHook {
         // Recipes using these items could not be built if the items were loaded after our startup.
         @EventHandler
         public void onItemsLoaded(NexoItemsLoadedEvent event) {
-            Bukkit.getScheduler().runTask(this.plugin, () -> RecipeFiles.reload(this.plugin));
+            Bukkit.getScheduler().runTask(this.plugin, this.plugin::reloadRecipes);
         }
     }
 }

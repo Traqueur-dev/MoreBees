@@ -1,11 +1,14 @@
 package fr.traqueur.morebees.recipes;
 
 import fr.traqueur.morebees.api.BeePlugin;
+import fr.traqueur.morebees.api.Logger;
 import fr.traqueur.morebees.api.models.Tool;
 import fr.traqueur.morebees.api.models.Upgrade;
 import fr.traqueur.morebees.api.settings.UpgradeSettings;
+import fr.traqueur.recipes.api.RecipesAPI;
 import fr.traqueur.recipes.api.domains.Ingredient;
 import fr.traqueur.recipes.api.hook.Hook;
+import fr.traqueur.recipes.impl.domains.ItemRecipe;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -33,8 +36,26 @@ public record MoreBeesHook(BeePlugin plugin) implements Hook {
             return this.buildItem(resultPart);
         } catch (RuntimeException e) {
             // RecipesAPI builds results outside its error handling, so throwing here would stop every other
-            // recipe. RecipeFiles removes the recipes holding this placeholder right after the loading.
+            // recipe. removeBrokenRecipes drops the recipes holding this placeholder right after the loading.
             return new ItemStack(Material.BARRIER);
+        }
+    }
+
+    /**
+     * Removes the registered recipes whose MoreBees result cannot be built, and says why.
+     */
+    public void removeBrokenRecipes(RecipesAPI api) {
+        for (ItemRecipe recipe : List.copyOf(api.getRecipes())) {
+            String[] result = recipe.result().split(":", 2);
+            if (result.length != 2 || !result[0].equalsIgnoreCase(this.getPluginName())) {
+                continue;
+            }
+            try {
+                this.buildItem(result[1]);
+            } catch (RuntimeException e) {
+                api.removeRecipe(recipe);
+                Logger.severe("Recipe '{}' skipped: {}", recipe.recipeName(), e.getMessage());
+            }
         }
     }
 
@@ -43,7 +64,7 @@ public record MoreBeesHook(BeePlugin plugin) implements Hook {
      *
      * @throws IllegalArgumentException if there is no such item or if its configuration is invalid
      */
-    ItemStack buildItem(String id) {
+    private ItemStack buildItem(String id) {
         return Arrays.stream(Tool.values())
                 .filter(tool -> tool.name().equalsIgnoreCase(id))
                 .findFirst()
