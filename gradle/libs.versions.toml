@@ -18,8 +18,8 @@ nexo = "1.9.0"
 oraxen = "1.222.1"
 worldguard = "7.0.13"
 
-run-paper = "3.0.2"
-shadow = "9.0.0"
+run-paper = "3.2.0"
+shadow = "9.6.1"
 
 [libraries]
 paper-api = { module = "io.papermc.paper:paper-api", version.ref = "paper" }
