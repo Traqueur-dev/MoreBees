@@ -1,8 +1,7 @@
 plugins {
     id("java-library")
-    id("com.gradleup.shadow") version "9.0.0"
-    id("xyz.jpenilla.run-paper") version "3.0.2"
-    id("re.alwyn974.groupez.repository") version "1.0.0"
+    alias(libs.plugins.shadow)
+    alias(libs.plugins.run.paper)
 }
 
 val targetFolder: File = rootProject.file("target")
@@ -14,31 +13,25 @@ allprojects {
 
     apply(plugin = "java-library")
     apply(plugin = "com.gradleup.shadow")
-    apply(plugin = "re.alwyn974.groupez.repository")
 
     repositories {
         mavenCentral()
         maven("https://repo.papermc.io/repository/maven-public/")
-        maven("https://repo.groupez.dev/releases")
-        maven("https://repo.groupez.dev/snapshots")
     }
 
     dependencies {
-        compileOnly("io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT")
+        compileOnly(rootProject.libs.paper.api)
 
-        // Runtime libraries — resolved at runtime by MoreBeesLoader (see plugin.yml `libraries:`).
-        compileOnly("dev.traqueur.commands:platform-bukkit:6.0.0")
-        compileOnly("dev.traqueur.commands:addon-brigadier:6.0.0")
-        compileOnly("dev.traqueur.recipes:core:4.0.0")
-        compileOnly("dev.traqueur.structura:structura-core:3.0.1")
+        // Downloaded at startup by MoreBeesLoader, which reads them in plugin.yml.
+        compileOnly(rootProject.libs.bundles.downloaded)
 
         // Tests run without a server: they need the Bukkit types and Structura to read the bundled files.
-        testImplementation("io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT")
-        testImplementation("dev.traqueur.structura:structura-core:3.0.1")
-        testImplementation(platform("org.junit:junit-bom:5.14.5"))
-        testImplementation("org.junit.jupiter:junit-jupiter")
+        testImplementation(rootProject.libs.paper.api)
+        testImplementation(rootProject.libs.structura)
+        testImplementation(platform(rootProject.libs.junit.bom))
+        testImplementation(rootProject.libs.junit.jupiter)
         // Gradle 9 no longer provides the JUnit Platform launcher, it has to be declared.
-        testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+        testRuntimeOnly(rootProject.libs.junit.launcher)
     }
 
     java {
@@ -81,21 +74,21 @@ dependencies {
     implementation(project(":api"))
 
     // Shaded into the jar and relocated to avoid clashes.
-    implementation("org.bstats:bstats-bukkit:3.1.0")
+    implementation(libs.bstats)
 
     // Provided by the server, used to turn debug messages on.
-    compileOnly("org.apache.logging.log4j:log4j-core:2.24.1")
+    compileOnly(libs.log4j.core)
 
     // Optional plugin integrations — wired via the Hooks enum, present only if the plugin is installed.
-    compileOnly("com.ticxo.modelengine:ModelEngine:R4.0.8")
-    compileOnly("beer.devs:itemsadder-api:4.0.17")
-    compileOnly("io.th0rgal:oraxen:1.191.0")
-    compileOnly("com.nexomc:nexo:1.9.0")
-    compileOnly("com.github.Zrips:Jobs:v5.2.6.2") {
+    compileOnly(libs.modelengine)
+    compileOnly(libs.itemsadder)
+    compileOnly(libs.oraxen)
+    compileOnly(libs.nexo)
+    compileOnly(libs.jobs) {
         isTransitive = false
     }
-    compileOnly("com.github.Zrips:CMILib:1.5.9.6")
-    compileOnly("com.sk89q.worldguard:worldguard-bukkit:7.0.13")
+    compileOnly(libs.cmilib)
+    compileOnly(libs.worldguard)
 }
 
 tasks {
@@ -105,13 +98,20 @@ tasks {
     }
 
     runServer {
-        minecraftVersion("1.21.4")
+        minecraftVersion(libs.versions.minecraft.get())
     }
 
     processResources {
         filteringCharset = "UTF-8"
+        val pluginProperties = mapOf(
+            "version" to project.version,
+            "minecraft" to libs.versions.minecraft.get(),
+            "libraries" to libs.bundles.downloaded.get().joinToString { "\"$it\"" }
+        )
+        // Without this, a new library alone would not write plugin.yml again
+        inputs.properties(pluginProperties)
         filesMatching("plugin.yml") {
-            expand("version" to project.version)
+            expand(pluginProperties)
         }
     }
 

@@ -1,0 +1,52 @@
+[versions]
+minecraft = "1.21.4"
+paper = "1.21.4-R0.1-SNAPSHOT"
+
+commands = "6.0.0"
+recipes = "4.0.0"
+structura = "3.0.1"
+
+bstats = "3.1.0"
+junit = "5.14.5"
+log4j = "2.24.1"
+
+cmilib = "1.5.9.6"
+itemsadder = "4.0.17"
+jobs = "v5.2.6.2"
+modelengine = "R4.0.8"
+nexo = "1.9.0"
+oraxen = "1.191.0"
+worldguard = "7.0.13"
+
+run-paper = "3.0.2"
+shadow = "9.0.0"
+
+[libraries]
+paper-api = { module = "io.papermc.paper:paper-api", version.ref = "paper" }
+
+commands-bukkit = { module = "dev.traqueur.commands:platform-bukkit", version.ref = "commands" }
+commands-brigadier = { module = "dev.traqueur.commands:addon-brigadier", version.ref = "commands" }
+recipes = { module = "dev.traqueur.recipes:core", version.ref = "recipes" }
+structura = { module = "dev.traqueur.structura:structura-core", version.ref = "structura" }
+
+bstats = { module = "org.bstats:bstats-bukkit", version.ref = "bstats" }
+junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
+junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
+junit-launcher = { module = "org.junit.platform:junit-platform-launcher" }
+log4j-core = { module = "org.apache.logging.log4j:log4j-core", version.ref = "log4j" }
+
+cmilib = { module = "com.github.Zrips:CMILib", version.ref = "cmilib" }
+itemsadder = { module = "beer.devs:itemsadder-api", version.ref = "itemsadder" }
+jobs = { module = "com.github.Zrips:Jobs", version.ref = "jobs" }
+modelengine = { module = "com.ticxo.modelengine:ModelEngine", version.ref = "modelengine" }
+nexo = { module = "com.nexomc:nexo", version.ref = "nexo" }
+oraxen = { module = "io.th0rgal:oraxen", version.ref = "oraxen" }
+worldguard = { module = "com.sk89q.worldguard:worldguard-bukkit", version.ref = "worldguard" }
+
+[bundles]
+# Downloaded by the server at startup: the build writes this list in plugin.yml
+downloaded = ["commands-bukkit", "commands-brigadier", "recipes", "structura"]
+
+[plugins]
+run-paper = { id = "xyz.jpenilla.run-paper", version.ref = "run-paper" }
+shadow = { id = "com.gradleup.shadow", version.ref = "shadow" }

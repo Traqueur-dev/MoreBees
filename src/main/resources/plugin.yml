@@ -1,7 +1,7 @@
 name: MoreBees
 version: '${version}'
 main: fr.traqueur.morebees.MoreBees
-api-version: '1.21.4'
+api-version: '${minecraft}'
 authors: [Traqueur_]
 softdepend:
   - ItemsAdder
@@ -12,11 +12,8 @@ softdepend:
   - WorldGuard
 paper-skip-libraries: true
 paper-plugin-loader: fr.traqueur.morebees.MoreBeesLoader
-libraries:
-  - "dev.traqueur.commands:platform-bukkit:6.0.0"
-  - "dev.traqueur.commands:addon-brigadier:6.0.0"
-  - "dev.traqueur.recipes:core:4.0.0"
-  - "dev.traqueur.structura:structura-core:3.0.1"
+# Written by the build, from gradle/libs.versions.toml
+libraries: [${libraries}]
 permissions:
   morebees.command.help:
     description: See /morebees and its help
