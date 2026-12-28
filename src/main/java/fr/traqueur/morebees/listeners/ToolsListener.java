@@ -2,6 +2,8 @@ package fr.traqueur.morebees.listeners;
 
 import fr.traqueur.morebees.api.BeePlugin;
 import fr.traqueur.morebees.api.Messages;
+import fr.traqueur.morebees.api.events.BeeCatchEvent;
+import fr.traqueur.morebees.api.events.BeeReleaseEvent;
 import fr.traqueur.morebees.api.managers.BeeManager;
 import fr.traqueur.morebees.api.managers.ToolsManager;
 import fr.traqueur.morebees.api.models.BeeData;
@@ -91,6 +93,9 @@ public class ToolsListener implements Listener {
                     break;
                 }
                 BeeData beeData = bees.getFirst();
+                if (!new BeeReleaseEvent(event.getPlayer(), beeData, tool, finalLocation).callEvent()) {
+                    break;
+                }
                 if (!beeManager.spawnBee(finalLocation, beeData.type(), CreatureSpawnEvent.SpawnReason.CUSTOM, !beeData.isAdult(), beeData.hasNectar())) {
                     break;
                 }
@@ -181,6 +186,11 @@ public class ToolsListener implements Listener {
         }
 
         Util.ifBothPresent(beeManager.getBeeTypeFromEntity(bee), toolOpt, (beeType, tool) -> {
+            if (!new BeeCatchEvent(event.getPlayer(), bee, beeType, tool).callEvent()) {
+                this.ignoreNextClick(event.getPlayer());
+                event.setCancelled(true);
+                return;
+            }
             ItemStack single = singleTool(toolItem);
             toolsManager.catchBee(single, bee, beeType);
             this.takeFromStack(event.getPlayer(), toolItem, single);

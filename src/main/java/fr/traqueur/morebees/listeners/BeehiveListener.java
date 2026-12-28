@@ -1,10 +1,12 @@
 package fr.traqueur.morebees.listeners;
 
 import fr.traqueur.morebees.api.BeePlugin;
+import fr.traqueur.morebees.api.events.BeehiveHarvestEvent;
 import fr.traqueur.morebees.api.managers.BeeManager;
 import fr.traqueur.morebees.api.managers.BeehiveManager;
 import fr.traqueur.morebees.api.managers.ToolsManager;
 import fr.traqueur.morebees.api.managers.UpgradesManager;
+import fr.traqueur.morebees.api.models.BeeType;
 import fr.traqueur.morebees.api.models.Upgrade;
 import fr.traqueur.morebees.api.util.Util;
 import fr.traqueur.morebees.hooks.Hooks;
@@ -34,6 +36,7 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.BlockStateMeta;
 
+import java.util.Map;
 import java.util.UUID;
 
 public class BeehiveListener implements Listener {
@@ -137,12 +140,11 @@ public class BeehiveListener implements Listener {
             return;
         }
 
-        BeehiveManager beehiveManager = this.plugin.getManager(BeehiveManager.class);
-
         event.setUseInteractedBlock(Event.Result.DENY);
 
-        beehiveManager.editBeehive(block, beehive ->
-                this.dropCombs(beehive, block, event.getPlayer(), event.getPlayer().getLocation()));
+        if(!this.harvest(block, event.getPlayer(), event.getPlayer().getLocation())) {
+            return;
+        }
 
         // Change the block data only: updating a state read before the harvest would write the old counts back
         beehiveData.setHoneyLevel(0);
@@ -179,15 +181,13 @@ public class BeehiveListener implements Listener {
             return;
         }
 
-        this.plugin.getManager(BeehiveManager.class).editBeehive(hive, beehive -> {
-            if(item == Material.SHEARS) {
-                this.dropCombs(beehive, hive, null, hive.getLocation());
-            } else {
-                beehive.takeKnownHoney();
-            }
-        });
-
-        if(item == Material.SHEARS) {
+        if(item == Material.GLASS_BOTTLE) {
+            this.plugin.getManager(BeehiveManager.class)
+                    .editBeehive(hive, fr.traqueur.morebees.api.models.Beehive::takeKnownHoney);
+        } else if(!this.harvest(hive, null, hive.getLocation())) {
+            // Refused by a plugin: the dispenser must not shear the hive either
+            event.setCancelled(true);
+        } else {
             // The server drops its own combs right after this event
             this.shearedHive = hive;
             Bukkit.getScheduler().runTask(this.plugin, () -> this.shearedHive = null);
@@ -209,20 +209,47 @@ public class BeehiveListener implements Listener {
     }
 
     /**
-     * Empties the hive and drops its combs. The player is null when a dispenser harvests.
+     * Empties the stored honeycombs and drops them. The player is null when a dispenser harvests.
+     *
+     * @return false if a plugin refused the harvest, and nothing changed
      */
-    private void dropCombs(fr.traqueur.morebees.api.models.Beehive beehive, Block block, Player player, Location location) {
-        beehive.takeKnownHoney().forEach((beeType, count) -> {
-            ItemStack template = beeType.honey(1, beehive.getUpgrade().produceBlocks());
-            // The multiplier only applies to the drop, the hive loses what it had stored
-            int realAmount = beehive.getUpgrade().dropAmount(count);
+    private boolean harvest(Block block, Player player, Location location) {
+        BeehiveManager beehiveManager = this.plugin.getManager(BeehiveManager.class);
+        fr.traqueur.morebees.api.models.Beehive beehive = beehiveManager.getBeehiveFromBlock(block.getState()).orElse(null);
+        if(beehive == null) {
+            return true;
+        }
+
+        // The multiplier only applies to the drop, the hive loses what it had stored
+        Map<BeeType, Integer> drops = beehive.takeKnownHoney();
+        drops.replaceAll((beeType, count) -> beehive.getUpgrade().dropAmount(count));
+
+        BeehiveHarvestEvent event = new BeehiveHarvestEvent(block, player, beehive.getUpgrade().produceBlocks(), drops);
+        if(!event.callEvent()) {
+            return false;
+        }
+
+        beehiveManager.editBeehive(block, fr.traqueur.morebees.api.models.Beehive::takeKnownHoney);
+        this.dropCombs(event, location);
+        return true;
+    }
+
+    private void dropCombs(BeehiveHarvestEvent event, Location location) {
+        Player player = event.getPlayer();
+        Block block = event.getBlock();
+        boolean produceBlocks = event.isProducingBlocks();
+        event.getDrops().forEach((beeType, realAmount) -> {
+            if(realAmount <= 0) {
+                return;
+            }
+            ItemStack template = beeType.honey(1, produceBlocks);
             if(player != null) {
-                final int amountForJobs = realAmount * (beehive.getUpgrade().produceBlocks() ?  4 : 1);
+                final int amountForJobs = realAmount * (produceBlocks ? 4 : 1);
                 Hooks.JOBS.<JobsHook>get().ifPresent(hook -> {
                     hook.collectHoneycomb(player, block, beeType, amountForJobs);
                 });
             }
-            this.plugin.getSLF4JLogger().debug("Dropping honey combs{} for bee type {}: {}",beehive.getUpgrade().produceBlocks() ? " blocks" : "", beeType.type(), realAmount);
+            this.plugin.getSLF4JLogger().debug("Dropping honey combs{} for bee type {}: {}",produceBlocks ? " blocks" : "", beeType.type(), realAmount);
             this.dropHoney(location, realAmount, template);
         });
     }
