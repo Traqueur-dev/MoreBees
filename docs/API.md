@@ -27,6 +27,8 @@ depend: [MoreBees]
 api-version: '1.21'
 ```
 
+Compile against the API jar and do not shade it: MoreBees provides these classes at runtime. `./gradlew build` creates it in `target-api/`.
+
 ### Basic Usage
 
 ```java
@@ -71,10 +73,13 @@ BeePlugin plugin = JavaPlugin.getPlugin(BeePlugin.class);
 <T extends Settings> T getSettings(Class<T> settingsClass)
 
 // Get command manager
-PlatformCommandManager<CommandSender> getCommandManager()
+CommandManager<BeePlugin> getCommandManager()
 
 // Get recipes API
 RecipesAPI getRecipesAPI()
+
+// Get the loader of the recipe files
+RecipeLoader getRecipeLoader()
 
 // Register manager (for advanced use)
 <I extends Manager, T extends I> void registerManager(Class<I> inter, T instance)
@@ -88,7 +93,7 @@ void registerListener(Listener listener)
 ```java
 BeePlugin api = JavaPlugin.getPlugin(BeePlugin.class);
 BeeManager beeManager = api.getManager(BeeManager.class);
-GlobalSettings settings = Settings.getSettings(GlobalSettings.class);
+GlobalSettings settings = api.getSettings(GlobalSettings.class);
 ```
 
 ### Manager Interface
@@ -141,8 +146,8 @@ if (type.isPresent()) {
 // Check entity
 if (entity instanceof Bee bee) {
     Optional<BeeType> beeType = beeManager.getBeeTypeFromEntity(bee);
-    beeType.ifPresent(type -> {
-        System.out.println("Found " + type.type() + " bee");
+    beeType.ifPresent(found -> {
+        System.out.println("Found " + found.type() + " bee");
     });
 }
 ```
@@ -221,8 +226,9 @@ BeeType computeChildType(BeeType mother, BeeType father)
 
 **Example:**
 ```java
-BeeType mother = ...; // redstone-bee
-BeeType father = ...; // diamond-bee
+GlobalSettings settings = api.getSettings(GlobalSettings.class);
+BeeType mother = settings.getBeeType("redstone-bee").orElseThrow();
+BeeType father = settings.getBeeType("diamond-bee").orElseThrow();
 BeeType child = beeManager.computeChildType(mother, father);
 
 // Might return emerald-bee (if configured) or one of the parents
@@ -311,7 +317,7 @@ BeehiveManager beehiveManager = api.getManager(BeehiveManager.class);
 
 // From placed beehive
 Block block = player.getTargetBlock(null, 5);
-if (block.getState() instanceof Beehive) {
+if (block.getState() instanceof org.bukkit.block.Beehive) {
     Optional<Beehive> beehive = beehiveManager.getBeehiveFromBlock(block.getState());
     beehive.ifPresent(hive -> {
         player.sendMessage("Honey count: " + hive.getHoneyCombCounts());
@@ -320,7 +326,7 @@ if (block.getState() instanceof Beehive) {
 
 // From item in inventory
 ItemStack item = player.getInventory().getItemInMainHand();
-Optional<Beehive> beehive = beehiveManager.getBeehiveFromItem(item);
+Optional<Beehive> itemHive = beehiveManager.getBeehiveFromItem(item);
 ```
 
 ##### Data Persistence
@@ -335,7 +341,7 @@ void saveBeehiveToBlock(Block block, Beehive beehive)
 ```java
 beehiveManager.getBeehiveFromBlock(block.getState()).ifPresent(hive -> {
     // Modify data
-    hive.addHoney(beeType, 5);
+    hive.addHoney(beeType, 1); // currently adds 1, whatever the amount
 
     // Save back to block
     beehiveManager.saveBeehiveToBlock(block, hive);
@@ -352,9 +358,9 @@ void editBeehive(Block block, Consumer<Beehive> consumer)
 
 **Example:**
 ```java
-// Add honey atomically
+// Edit and save
 beehiveManager.editBeehive(block, beehive -> {
-    beehive.addHoney(beeType, 10);
+    beehive.addHoney(beeType, 1);
     beehive.setUpgrade(upgrade);
 });
 ```
@@ -395,7 +401,7 @@ tool.ifPresent(t -> {
 boolean isFull(ItemStack tool)
 ```
 
-**Returns:** `true` if tool cannot hold more bees.
+**Returns:** `true` if the tool cannot hold more bees, or if the item is not a tool.
 
 **Example:**
 ```java
@@ -450,22 +456,22 @@ public void onBeeClick(PlayerInteractEntityEvent event) {
 ##### Bee Release
 
 ```java
-void releaseBee(ItemStack tool, boolean all)
+List<BeeData> releaseBee(ItemStack tool, boolean all)
 ```
 
-**Description:** Release bee(s) from tool at player's cursor location.
+**Description:** Remove bee(s) from the tool and return them. It does **not** spawn them: use `BeeManager#spawnBee`.
 
 **Parameters:**
 - `tool` - The tool item
-- `all` - `true` to release all, `false` for one
+- `all` - `true` to take all, `false` for one
 
 **Example:**
 ```java
-// Release one bee
-toolsManager.releaseBee(tool, false);
-
-// Release all bees
-toolsManager.releaseBee(tool, true);
+// Take one bee out of the tool and spawn it
+for (BeeData data : toolsManager.releaseBee(item, false)) {
+    beeManager.spawnBee(player.getLocation(), data.type(),
+        CreatureSpawnEvent.SpawnReason.CUSTOM, !data.isAdult(), data.hasNectar());
+}
 ```
 
 ---
@@ -500,8 +506,8 @@ upgrade.ifPresent(u -> {
 ##### Display Management
 
 ```java
-// Create floating upgrade display
-void createUpgradeDisplay(Block beehiveBlock, Upgrade upgrade)
+// Create the upgrade display on the front of the hive
+ItemDisplay createUpgradeDisplay(Block beehiveBlock, Upgrade upgrade)
 
 // Remove display entity
 void removeUpgradeDisplay(UUID displayId)
@@ -512,17 +518,19 @@ void removeUpgradeDisplay(UUID displayId)
 // Apply upgrade with display
 beehiveManager.editBeehive(block, beehive -> {
     beehive.setUpgrade(upgrade);
-    upgradesManager.createUpgradeDisplay(block, upgrade);
+    ItemDisplay display = upgradesManager.createUpgradeDisplay(block, upgrade);
+    beehive.setUpgradeId(display == null ? null : display.getUniqueId());
 });
 
 // Remove upgrade display
-beehive.getUpgradeId().ifPresent(upgradesManager::removeUpgradeDisplay);
+beehiveManager.getBeehiveFromBlock(block.getState())
+    .ifPresent(hive -> upgradesManager.removeUpgradeDisplay(hive.getUpgradeId()));
 ```
 
 ##### Beehive Loading
 
 ```java
-void loadBeehive(Beehive beehiveState, Stream<Entity> nearbyEntities)
+void loadBeehive(org.bukkit.block.Beehive beehiveState, Stream<Entity> nearbyEntities)
 ```
 
 **Description:** Link upgrade displays to beehive on world load.
@@ -571,7 +579,8 @@ public record BeeType(
 #### Methods
 
 ```java
-BeeType beeType = ...;
+BeeType beeType = api.getSettings(GlobalSettings.class)
+    .getBeeType("redstone-bee").orElseThrow();
 
 // Generate spawn egg
 ItemStack egg = beeType.egg();
@@ -581,7 +590,7 @@ ItemStack product = beeType.productItem();
 
 // Get honey (single or block)
 ItemStack honey = beeType.honey(1, false);  // 1 honeycomb
-ItemStack block = beeType.honey(1, true);   // 1 honey block
+ItemStack honeyBlock = beeType.honey(1, true);   // 1 honey block
 
 // Check if item is food
 boolean canEat = beeType.isFood(itemStack);
@@ -636,11 +645,11 @@ Interface representing beehive state.
 ```java
 public interface Beehive {
     // Upgrade management
-    Optional<Upgrade> getUpgrade();
+    Upgrade getUpgrade(); // Upgrade.NONE if not upgraded
     void setUpgrade(Upgrade upgrade);
 
-    // Display entity ID
-    Optional<UUID> getUpgradeId();
+    // Display entity ID, can be null
+    UUID getUpgradeId();
     void setUpgradeId(UUID id);
 
     // Honey tracking
@@ -649,8 +658,8 @@ public interface Beehive {
     void addHoney(BeeType beeType, int amount);
     void removeHoney(BeeType beeType, int amount);
 
-    // Item patching
-    void patch(ItemStack beehiveItem);
+    // Item patching: returns a patched copy
+    ItemStack patch(ItemStack beehiveItem);
 }
 ```
 
@@ -658,18 +667,17 @@ public interface Beehive {
 ```java
 beehiveManager.getBeehiveFromBlock(block.getState()).ifPresent(beehive -> {
     // Check upgrade
-    Optional<Upgrade> upgrade = beehive.getUpgrade();
-    upgrade.ifPresent(u -> {
-        System.out.println("Upgrade: " + u.id());
-    });
+    Upgrade upgrade = beehive.getUpgrade();
+    if (!upgrade.equals(Upgrade.NONE)) {
+        System.out.println("Upgrade: " + upgrade.id());
+    }
 
     // Manage honey
     int honeyCount = beehive.getHoneyCombCount(beeType);
-    beehive.addHoney(beeType, 5);
+    beehive.addHoney(beeType, 1); // currently adds 1, whatever the amount
 
     // Apply to item
-    ItemStack item = new ItemStack(Material.BEEHIVE);
-    beehive.patch(item);
+    ItemStack item = beehive.patch(new ItemStack(Material.BEEHIVE));
 });
 ```
 
@@ -774,6 +782,7 @@ public record Upgrade(
 ) {
     public static final Upgrade NONE = ...;
 
+    Formatter[] formatters(); // %max-bees%, %production-multiplier%, %produce-blocks%
     ItemStack build();
 }
 ```
@@ -911,6 +920,7 @@ public enum Keys {
     TOOL_ID,
     BEES,
     UPGRADE_ID;
+    // plus MAX_BEES and INTERNAL_* keys used by the plugin
 
     <T> Optional<T> get(PersistentDataContainer container, PersistentDataType<?,T> type);
     <T> T get(PersistentDataContainer container, PersistentDataType<?,T> type, T def);
@@ -976,9 +986,8 @@ Base interface for plugin hooks.
 public interface Hook {
     void onEnable(BeePlugin plugin);
 
-    static Set<Hook> getHooks();
-    static <T extends Hook> Optional<T> getByClass(Class<T> clazz);
-    static void register(Hook hook);
+    static <T extends Hook> Set<T> getByClass(Class<T> clazz);
+    static void register(Hook hook); // adds the hook and calls onEnable
 }
 ```
 
@@ -991,8 +1000,8 @@ public class MyCustomHook implements Hook {
     }
 }
 
-// Register hook
-Hook.register(new MyCustomHook());
+// Register the hook, in your plugin's onEnable()
+// Hook.register(new MyCustomHook());
 ```
 
 ### ItemProviderHook
@@ -1045,19 +1054,18 @@ Static logging utility with color support.
 
 **Location:** `fr.traqueur.morebees.api.Logger`
 
-```java
-// Initialize (done by MoreBees)
-Logger.init(slf4jLogger, debugMode);
+MoreBees initializes it. Do not call `Logger.init` yourself.
 
+```java
 // Log messages
 Logger.info("Plugin message");
-Logger.success("<green>Operation completed!");
-Logger.warning("<yellow>Warning message");
-Logger.severe("<red>Error occurred");
+Logger.success("Operation completed!");
+Logger.warning("Warning message");
+Logger.severe("Error occurred");
 Logger.debug("Debug message (requires debug mode)");
 
-// With formatting
-Logger.info("Player %s has %d bees", playerName, beeCount);
+// With arguments (SLF4J style)
+Logger.info("Player {} has {} bees", "Steve", 3);
 ```
 
 ### Formatter
@@ -1066,23 +1074,25 @@ Dynamic text replacement system.
 
 **Location:** `fr.traqueur.morebees.api.util.Formatter`
 
+Patterns are written without the `%` signs.
+
 ```java
-// Format text
+import fr.traqueur.morebees.api.util.Formatter;
+
+// Format text: replaces %player%
 String result = Formatter.format("Hello %player%!",
-    Formatter.format("%player%", player.getName())
+    Formatter.all("player", player.getName())
 );
 
-// Multiple formatters
+// Multiple patterns
 String text = Formatter.format(
     "Bee: %type%, Count: %count%",
-    Formatter.format("%type%", beeType.displayName()),
-    Formatter.format("%count%", String.valueOf(count))
+    Formatter.all("type", beeType.displayName(), "count", count)
 );
 
-// With suppliers (lazy evaluation)
-Formatter.format("Time: %time%",
-    Formatter.format("%time%", () -> String.valueOf(System.currentTimeMillis()))
-);
+// Lazy value
+Formatter lazy = Formatter.format("time", plugin -> String.valueOf(System.currentTimeMillis()));
+String time = Formatter.format("Time: %time%", new Formatter[]{lazy});
 ```
 
 ### MiniMessageHelper
@@ -1149,7 +1159,7 @@ public class BeeStatTracker extends JavaPlugin implements Listener {
         Bukkit.getPluginManager().registerEvents(this, this);
     }
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.MONITOR) // after MoreBees set the type
     public void onBeeBreed(EntityBreedEvent event) {
         if (event.getEntity() instanceof Bee baby) {
             Optional<BeeType> type = beeManager.getBeeTypeFromEntity(baby);
@@ -1197,10 +1207,10 @@ public class BeehiveGUI extends JavaPlugin implements Listener {
             Inventory gui = Bukkit.createInventory(null, 27, "Beehive Stats");
 
             // Show upgrade
-            beehive.getUpgrade().ifPresent(upgrade -> {
-                ItemStack upgradeItem = upgrade.build();
-                gui.setItem(13, upgradeItem);
-            });
+            Upgrade upgrade = beehive.getUpgrade();
+            if (!upgrade.equals(Upgrade.NONE)) {
+                gui.setItem(13, upgrade.build());
+            }
 
             // Show honey counts
             Map<BeeType, Integer> honeyCounts = beehive.getHoneyCombCounts();
@@ -1279,17 +1289,13 @@ public class BeeMigration extends JavaPlugin {
 **Problem:** `fr.traqueur.morebees.api.BeePlugin not found`
 **Solution:** Add MoreBees as `depend` or `softdepend` in plugin.yml
 
-### NullPointerException
-**Problem:** Manager returns null
+### NoSuchElementException from getManager
+**Problem:** No provider found for the manager
 **Solution:** Ensure MoreBees is enabled before accessing API
 
 ### NoSuchElementException
 **Problem:** `Optional.get()` called on empty Optional
 **Solution:** Use `ifPresent()` or `orElse()` instead
-
-### UnsupportedOperationException
-**Problem:** Modifying immutable collections
-**Solution:** Records return unmodifiable lists, create new list if modification needed
 
 ## Support
 
