@@ -1,5 +1,6 @@
 package fr.traqueur.morebees.goals;
 
+import com.destroystokyo.paper.entity.Pathfinder;
 import com.destroystokyo.paper.entity.ai.Goal;
 import com.destroystokyo.paper.entity.ai.GoalKey;
 import com.destroystokyo.paper.entity.ai.GoalType;
@@ -24,12 +25,16 @@ public class BeePollinateGoal implements Goal<@NotNull Bee> {
     private static final SearchBox SEARCH_BOX = new SearchBox(10, 5);
 
     // The server runs the goals of a bee every 2 ticks (every 3 ticks when no player is near), so 10 passes are 1 second.
-    private static final int MIN_SEARCH_COOLDOWN = 40;
-    private static final int MAX_SEARCH_COOLDOWN = 80;
+    // The delays are the ones of a vanilla bee.
+    private static final int MIN_SEARCH_COOLDOWN = 10;
+    private static final int MAX_SEARCH_COOLDOWN = 30;
     private static final int MAX_TRAVEL_PASSES = 300;
 
-    // In server ticks: 5 minutes.
-    private static final int UNREACHABLE_TICKS = 6000;
+    // In server ticks: 30 seconds.
+    private static final int UNREACHABLE_TICKS = 600;
+    // Computing a path is expensive: the other flowers are tried at the next search.
+    private static final int MAX_PATHS_PER_SEARCH = 5;
+    private static final double POLLINATE_DISTANCE = 2.0;
 
     private final BeePlugin plugin;
     private final Bee bee;
@@ -110,7 +115,7 @@ public class BeePollinateGoal implements Goal<@NotNull Bee> {
 
         double distance = beeLoc.distance(flowerLoc);
 
-        if (distance > 2.0) {
+        if (distance > POLLINATE_DISTANCE) {
             travelPasses++;
             if (travelPasses > MAX_TRAVEL_PASSES) {
                 giveUpFlower();
@@ -144,9 +149,13 @@ public class BeePollinateGoal implements Goal<@NotNull Bee> {
     }
 
     private void giveUpFlower() {
-        unreachableFlowers.put(targetFlower, Bukkit.getCurrentTick() + UNREACHABLE_TICKS);
+        ignoreFlower(targetFlower);
         targetFlower = null;
         bee.getPathfinder().stopPathfinding();
+    }
+
+    private void ignoreFlower(Block flower) {
+        unreachableFlowers.put(flower, Bukkit.getCurrentTick() + UNREACHABLE_TICKS);
     }
 
     private void pauseSearch() {
@@ -160,10 +169,31 @@ public class BeePollinateGoal implements Goal<@NotNull Bee> {
         World world = bee.getWorld();
         int minY = world.getMinHeight();
         int maxY = world.getMaxHeight();
-        return SEARCH_BOX.nearest(bee.getLocation().getBlock(), block -> block.getY() >= minY && block.getY() < maxY
-                        && isLoadedFlower(block)
-                        && !unreachableFlowers.containsKey(block))
-                .orElse(null);
+        Block origin = bee.getLocation().getBlock();
+        for (int paths = 0; paths < MAX_PATHS_PER_SEARCH; paths++) {
+            Block flower = SEARCH_BOX.nearest(origin, block -> block.getY() >= minY && block.getY() < maxY
+                            && isLoadedFlower(block)
+                            && !unreachableFlowers.containsKey(block))
+                    .orElse(null);
+            if (flower == null || canReach(flower)) {
+                return flower;
+            }
+            ignoreFlower(flower);
+        }
+        return null;
+    }
+
+    // A flower can be a solid block: the path only has to end close enough to pollinate it.
+    private boolean canReach(Block flower) {
+        Location flowerLoc = flower.getLocation().toCenterLocation();
+        if (bee.getLocation().distance(flowerLoc) <= POLLINATE_DISTANCE) {
+            return true;
+        }
+        Pathfinder.PathResult path = bee.getPathfinder().findPath(flowerLoc);
+        if (path == null || path.getFinalPoint() == null) {
+            return false;
+        }
+        return path.getFinalPoint().toCenterLocation().distance(flowerLoc) <= POLLINATE_DISTANCE;
     }
 
     // Reading a block of an unloaded chunk would load it.

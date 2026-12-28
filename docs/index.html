@@ -161,8 +161,8 @@
                 </ul>
             </figure>
         </div>
-        <p class="note">Time is changed to make it easy to follow: the search is slowed down, the flight and the
-            waiting are sped up.</p>
+        <p class="note">Time is changed to make it easy to follow: the search and the waiting are slowed down, the
+            flight and the pollination are sped up.</p>
     </section>
 
     <section aria-labelledby="steps-title">
@@ -170,15 +170,15 @@
         <p class="lead">A bee that already carries nectar, or that is angry, does not search.</p>
         <ol class="steps" id="steps">
             <li data-step="search"><h3>1. Search</h3>
-                <p>It reads a box of 21 x 11 x 21 blocks, the nearest first. The first flower is the nearest one, so it stops there.</p></li>
+                <p>It reads a box of 21 x 11 x 21 blocks, the nearest first. It stops at the first flower it has a way to. A flower without a way is ignored for 30 seconds.</p></li>
             <li data-step="fly"><h3>2. Fly</h3>
-                <p>It flies to the flower. After about 30 seconds without reaching it, it gives up and ignores this flower for 5 minutes.</p></li>
+                <p>It flies to the flower. If something blocks it on the way, it gives up after about 30 seconds.</p></li>
             <li data-step="pollinate"><h3>3. Pollinate</h3>
                 <p>Within 2 blocks of the flower, it turns around for about 10 seconds, then carries nectar.</p></li>
             <li data-step="rest"><h3>4. Wait</h3>
-                <p>It waits 4 to 8 seconds before another search. The time is random, so the bees do not all search at once.</p></li>
+                <p>It waits 1 to 3 seconds before another search, like a vanilla bee. The time is random, so the bees do not all search at once.</p></li>
         </ol>
-        <p class="note">These times are for bees near a player. The server slows down the others, so they wait 6 to 12 seconds.</p>
+        <p class="note">These times are for bees near a player. The server slows down the others, so they wait up to about 5 seconds.</p>
     </section>
 
     <section aria-labelledby="cost-title">
@@ -194,13 +194,13 @@
                 <dt>Now</dt>
                 <dd><span id="new-bar" style="background:var(--good)"></span><b id="new-reads"></b> blocks read per second</dd>
             </dl>
-            <p class="note">Calculated: 3,320 blocks 10 times per second before, 4,851 blocks every 6 seconds on average now.</p>
+            <p class="note">Calculated: 3,320 blocks 10 times per second before, 4,851 blocks every 2 seconds on average now.</p>
         </div>
         <table>
             <thead><tr><th>Measured with 100 bees</th><th>Before</th><th>Now</th></tr></thead>
             <tbody>
-            <tr><td>Time used in each server tick</td><td>35.9 ms</td><td>1.5 ms</td></tr>
-            <tr><td>Same bees without any flower search</td><td>1.3 ms</td><td>1.3 ms</td></tr>
+            <tr><td>Time used in each server tick</td><td>35.9 ms</td><td>2.4 ms</td></tr>
+            <tr><td>Same bees without any flower search</td><td>1.3 ms</td><td>1.6 ms</td></tr>
             </tbody>
         </table>
         <p class="note">Mean over 20 seconds on one Paper 1.21.4 test server without item plugins. A server has 50 ms per
@@ -222,17 +222,15 @@
     const HORIZONTAL = 10;
     const VERTICAL = 5;
     const REACH = 2;
-    const TRAVEL_SECONDS = 30;
     const POLLINATE_SECONDS = 10;
-    const MIN_WAIT = 4;
-    const MAX_WAIT = 8;
+    const MIN_WAIT = 1;
+    const MAX_WAIT = 3;
 
     // Only for the demo: how fast each part is played
     const SEARCH_BLOCKS_PER_SECOND = 3.5;
     const FLIGHT_SPEED = 4;
-    const TRAVEL_CLOCK = 8;
     const POLLINATE_CLOCK = 4;
-    const WAIT_CLOCK = 2;
+    const WAIT_CLOCK = .5;
 
     const START = {x: 0, y: 0, z: 0};
 
@@ -287,6 +285,7 @@
 
         // A closed shell two blocks away from the flower: the bee cannot come within its reach
         buildWall([cx, cy, cz]) {
+            this.wallCenter = {x: cx, y: cy, z: cz};
             for (let x = -2; x <= 2; x++) {
                 for (let y = -2; y <= 2; y++) {
                     for (let z = -2; z <= 2; z++) {
@@ -296,6 +295,10 @@
                     }
                 }
             }
+        }
+
+        isWalled(flower) {
+            return this.walls.size > 0 && distance(flower, this.wallCenter) < 2;
         }
 
         restart() {
@@ -356,43 +359,36 @@
                 const block = add(this.origin, offset);
                 this.read.set(key(block), distance(offset, START));
                 if (this.flowers.has(key(block)) && !this.ignored.has(key(block))) {
+                    if (this.isWalled(block)) {
+                        this.ignored.add(key(block));
+                        this.say('No way to this flower', 'The bee ignores it for 30 seconds and reads the next blocks.');
+                        continue;
+                    }
                     this.target = block;
                     this.step = 'fly';
-                    this.clock = 0;
-                    this.say('Flower found', `It is the nearest one, so the bee stops reading after ${format(this.read.size)} of ${format(BOX.length)} blocks.`);
+                    this.distanceLeft = distance(this.bee, block);
+                    this.say('Flower found', `It is the nearest one the bee can reach, so it stops reading after ${format(this.read.size)} of ${format(BOX.length)} blocks.`);
                     return;
                 }
             }
-            this.startWaiting('No flower around', 'The bee waits before it reads the box again. Click a view to place a flower.');
+            this.startWaiting(this.ignored.size > 0 ? 'No flower within reach' : 'No flower around', 'The bee waits before it reads the box again. Click a view to place a flower.');
         }
 
         fly(seconds) {
-            this.clock += seconds * TRAVEL_CLOCK;
-            this.progress = Math.min(1, this.clock / TRAVEL_SECONDS);
             const left = distance(this.bee, this.target);
+            this.progress = Math.min(1, (this.distanceLeft - left) / Math.max(.1, this.distanceLeft - REACH));
             if (left <= REACH) {
                 this.step = 'pollinate';
                 this.clock = 0;
                 this.say('Pollinating', 'The bee is within 2 blocks of the flower. This takes about 10 seconds.');
                 return;
             }
-            if (this.clock >= TRAVEL_SECONDS) {
-                this.ignored.add(key(this.target));
-                this.target = null;
-                this.startWaiting('The bee gives up', 'It could not reach this flower in 30 seconds. It ignores it for 5 minutes and will look for another one.');
-                return;
-            }
             const part = Math.min(1, seconds * FLIGHT_SPEED / left);
-            const next = {
+            this.bee = {
                 x: this.bee.x + (this.target.x - this.bee.x) * part,
                 y: this.bee.y + (this.target.y - this.bee.y) * part,
                 z: this.bee.z + (this.target.z - this.bee.z) * part
             };
-            if (this.walls.has(key(blockOf(next)))) {
-                this.say('The way is blocked', `The bee has been trying for ${Math.floor(this.clock)} seconds.`);
-            } else {
-                this.bee = next;
-            }
         }
 
         pollinate(seconds) {

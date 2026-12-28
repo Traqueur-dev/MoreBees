@@ -200,7 +200,7 @@ With **RecipesAPI**, you can:
 
 ## 🌸 How Bees Find Flowers
 
-The custom bee AI looks for flowers around the bee, from the closest blocks to the farthest (up to 10 blocks horizontally and 5 vertically). It stops at the first flower it finds. A bee waits a few seconds between two searches, and gives up a flower it cannot reach after about 30 seconds.
+The custom bee AI looks for flowers around the bee, from the closest blocks to the farthest (up to 10 blocks horizontally and 5 vertically). It stops at the first flower it finds. It only flies to a flower it has a way to, and it waits 1 to 3 seconds between two searches, like a vanilla bee.
 
 **[🎬 View Interactive Demo](https://traqueur-dev.github.io/MoreBees/)**
 
