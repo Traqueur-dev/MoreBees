@@ -21,6 +21,7 @@ The changes of MoreBees that matter to a server or to a plugin that uses the API
 - The client completes and checks the arguments of the commands.
 - Oraxen string, chorus and shaped blocks and furniture, and ItemsAdder furniture, can be flowers and mutation blocks.
 - A mistake in a config file is reported with its line and its field.
+- A wrong item or block name in `foods`, `flowers` or `blocks` is reported in the console, with the closest name.
 
 ### Changed
 

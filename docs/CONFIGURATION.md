@@ -34,7 +34,7 @@ All files support:
 
 Missing files are created at startup. The plugin does not add new options to existing files. A new message uses its default text until you add it.
 
-`/morebees reload` applies `config.yml`, `breeds.yml` and `upgrades.yml` together. If one of them is wrong, nothing changes and the message says which file and why. A mistake in `messages.yml` only affects the messages that are wrong.
+`/morebees reload` applies `config.yml`, `breeds.yml` and `upgrades.yml` together. If one of them is wrong, nothing changes and the message says which file and why. A name in `foods`, `flowers` or `blocks` that no item or block has is reported in the console, with the closest name. A mistake in `messages.yml` only affects the messages that are wrong.
 
 ## config.yml
 
