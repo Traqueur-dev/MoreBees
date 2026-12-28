@@ -22,7 +22,7 @@ Hold the upgrade and right-click the **front** of the hive, the side with the ho
 
 To take it off, sneak and right-click the front.
 
-A hive that you break keeps its upgrade. A bee nest needs Silk Touch for that.
+A hive that you break keeps its upgrade. A bee nest broken without Silk Touch drops the upgrade.
 
 ## Write your own
 

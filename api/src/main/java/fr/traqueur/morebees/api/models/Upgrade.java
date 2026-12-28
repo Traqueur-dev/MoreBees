@@ -1,5 +1,7 @@
 package fr.traqueur.morebees.api.models;
 
+import org.bukkit.Material;
+import net.kyori.adventure.text.Component;
 import fr.traqueur.morebees.api.Messages;
 import fr.traqueur.morebees.api.serialization.Keys;
 import fr.traqueur.morebees.api.serialization.datas.UpgradeDataType;
@@ -40,8 +42,7 @@ public record Upgrade(String id, ItemStackWrapper item, int maxBees, double prod
 
     /**
      * Tells whether this upgrade is missing from {@code upgrades.yml}: it was renamed or removed after some data was
-     * saved. Such an upgrade has an id but no item: {@link #build()} cannot be used. Do not replace it in a hive, the
-     * player would lose it.
+     * saved. Such an upgrade has an id but no item: {@link #build()} gives a paper that keeps its id.
      *
      * @return true if only the id of this upgrade is known
      */
@@ -77,17 +78,17 @@ public record Upgrade(String id, ItemStackWrapper item, int maxBees, double prod
     }
 
     /**
-     * Builds the item of this upgrade.
+     * Builds the item of this upgrade. For an unknown one, it is a paper with the id as name: it works as the upgrade
+     * once the id is back in {@code upgrades.yml}.
      *
      * @return the item
-     * @throws IllegalStateException if this upgrade is unknown, see {@link #isUnknown()}
      */
     public @NotNull ItemStack build() {
-        if (this.isUnknown()) {
-            throw new IllegalStateException("The upgrade '" + id + "' is not in upgrades.yml");
-        }
-        ItemStack itemStack = item.build(this.formatters());
+        ItemStack itemStack = this.isUnknown() ? ItemStack.of(Material.PAPER) : item.build(this.formatters());
         itemStack.editMeta(meta -> {
+            if (this.isUnknown()) {
+                meta.itemName(Component.text(id));
+            }
             PersistentDataContainer container = meta.getPersistentDataContainer();
             Keys.UPGRADE_ID.set(container, UpgradeDataType.INSTANCE, this);
         });

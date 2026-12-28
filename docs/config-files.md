@@ -87,7 +87,7 @@ If several breeds have the same parents, the first one whose conditions are met 
 | `produce-blocks` | yes | `true` gives honey blocks instead of honeycombs |
 | `item` | yes | The [item](#items) of the upgrade. Its lore can use `%max-bees%`, `%production-multiplier%` and `%produce-blocks%` |
 
-If you remove an upgrade that hives still have, it has no effect and players cannot take it off until you put it back.
+If you remove an upgrade that hives still have, it has no effect and players cannot take it off until you put it back. If the hive is destroyed, it drops a paper with the id of the upgrade. This paper works as the upgrade once you put it back.
 
 ## Items
 

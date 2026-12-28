@@ -57,12 +57,19 @@ public class BeehiveListener implements Listener {
             if (beehive.getUpgrade().equals(Upgrade.NONE) && beehive.getHoneyCombCounts().isEmpty()) {
                 return;
             }
+            boolean hiveDropped = false;
             for (Item item : event.getItems()) {
                 ItemStack itemStack = item.getItemStack();
                 if(itemStack.getItemMeta() instanceof BlockStateMeta blockStateMeta && blockStateMeta.getBlockState() instanceof Beehive) {
                     item.setItemStack(beehive.patch(itemStack));
+                    hiveDropped = true;
                     this.plugin.getSLF4JLogger().debug("Dropped beehive at {}", item.getLocation());
                 }
+            }
+            // A nest broken without Silk Touch drops nothing that can keep the upgrade
+            if (!hiveDropped && !beehive.getUpgrade().equals(Upgrade.NONE) && event.getPlayer().getGameMode() != GameMode.CREATIVE) {
+                Block block = event.getBlock();
+                block.getWorld().dropItemNaturally(block.getLocation(), beehive.getUpgrade().build());
             }
         });
     }

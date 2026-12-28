@@ -49,6 +49,7 @@ The changes of MoreBees that matter to a server or to a plugin that uses the API
 - Leads and name tags did not work on bees, and names given by players were replaced.
 - Food was used even when it had no effect on the bee.
 - A mutation could destroy a chest with its items.
+- A bee nest broken without Silk Touch lost its upgrade.
 - Upgrade icons were duplicated, or did not face with the hive.
 - Honeycombs made before a change of name or lore did not work in recipes.
 
