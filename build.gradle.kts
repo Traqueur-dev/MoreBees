@@ -2,17 +2,16 @@ plugins {
     id("java-library")
     alias(libs.plugins.shadow)
     alias(libs.plugins.run.paper)
+    alias(libs.plugins.maven.publish) apply false
 }
 
 val targetFolder: File = rootProject.file("target")
-val apiFolder: File = rootProject.file("target-api")
 
 allprojects {
-    group = "fr.traqueur"
+    group = "dev.traqueur.morebees"
     version = rootProject.property("version") as String
 
     apply(plugin = "java-library")
-    apply(plugin = "com.gradleup.shadow")
 
     repositories {
         mavenCentral()
@@ -21,9 +20,6 @@ allprojects {
 
     dependencies {
         compileOnly(rootProject.libs.paper.api)
-
-        // Downloaded at startup by MoreBeesLoader, which reads them in plugin.yml.
-        compileOnly(rootProject.libs.bundles.downloaded)
 
         // Tests run without a server: they need the Bukkit types and Structura to read the bundled files.
         testImplementation(rootProject.libs.paper.api)
@@ -50,16 +46,6 @@ allprojects {
             exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
         }
     }
-
-    tasks.named<Jar>("shadowJar") {
-        archiveBaseName.set(rootProject.name)
-        archiveVersion.set(rootProject.version.toString())
-        archiveClassifier.set("")
-    }
-
-    tasks.named("build") {
-        dependsOn("shadowJar")
-    }
 }
 
 repositories {
@@ -72,6 +58,9 @@ repositories {
 
 dependencies {
     implementation(project(":api"))
+
+    // Downloaded at startup by MoreBeesLoader, which reads them in plugin.yml.
+    compileOnly(libs.bundles.downloaded)
 
     // Shaded into the jar and relocated to avoid clashes.
     implementation(libs.bstats)
@@ -95,7 +84,12 @@ dependencies {
 }
 
 tasks {
+    build {
+        dependsOn(shadowJar)
+    }
+
     shadowJar {
+        archiveClassifier.set("")
         destinationDirectory.set(targetFolder)
         relocate("org.bstats", "fr.traqueur.morebees.libs.bstats")
     }
@@ -120,7 +114,6 @@ tasks {
 
     register<Delete>("cleanTarget") {
         delete(targetFolder)
-        delete(apiFolder)
     }
 
     named("clean") {

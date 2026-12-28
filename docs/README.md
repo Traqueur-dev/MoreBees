@@ -80,7 +80,7 @@ RecipesAPI, Structura and CommandsAPI are libraries, not plugins. Do not install
 
 MoreBees is built with a clean separation between API and implementation:
 
-- **API Module** (`MoreBees-API-<version>.jar`) - Public interfaces for plugin developers
+- **API Module** (`dev.traqueur.morebees:api` on Maven Central) - Public interfaces for plugin developers
 - **Main Module** (`MoreBees-<version>.jar`) - Complete plugin with implementation
 
 This allows other plugins to depend on the API without including the full implementation.

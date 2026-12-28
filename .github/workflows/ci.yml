@@ -28,9 +28,9 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v5
 
-      # Compiles both modules, runs the tests and builds the jars
+      # Compiles both modules, runs the tests, builds the jars and what goes to Maven Central
       - name: Build
-        run: ./gradlew build
+        run: ./gradlew build :api:publishToMavenLocal
 
       - name: Upload test reports
         if: failure()

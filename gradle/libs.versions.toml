@@ -18,6 +18,7 @@ nexo = "1.31.0"
 oraxen = "1.222.1"
 worldguard = "7.0.13"
 
+maven-publish = "0.37.0"
 run-paper = "3.2.0"
 shadow = "9.6.1"
 
@@ -48,5 +49,6 @@ worldguard = { module = "com.sk89q.worldguard:worldguard-bukkit", version.ref = 
 downloaded = ["commands-bukkit", "commands-brigadier", "recipes", "structura"]
 
 [plugins]
+maven-publish = { id = "com.vanniktech.maven.publish", version.ref = "maven-publish" }
 run-paper = { id = "xyz.jpenilla.run-paper", version.ref = "run-paper" }
 shadow = { id = "com.gradleup.shadow", version.ref = "shadow" }
