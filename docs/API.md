@@ -27,7 +27,25 @@ depend: [MoreBees]
 api-version: '1.21.4'
 ```
 
-Compile against the API jar and do not shade it: MoreBees provides these classes at runtime. `./gradlew build` creates it in `target-api/`.
+### Gradle
+
+The API is on Maven Central from version 1.4.0:
+
+```kotlin
+repositories {
+    mavenCentral()
+    maven("https://repo.papermc.io/repository/maven-public/")
+}
+
+dependencies {
+    compileOnly("io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT")
+    compileOnly("dev.traqueur.morebees:api:1.4.0")
+}
+```
+
+Use `compileOnly` and do not shade it: MoreBees provides these classes at runtime.
+
+To try a version that is not released, run `./gradlew :api:publishToMavenLocal` in the MoreBees repository and add `mavenLocal()` to your repositories.
 
 ### Basic Usage
 
