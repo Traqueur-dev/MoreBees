@@ -15,7 +15,7 @@ import java.math.RoundingMode;
 
 public record Upgrade(String id, ItemStackWrapper item, int maxBees, double productionMultiplier, boolean produceBlocks) implements Loadable {
 
-    public static Upgrade NONE = new Upgrade("none", ItemStackWrapper.EMPTY, 3, 1.0, false);
+    public static final Upgrade NONE = new Upgrade("none", ItemStackWrapper.EMPTY, 3, 1.0, false);
 
     /**
      * Creates the upgrade read for an id that is not in {@code upgrades.yml}.

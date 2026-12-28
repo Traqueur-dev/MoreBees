@@ -1,4 +1,4 @@
-debug: true
+debug: false
 fly-animation: flying
 
 bees:

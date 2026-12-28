@@ -8,13 +8,13 @@ public record MoreBeesActionInfo(BeeType beeType) implements ActionInfo {
 
     @Override
     public String getName() {
-        System.out.println("[DEBUG] the name is " + this.beeType.type()+"_honeycomb");
         return this.beeType.type()+"_honeycomb";
     }
 
     @Override
     public String getNameWithSub() {
-        return getName();
+        // Jobs reads the job entry "redstone-bee_honeycomb" as "REDSTONE:bee_honeycomb"
+        return getName().replaceFirst("-", ":");
     }
 
     @Override

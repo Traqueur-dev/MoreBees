@@ -10,13 +10,20 @@ import fr.traqueur.morebees.api.util.Formatter;
 import fr.traqueur.morebees.api.util.MiniMessageHelper;
 import fr.traqueur.morebees.api.util.Util;
 import org.bukkit.Bukkit;
+import org.bukkit.Fluid;
 import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.Tag;
+import org.bukkit.block.Block;
+import org.bukkit.block.data.Directional;
+import org.bukkit.block.data.type.Beehive;
 import org.bukkit.entity.Bee;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.block.BlockDispenseEvent;
 import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
@@ -29,29 +36,37 @@ public class ToolsListener implements Listener {
 
     private final BeePlugin plugin;
     private final Set<UUID> catchers;
+    private final Set<UUID> releasers;
 
     public ToolsListener(BeePlugin plugin) {
         this.plugin = plugin;
         this.catchers = new HashSet<>();
+        this.releasers = new HashSet<>();
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onInteract(PlayerInteractEvent event) {
-        if (event.getHand() != EquipmentSlot.HAND) {
+        if(!event.getAction().isRightClick()) {
+            return;
+        }
+
+        // The client goes on with the off hand: the click that released a bee must do nothing else
+        if (event.getHand() == EquipmentSlot.OFF_HAND && this.releasers.contains(event.getPlayer().getUniqueId())) {
+            event.setCancelled(true);
+            return;
+        }
+
+        ToolsManager toolsManager = plugin.getManager(ToolsManager.class);
+        if (toolsManager.getTool(event.getItem()).isEmpty()) {
             return;
         }
 
         // The block of a click in the air is always denied, so it only counts when there is one
         boolean blockDenied = event.getClickedBlock() != null && event.useInteractedBlock() == Event.Result.DENY;
-        if (blockDenied || event.useItemInHand() == Event.Result.DENY) {
-            return;
-        }
+        boolean denied = blockDenied || event.useItemInHand() == Event.Result.DENY;
+        this.denyVanillaUse(event);
 
-        if(this.catchers.contains(event.getPlayer().getUniqueId())) {
-            return;
-        }
-
-        if(!event.getAction().isRightClick()) {
+        if (event.getHand() != EquipmentSlot.HAND || denied || this.catchers.contains(event.getPlayer().getUniqueId())) {
             return;
         }
 
@@ -63,7 +78,6 @@ public class ToolsListener implements Listener {
 
         Location finalLocation = location;
         ItemStack toolItem = event.getPlayer().getInventory().getItemInMainHand();
-        ToolsManager toolsManager = plugin.getManager(ToolsManager.class);
         BeeManager beeManager = plugin.getManager(BeeManager.class);
 
         toolsManager.getTool(toolItem).ifPresent(tool -> {
@@ -90,12 +104,52 @@ public class ToolsListener implements Listener {
 
             if (released) {
                 this.takeFromStack(event.getPlayer(), toolItem, single);
+                event.setCancelled(true);
+                this.ignoreOffHand(event.getPlayer());
             }
         });
 
     }
 
-    // Runs before BeeListener, which cancels every click on a bee
+    // A dispenser turns a bottle into a water or honey bottle. A dropper only moves it
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onDispense(BlockDispenseEvent event) {
+        Block dispenser = event.getBlock();
+        if (dispenser.getType() != Material.DISPENSER
+                || plugin.getManager(ToolsManager.class).getTool(event.getItem()).isEmpty()) {
+            return;
+        }
+
+        Block front = dispenser.getRelative(((Directional) dispenser.getBlockData()).getFacing());
+        boolean fullHive = front.getBlockData() instanceof Beehive hive && hive.getHoneyLevel() >= hive.getMaximumHoneyLevel();
+        Fluid fluid = front.getWorld().getFluidData(front.getLocation()).getFluidType();
+        if (fullHive || fluid == Fluid.WATER || fluid == Fluid.FLOWING_WATER) {
+            event.setCancelled(true);
+        }
+    }
+
+    /**
+     * Keeps a click with a tool from using it as the vanilla item it is made of. The block still opens,
+     * unless it takes the held item: then it would use the tool.
+     */
+    private void denyVanillaUse(PlayerInteractEvent event) {
+        event.setUseItemInHand(Event.Result.DENY);
+        Block block = event.getClickedBlock();
+        if (block != null && this.takesHeldItem(block.getType())) {
+            event.setUseInteractedBlock(Event.Result.DENY);
+        }
+    }
+
+    private boolean takesHeldItem(Material block) {
+        return Tag.BEEHIVES.isTagged(block) || Tag.CAULDRONS.isTagged(block) || block == Material.DECORATED_POT;
+    }
+
+    private void ignoreOffHand(Player player) {
+        this.releasers.add(player.getUniqueId());
+        Bukkit.getScheduler().runTaskLater(this.plugin, () -> this.releasers.remove(player.getUniqueId()), 2L);
+    }
+
+    // Runs before BeeListener, which handles food and spawn eggs
     @EventHandler(priority = EventPriority.HIGH)
     public void onEntityInteract(PlayerInteractEntityEvent event) {
         BeeManager beeManager = plugin.getManager(BeeManager.class);
