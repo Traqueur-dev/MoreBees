@@ -341,7 +341,7 @@ void saveBeehiveToBlock(Block block, Beehive beehive)
 ```java
 beehiveManager.getBeehiveFromBlock(block.getState()).ifPresent(hive -> {
     // Modify data
-    hive.addHoney(beeType, 1); // currently adds 1, whatever the amount
+    hive.addHoney(beeType, 5);
 
     // Save back to block
     beehiveManager.saveBeehiveToBlock(block, hive);
@@ -674,7 +674,7 @@ beehiveManager.getBeehiveFromBlock(block.getState()).ifPresent(beehive -> {
 
     // Manage honey
     int honeyCount = beehive.getHoneyCombCount(beeType);
-    beehive.addHoney(beeType, 1); // currently adds 1, whatever the amount
+    beehive.addHoney(beeType, 5);
 
     // Apply to item
     ItemStack item = beehive.patch(new ItemStack(Material.BEEHIVE));
