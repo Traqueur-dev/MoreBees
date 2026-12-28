@@ -9,6 +9,7 @@ import fr.traqueur.morebees.api.models.BeeType;
 import fr.traqueur.morebees.api.util.Util;
 import fr.traqueur.morebees.hooks.Hooks;
 import fr.traqueur.morebees.hooks.jobs.JobsHook;
+import fr.traqueur.morebees.models.BeehiveImpl;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.block.Beehive;
@@ -114,7 +115,7 @@ public class BeehiveListener implements Listener {
         if(event.getAction() != Action.RIGHT_CLICK_BLOCK) return;
 
         if(event.getPlayer().getInventory().getItemInMainHand().getType() != Material.SHEARS) return;
-        if(!(event.getClickedBlock().getState() instanceof org.bukkit.block.Beehive beehiveBlock)) return;
+        if(!(event.getClickedBlock().getState() instanceof org.bukkit.block.Beehive)) return;
         if(!(event.getClickedBlock().getBlockData() instanceof org.bukkit.block.data.type.Beehive beehiveData)) return;
 
         if(beehiveData.getHoneyLevel() < beehiveData.getMaximumHoneyLevel()) {
@@ -134,28 +135,29 @@ public class BeehiveListener implements Listener {
             }
         });
 
+        // Change the block data only: updating a state read before the harvest would write the old counts back
         beehiveData.setHoneyLevel(0);
-        beehiveBlock.setBlockData(beehiveData);
-        beehiveBlock.update();
+        event.getClickedBlock().setBlockData(beehiveData);
     }
 
     private void collectForType(BeeType beeType, int count, fr.traqueur.morebees.api.models.Beehive beehive, Block  block, Player player) {
         ItemStack template = beeType.honey(1, beehive.getUpgrade().produceBlocks());
-        int realAmount = (int) Math.floor(count * beehive.getUpgrade().productionMultiplier());
+        int realAmount = BeehiveImpl.dropAmount(count, beehive.getUpgrade().productionMultiplier());
         final int amountForJobs = realAmount * (beehive.getUpgrade().produceBlocks() ?  4 : 1);
         Hooks.JOBS.<JobsHook>get().ifPresent(hook -> {
             hook.collectHoneycomb(player, block, beeType, amountForJobs);
         });
         Logger.debug("Dropping honey combs{} for bee type {}: {}",beehive.getUpgrade().produceBlocks() ? " blocks" : "", beeType.type(), realAmount);
-        this.removeHoney(player, realAmount, template, beehive, beeType);
+        // The multiplier only applies to the drop, the hive loses what it had stored
+        beehive.removeHoney(beeType, count);
+        this.dropHoney(player, realAmount, template);
     }
 
-    private void removeHoney(Player player, int amount, ItemStack template, fr.traqueur.morebees.api.models.Beehive beehive, BeeType beeType) {
+    private void dropHoney(Player player, int amount, ItemStack template) {
         while(amount > 0) {
             int toRemove = Math.min(amount, template.getMaxStackSize());
             ItemStack honeyComb = template.clone();
             honeyComb.setAmount(toRemove);
-            beehive.removeHoney(beeType, toRemove);
             player.getWorld().dropItemNaturally(player.getLocation(), honeyComb);
             amount -= toRemove;
         }
