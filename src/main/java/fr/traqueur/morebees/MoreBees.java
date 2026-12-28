@@ -41,6 +41,7 @@ public final class MoreBees extends BeePlugin {
 
     private RecipesAPI recipesAPI;
     private RecipeLoader recipeLoader;
+    private MoreBeesHook recipesHook;
     private CommandManager<@NotNull BeePlugin> commandManager;
 
     @Override
@@ -48,6 +49,9 @@ public final class MoreBees extends BeePlugin {
         long startTime = System.currentTimeMillis();
 
         new Metrics(this, BSTATS_PLUGIN_ID);
+
+        // Loading the settings can already log warnings, so the logger comes first.
+        Logger.init(this.getSLF4JLogger(), false);
 
         this.saveDefaultConfig();
         this.reloadConfig();
@@ -69,10 +73,11 @@ public final class MoreBees extends BeePlugin {
         Hooks.initAll(this);
 
         // RecipesAPI must be created on the first tick, once the recipe registries are ready.
-        Hook.addHook(new MoreBeesHook(this));
+        this.recipesHook = new MoreBeesHook(this);
+        Hook.addHook(this.recipesHook);
         this.recipesAPI = new RecipesAPI(this, settings.debug());
         this.recipeLoader = this.recipesAPI.createLoader().addFolder("recipes");
-        this.recipeLoader.load();
+        this.loadRecipeFiles();
 
         this.registerCommands(settings);
 
@@ -99,6 +104,22 @@ public final class MoreBees extends BeePlugin {
     @Override
     public RecipeLoader getRecipeLoader() {
         return recipeLoader;
+    }
+
+    @Override
+    public void reloadRecipes() {
+        this.recipesAPI.unregisterRecipes();
+        this.loadRecipeFiles();
+        this.getManager(BeeManager.class).registerRecipes();
+    }
+
+    private void loadRecipeFiles() {
+        try {
+            this.recipeLoader.load();
+        } catch (RuntimeException e) {
+            Logger.severe("Some recipe files could not be registered: {}", e.getMessage());
+        }
+        this.recipesHook.removeBrokenRecipes(this.recipesAPI);
     }
 
     @Override
@@ -144,8 +165,12 @@ public final class MoreBees extends BeePlugin {
     }
 
     private <T extends Settings> void loadSettings(String path, Class<T> clazz) {
-        T instance = Structura.load(this.getDataPath().resolve(path), clazz);
-        Settings.register(clazz, instance);
+        try {
+            T instance = Structura.load(this.getDataPath().resolve(path), clazz);
+            Settings.register(clazz, instance);
+        } catch (RuntimeException e) {
+            throw new IllegalStateException("Could not load " + path + ": " + e.getMessage(), e);
+        }
     }
 
     private void saveDefault(String path) {

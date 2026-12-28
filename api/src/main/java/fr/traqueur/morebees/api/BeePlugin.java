@@ -45,6 +45,11 @@ public abstract class BeePlugin extends JavaPlugin implements ManagerProvider, S
      */
     public abstract RecipeLoader getRecipeLoader();
 
+    /**
+     * Registers every recipe again, both from the recipe files and from the bee types.
+     */
+    public abstract void reloadRecipes();
+
     @Override
     public <T extends Manager> T getManager(Class<T> clazz) {
         RegisteredServiceProvider<T> provider = getServer().getServicesManager().getRegistration(clazz);

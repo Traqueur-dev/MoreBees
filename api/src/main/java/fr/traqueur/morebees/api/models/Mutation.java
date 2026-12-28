@@ -22,7 +22,7 @@ public record Mutation(String parent, String child, List<String> blocks) impleme
         types.add(parent);
 
         if (!BeePlugin.getPlugin(BeePlugin.class).getSettings(GlobalSettings.class).contains(types.toArray(String[]::new))) {
-            Logger.warning("Some bee types in mutation {} -> {} are not defined in settings: {}", parent, child);
+            Logger.warning("Some bee types in mutation {} -> {} are not defined in settings: {}", parent, child, types);
         }
     }
 

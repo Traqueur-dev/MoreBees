@@ -39,38 +39,34 @@ public enum Hooks {
     }
 
     private boolean init() {
-        if (hook == null && Bukkit.getPluginManager().getPlugin(pluginName) != null) {
-            hook = hookSupplier.get();
-            return true;
+        if (hook != null || Bukkit.getPluginManager().getPlugin(pluginName) == null) {
+            return false;
         }
-        return false;
+        try {
+            hook = hookSupplier.get();
+            Hook.register(hook);
+        } catch (Exception | LinkageError e) {
+            // A LinkageError means an incompatible version of the plugin: only this hook is lost.
+            Hook.HOOKS.remove(hook);
+            hook = null;
+            Logger.severe("Could not enable the {} hook, check the version of this plugin: {}", pluginName, e.toString());
+        }
+        return true;
     }
 
     public static void initAll(BeePlugin plugin) {
         for (Hooks hooks : Hooks.values()) {
-            if (hooks.init()) {
-                hooks.get().ifPresent(hook -> enableHook(hooks.pluginName, hook));
-            } else {
+            if (!hooks.init()) {
                 TO_RETRY.add(hooks);
             }
         }
         Bukkit.getScheduler().runTask(plugin, () -> {
             for (Hooks hooks : TO_RETRY) {
-                if (hooks.init()) {
-                    hooks.get().ifPresent(hook -> enableHook(hooks.pluginName, hook));
-                } else {
+                if (!hooks.init()) {
                     Logger.debug("{} hook failed to initialize...", hooks.pluginName);
                 }
             }
             TO_RETRY.clear();
         });
-    }
-
-    private static void enableHook(String hookName, Hook hook) {
-        try {
-            Hook.register(hook);
-        } catch (Exception e) {
-            Logger.severe("Failed to enable hook for {}",e, hookName);
-        }
     }
 }

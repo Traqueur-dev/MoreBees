@@ -14,6 +14,7 @@ import org.bukkit.inventory.RecipeChoice;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataContainer;
 
+import java.util.Locale;
 import java.util.List;
 
 public class ToolsIngredient extends Ingredient {
@@ -33,7 +34,7 @@ public class ToolsIngredient extends Ingredient {
         if (meta == null) return false;
         PersistentDataContainer container = meta.getPersistentDataContainer();
         try {
-            Tool tool = Tool.valueOf(this.data.toUpperCase());
+            Tool tool = Tool.valueOf(this.data.toUpperCase(Locale.ROOT));
             return Keys.TOOL_ID.get(container, ToolDataType.INSTANCE).map(toolFound -> toolFound == tool).orElse(false);
         } catch (IllegalArgumentException e) {
             Upgrade toCheck = this.plugin.getSettings(UpgradeSettings.class).getUpgrade(this.data).orElse(null);
@@ -46,7 +47,7 @@ public class ToolsIngredient extends Ingredient {
     public RecipeChoice choice() {
         Material material;
         try {
-            Tool tool = Tool.valueOf(this.data.toUpperCase());
+            Tool tool = Tool.valueOf(this.data.toUpperCase(Locale.ROOT));
             material = tool.itemStack(List.of()).getType();
         } catch (IllegalArgumentException e) {
             Upgrade upgrade = this.plugin.getSettings(UpgradeSettings.class).getUpgrade(this.data).orElse(null);

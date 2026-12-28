@@ -24,6 +24,13 @@ class TextFormattingTest {
     }
 
     @Test
+    void formattersKeepRegexCharactersOfTheValueAsTheyAre() {
+        Formatter formatter = Formatter.format("name", "$1 bee \\ $");
+
+        assertEquals("a $1 bee \\ $ here", formatter.handle(null, "a %name% here"));
+    }
+
+    @Test
     void formattersNeedPairsWithAStringPlaceholder() {
         assertThrows(IllegalArgumentException.class, () -> Formatter.all("amount"));
         assertThrows(IllegalArgumentException.class, () -> Formatter.all(1, "amount"));

@@ -51,7 +51,7 @@ public enum Keys {
      * @param <T> the type of the value to retrieve
      */
     public <T> Optional<T> get(PersistentDataContainer container, PersistentDataType<?,T> type) {
-        NamespacedKey key = new NamespacedKey(PLUGIN, name().toLowerCase());
+        NamespacedKey key = new NamespacedKey(PLUGIN, name().toLowerCase(Locale.ROOT));
         return Optional.ofNullable(container.get(key, type));
     }
 
@@ -65,7 +65,7 @@ public enum Keys {
      * @param <T> the type of the value to retrieve
      */
     public <T> T get(PersistentDataContainer container, PersistentDataType<?,T> type, T def) {
-        NamespacedKey key = new NamespacedKey(PLUGIN, name().toLowerCase());
+        NamespacedKey key = new NamespacedKey(PLUGIN, name().toLowerCase(Locale.ROOT));
         return container.getOrDefault(key, type, def);
     }
 
@@ -78,7 +78,7 @@ public enum Keys {
      * @param <T> the type of the value to store
      */
     public <T> void set(PersistentDataContainer container, PersistentDataType<?,T> type, T value) {
-        NamespacedKey key = new NamespacedKey(PLUGIN, name().toLowerCase());
+        NamespacedKey key = new NamespacedKey(PLUGIN, name().toLowerCase(Locale.ROOT));
         container.set(key, type, value);
     }
 

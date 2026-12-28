@@ -37,12 +37,13 @@ public record GlobalSettings(boolean debug,
      * Checks if the global settings contain all specified bee types.
      * This method verifies if the provided bee types are present in the global settings.
      * It returns true if all specified types are found, otherwise false.
+     * The built-in {@link BeeType#NORMAL} type is always considered present.
      * @param type The bee types to check for.
      * @return True if all specified bee types are present, false otherwise.
      */
     public boolean contains(String... type) {
         for (String t : type) {
-            if (bees.stream().noneMatch(b -> b.type().equals(t))) {
+            if (!t.equals(BeeType.NORMAL.type()) && bees.stream().noneMatch(b -> b.type().equals(t))) {
                 return false;
             }
         }
