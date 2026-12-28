@@ -1,7 +1,6 @@
 package fr.traqueur.morebees.listeners;
 
 import fr.traqueur.morebees.api.BeePlugin;
-import fr.traqueur.morebees.api.Logger;
 import fr.traqueur.morebees.api.Messages;
 import fr.traqueur.morebees.api.managers.BeeManager;
 import fr.traqueur.morebees.api.managers.ToolsManager;
@@ -83,7 +82,7 @@ public class ToolsListener implements Listener {
                 }
                 single.setItemMeta(afterRelease.getItemMeta());
                 released = true;
-                Logger.debug("Released bee of type {} with tool {} at location {}",
+                this.plugin.getSLF4JLogger().debug("Released bee of type {} with tool {} at location {}",
                         beeData.type().type(),
                         tool.name(),
                         finalLocation);
@@ -133,7 +132,7 @@ public class ToolsListener implements Listener {
             this.takeFromStack(event.getPlayer(), toolItem, single);
             this.ignoreNextClick(event.getPlayer());
             event.setCancelled(true);
-            Logger.debug("Caught bee {} of type {} with tool {}",
+            this.plugin.getSLF4JLogger().debug("Caught bee {} of type {} with tool {}",
                     bee.getUniqueId(),
                     beeType.type(),
                     tool.name());

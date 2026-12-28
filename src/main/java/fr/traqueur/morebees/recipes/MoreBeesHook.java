@@ -1,7 +1,6 @@
 package fr.traqueur.morebees.recipes;
 
 import fr.traqueur.morebees.api.BeePlugin;
-import fr.traqueur.morebees.api.Logger;
 import fr.traqueur.morebees.api.models.Tool;
 import fr.traqueur.morebees.api.models.Upgrade;
 import fr.traqueur.morebees.api.settings.UpgradeSettings;
@@ -54,7 +53,7 @@ public record MoreBeesHook(BeePlugin plugin) implements Hook {
                 this.buildItem(result[1]);
             } catch (RuntimeException e) {
                 api.removeRecipe(recipe);
-                Logger.severe("Recipe '{}' skipped: {}", recipe.recipeName(), e.getMessage());
+                this.plugin.getSLF4JLogger().error("Recipe '{}' skipped: {}", recipe.recipeName(), e.getMessage());
             }
         }
     }

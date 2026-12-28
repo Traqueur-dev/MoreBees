@@ -1053,26 +1053,6 @@ public class MyItemsHook implements ItemProviderHook {
 
 ## Utilities
 
-### Logger
-
-Static logging utility with color support.
-
-**Location:** `fr.traqueur.morebees.api.Logger`
-
-MoreBees initializes it. Do not call `Logger.init` yourself.
-
-```java
-// Log messages
-Logger.info("Plugin message");
-Logger.success("Operation completed!");
-Logger.warning("Warning message");
-Logger.severe("Error occurred");
-Logger.debug("Debug message (requires debug mode)");
-
-// With arguments (SLF4J style)
-Logger.info("Player {} has {} bees", "Steve", 3);
-```
-
 ### Formatter
 
 Dynamic text replacement system.

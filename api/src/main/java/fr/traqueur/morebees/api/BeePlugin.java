@@ -62,7 +62,7 @@ public abstract class BeePlugin extends JavaPlugin implements ManagerProvider, S
     @Override
     public <I extends Manager, T extends I> void registerManager(Class<I> clazz, T instance) {
         getServer().getServicesManager().register(clazz, instance, this, ServicePriority.Normal);
-        Logger.debug("<green>Registered manager for {} successfully", clazz.getSimpleName());
+        this.getSLF4JLogger().debug("Registered manager for {} successfully", clazz.getSimpleName());
     }
 
     @Override
@@ -81,6 +81,6 @@ public abstract class BeePlugin extends JavaPlugin implements ManagerProvider, S
      */
     public void registerListener(Listener listener) {
         getServer().getPluginManager().registerEvents(listener, this);
-        Logger.debug("<green>Registered listener {} successfully", listener.getClass().getSimpleName());
+        this.getSLF4JLogger().debug("Registered listener {} successfully", listener.getClass().getSimpleName());
     }
 }

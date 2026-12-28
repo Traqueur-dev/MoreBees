@@ -2,7 +2,6 @@ package fr.traqueur.morebees.managers;
 
 import com.destroystokyo.paper.entity.ai.Goal;
 import com.destroystokyo.paper.entity.ai.VanillaGoal;
-import fr.traqueur.morebees.api.Logger;
 import fr.traqueur.morebees.api.managers.BeeManager;
 import fr.traqueur.morebees.api.models.BeeType;
 import fr.traqueur.morebees.api.models.Breed;
@@ -65,7 +64,7 @@ public class BeeManagerImpl implements BeeManager {
                 this.registerRecipes(bee);
             } catch (RuntimeException e) {
                 // A mistake in one bee must not stop the recipes of the others.
-                Logger.severe("Recipes of bee '{}' skipped: {}", bee.type(), e.getMessage());
+                this.getPlugin().getSLF4JLogger().error("Recipes of bee '{}' skipped: {}", bee.type(), e.getMessage());
             }
         }
     }

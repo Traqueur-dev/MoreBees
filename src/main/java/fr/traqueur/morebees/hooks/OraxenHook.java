@@ -1,7 +1,6 @@
 package fr.traqueur.morebees.hooks;
 
 import fr.traqueur.morebees.api.BeePlugin;
-import fr.traqueur.morebees.api.Logger;
 import fr.traqueur.morebees.api.hooks.ItemProviderHook;
 import io.th0rgal.oraxen.api.OraxenBlocks;
 import io.th0rgal.oraxen.api.OraxenItems;
@@ -47,7 +46,7 @@ public class OraxenHook implements ItemProviderHook {
     @Override
     public void onEnable(BeePlugin plugin) {
         plugin.registerListener(new ItemsListener(plugin));
-        Logger.success("Oraxen hook enabled successfully!");
+        plugin.getSLF4JLogger().info("Oraxen hook enabled successfully!");
     }
 
     private record ItemsListener(BeePlugin plugin) implements Listener {

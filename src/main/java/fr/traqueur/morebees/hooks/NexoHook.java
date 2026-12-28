@@ -6,7 +6,6 @@ import com.nexomc.nexo.items.ItemBuilder;
 import com.nexomc.nexo.mechanics.custom_block.CustomBlockMechanic;
 import com.nexomc.nexo.mechanics.custom_block.CustomBlockRegistry;
 import fr.traqueur.morebees.api.BeePlugin;
-import fr.traqueur.morebees.api.Logger;
 import fr.traqueur.morebees.api.hooks.ItemProviderHook;
 import org.bukkit.Bukkit;
 import org.bukkit.block.Block;
@@ -42,7 +41,7 @@ public class NexoHook implements ItemProviderHook {
     @Override
     public void onEnable(BeePlugin plugin) {
         plugin.registerListener(new ItemsListener(plugin));
-        Logger.success("Nexo hook enabled successfully!");
+        plugin.getSLF4JLogger().info("Nexo hook enabled successfully!");
     }
 
     private record ItemsListener(BeePlugin plugin) implements Listener {

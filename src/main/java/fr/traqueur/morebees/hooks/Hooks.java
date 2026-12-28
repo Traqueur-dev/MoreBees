@@ -1,7 +1,6 @@
 package fr.traqueur.morebees.hooks;
 
 import fr.traqueur.morebees.api.BeePlugin;
-import fr.traqueur.morebees.api.Logger;
 import fr.traqueur.morebees.api.hooks.Hook;
 import fr.traqueur.morebees.hooks.jobs.JobsHook;
 import fr.traqueur.morebees.hooks.modelengine.ModelEngineHook;
@@ -38,7 +37,7 @@ public enum Hooks {
         return Optional.ofNullable((T) hook);
     }
 
-    private boolean init() {
+    private boolean init(BeePlugin plugin) {
         if (hook != null || Bukkit.getPluginManager().getPlugin(pluginName) == null) {
             return false;
         }
@@ -49,21 +48,21 @@ public enum Hooks {
             // A LinkageError means an incompatible version of the plugin: only this hook is lost.
             Hook.HOOKS.remove(hook);
             hook = null;
-            Logger.severe("Could not enable the {} hook, check the version of this plugin: {}", pluginName, e.toString());
+            plugin.getSLF4JLogger().error("Could not enable the {} hook, check the version of this plugin: {}", pluginName, e.toString());
         }
         return true;
     }
 
     public static void initAll(BeePlugin plugin) {
         for (Hooks hooks : Hooks.values()) {
-            if (!hooks.init()) {
+            if (!hooks.init(plugin)) {
                 TO_RETRY.add(hooks);
             }
         }
         Bukkit.getScheduler().runTask(plugin, () -> {
             for (Hooks hooks : TO_RETRY) {
-                if (!hooks.init()) {
-                    Logger.debug("{} hook failed to initialize...", hooks.pluginName);
+                if (!hooks.init(plugin)) {
+                    plugin.getSLF4JLogger().debug("{} hook failed to initialize...", hooks.pluginName);
                 }
             }
             TO_RETRY.clear();

@@ -1,7 +1,6 @@
 package fr.traqueur.morebees.listeners;
 
 import fr.traqueur.morebees.api.BeePlugin;
-import fr.traqueur.morebees.api.Logger;
 import fr.traqueur.morebees.api.managers.BeehiveManager;
 import fr.traqueur.morebees.api.managers.UpgradesManager;
 import fr.traqueur.morebees.api.models.Beehive;
@@ -76,7 +75,7 @@ public class UpgradesListener implements Listener {
 
             upgradesManager.removeUpgradeDisplay(currentDisplayUUID);
 
-            Logger.debug("Removed upgrade {} from beehive at {}", upgrade.id(), clickedBlock.getLocation());
+            this.plugin.getSLF4JLogger().debug("Removed upgrade {} from beehive at {}", upgrade.id(), clickedBlock.getLocation());
             return;
         }
 
@@ -107,7 +106,7 @@ public class UpgradesListener implements Listener {
             });
 
             upgradesManager.removeUpgradeDisplay(currentDisplayUUID);
-            Logger.debug("Added upgrade {} to beehive at {}", toAdd.id(), clickedBlock.getLocation());
+            this.plugin.getSLF4JLogger().debug("Added upgrade {} to beehive at {}", toAdd.id(), clickedBlock.getLocation());
         });
     }
 
