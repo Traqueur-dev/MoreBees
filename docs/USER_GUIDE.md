@@ -158,6 +158,7 @@ Bees can transform when collecting nectar from specific blocks:
 - Trigger mutations by flying over configured blocks with nectar
 - Bee drops a special item and resets nectar status
 - Block is consumed in the process
+- A mutation can have a chance, and depend on the biome, the weather and the time. See [Conditions](CONFIGURATION.md#place-and-time-conditions)
 
 **Example:**
 ```yaml
@@ -341,6 +342,7 @@ MoreBees automatically generates recipes for all bee types:
 - Block must match `mutations.blocks` list
 - Check `breeds.yml` for mutation definition
 - Verify parent bee type is correct
+- Check the `chance` and the `conditions` of the mutation
 - A protection plugin can refuse the mutation in a claim. With WorldGuard, set the `bee-mutation` flag of the region to `deny`
 - A chest or another container must be empty
 

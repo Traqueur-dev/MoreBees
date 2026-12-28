@@ -49,7 +49,12 @@ public class BeeMutateGoal implements Goal<@NotNull Bee> {
         }
         this.plugin.getSettings(BreedSettings.class).getMutation(this.beeType, block).ifPresent(mutation -> {
             this.nextTryTick = Bukkit.getCurrentTick() + RETRY_TICKS;
-            this.plugin.getManager(BeeManager.class).mutate(this.bee, mutation, below);
+            if (Math.random() < mutation.chance()) {
+                this.plugin.getManager(BeeManager.class).mutate(this.bee, mutation, below);
+            } else {
+                // Without this the bee would try again at once: any chance would end up as a success
+                this.bee.setHasNectar(false);
+            }
         });
         return false;
     }

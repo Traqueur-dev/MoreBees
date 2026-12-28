@@ -17,6 +17,7 @@ The changes of MoreBees that matter to a server or to a plugin that uses the API
 ### Added
 
 - Jobs hook: players are paid when they harvest honeycombs.
+- Mutations can have a `chance`. Breeds and mutations can have `conditions`: biomes, weather and time.
 - WorldGuard flag `bee-mutation`, to forbid mutations in a region.
 - The client completes and checks the arguments of the commands.
 - Oraxen string, chorus and shaped blocks and furniture, and ItemsAdder furniture, can be flowers and mutation blocks.
@@ -51,4 +52,5 @@ The changes of MoreBees that matter to a server or to a plugin that uses the API
 - `fr.traqueur.morebees.api.Logger` is removed. Use the logger of your plugin.
 - New cancellable `BeeMutateEvent`, called before a mutation.
 - New `ItemProviderHook#removeBlock`, to remove a custom block through its own plugin.
-- `BeeManager#spawnBee` returns whether the bee was spawned.
+- `BeeManager#spawnBee` returns whether the bee was spawned, and `BeeManager#computeChildType` needs a location.
+- `Breed` and `Mutation` have `conditions`, and `Mutation` has a `chance`.

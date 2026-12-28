@@ -15,7 +15,7 @@ import java.util.Optional;
 public record BreedSettings(List<Breed> breeds, List<Mutation> mutations) implements Settings {
 
     /**
-     * Retrieves the mutation for a given parent bee type and block.
+     * Retrieves the first mutation for a given parent bee type and block whose conditions are met now.
      * A bee whose type is unknown never mutates.
      *
      * @param parent the parent bee type

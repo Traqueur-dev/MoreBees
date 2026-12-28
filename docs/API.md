@@ -243,10 +243,10 @@ if (entity instanceof Bee bee) {
 ##### Breeding
 
 ```java
-BeeType computeChildType(BeeType mother, BeeType father)
+BeeType computeChildType(BeeType mother, BeeType father, Location location)
 ```
 
-**Description:** Calculate offspring bee type based on breeding rules.
+**Description:** Calculate offspring bee type based on breeding rules. The location is used for their conditions.
 
 **Returns:**
 - Configured child type (if breed rule matches and succeeds)
@@ -258,7 +258,7 @@ BeeType computeChildType(BeeType mother, BeeType father)
 GlobalSettings settings = api.getSettings(GlobalSettings.class);
 BeeType mother = settings.getBeeType("redstone-bee").orElseThrow();
 BeeType father = settings.getBeeType("diamond-bee").orElseThrow();
-BeeType child = beeManager.computeChildType(mother, father);
+BeeType child = beeManager.computeChildType(mother, father, player.getLocation());
 
 // Might return emerald-bee (if configured) or one of the parents
 System.out.println("Child type: " + child.type());
@@ -293,7 +293,7 @@ public void onBeeInteract(PlayerInteractEntityEvent event) {
 void mutate(Bee bee, Mutation mutation, Location location)
 ```
 
-**Description:** Trigger bee mutation.
+**Description:** Trigger bee mutation, whatever its chance and its conditions.
 
 **Effect:**
 - Remove nectar from bee
@@ -761,7 +761,8 @@ Record defining breeding outcome.
 public record Breed(
     List<String> parents,
     String child,
-    double chance
+    double chance,
+    Conditions conditions
 ) {}
 ```
 
@@ -787,7 +788,9 @@ Record defining block-triggered mutation.
 public record Mutation(
     String parent,
     String child,
-    List<String> blocks
+    List<String> blocks,
+    double chance,
+    Conditions conditions
 ) {
     boolean canMutate(Block block);
 }
@@ -802,6 +805,25 @@ for (Mutation mutation : settings.mutations()) {
         System.out.println("This block triggers: " +
                           mutation.parent() + " -> " + mutation.child());
     }
+}
+```
+
+---
+
+### Conditions
+
+Record defining where and when a breed or a mutation can happen. `weather` and `time` are `null` when they do not matter.
+
+**Location:** `fr.traqueur.morebees.api.models.Conditions`
+
+```java
+public record Conditions(
+    List<String> biomes,
+    Weather weather,   // CLEAR, RAIN, THUNDER
+    Time time          // DAY, NIGHT
+) {
+    boolean test(Location location);
+    List<String> unknownBiomes();
 }
 ```
 
