@@ -26,8 +26,8 @@
 
 ## 🔧 Installation
 
-1. **Download** the latest release from [GitHub Releases](https://github.com/Traqueur-Dev/MoreBees/releases).
-   The releases have no jar attached yet: build it from source with `./gradlew build` (the jar is in `target/`).
+1. **Download** `MoreBees-<version>.jar` from the [GitHub releases](https://github.com/Traqueur-dev/MoreBees/releases).
+   Releases up to 1.3.0 have no jar: use 1.4.0 or newer, or build it from source with `./gradlew build` (the jar is in `target/`).
 2. **Place** the JAR file in your server's `plugins/` folder
 3. **Restart** your server
 4. **Configure** the plugin using the generated config files

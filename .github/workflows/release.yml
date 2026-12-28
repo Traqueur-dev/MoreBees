@@ -1,0 +1,121 @@
+name: Release
+
+# Runs when a version tag is pushed (v1.4.0, v1.4.0-rc1...).
+# Everything is checked before the publication, because a version on Maven Central cannot be changed:
+# - the tag matches gradle.properties, and CHANGELOG.md has a section for the version;
+# - the build and the tests pass;
+# - the libraries that the server downloads are on the Maven Central mirror.
+# Then the API goes to Maven Central, and the GitHub release is created with the plugin jar.
+# A pre-release tag (with a "-") only uploads the API, to check and then release or drop it on
+# central.sonatype.com.
+on:
+  push:
+    tags: [ 'v*' ]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Release ${{ github.ref_name }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v5
+
+      - name: Read the version
+        id: version
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          declared="$(grep '^version=' gradle.properties | cut -d= -f2)"
+          if [ "$version" != "$declared" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match version=$declared in gradle.properties"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "prerelease=$([[ "$version" == *-* ]] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
+      # The section of the version, without the "-rc1" of a pre-release
+      - name: Read the release notes
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          section="${VERSION%%-*}"
+          awk -v v="$section" '
+            /^## / { if (found) exit; found = ($2 == v); next }
+            found
+          ' CHANGELOG.md > notes.md
+          if ! grep -q '[^[:space:]]' notes.md; then
+            echo "::error::No section '## $section' in CHANGELOG.md"
+            exit 1
+          fi
+
+      - name: Build
+        run: ./gradlew build
+
+      # A server cannot start the plugin without them. A pre-release only gets a warning.
+      - name: Check the libraries on the mirror
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          LEVEL: ${{ steps.version.outputs.prerelease == 'true' && 'warning' || 'error' }}
+        run: |
+          mirror="https://maven-central.storage-download.googleapis.com/maven2"
+          libraries="$(unzip -p "target/MoreBees-$VERSION.jar" plugin.yml | grep '^libraries:' | grep -o '"[^"]*"' | tr -d '"')"
+          missing=0
+          while IFS=: read -r group artifact version; do
+            url="$mirror/${group//.//}/$artifact/$version/$artifact-$version.jar"
+            if ! curl -sfI --retry 3 "$url" > /dev/null; then
+              echo "::$LEVEL::$group:$artifact:$version is not on the mirror yet: $url"
+              missing=1
+            fi
+          done <<< "$libraries"
+          if [ "$missing" = 1 ] && [ "$LEVEL" = error ]; then
+            exit 1
+          fi
+
+      - name: Publish the API to Maven Central
+        env:
+          PRERELEASE: ${{ steps.version.outputs.prerelease }}
+          ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_IN_MEMORY_KEY }}
+          ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_IN_MEMORY_KEY_PASSWORD }}
+        run: |
+          if [ -z "$ORG_GRADLE_PROJECT_signingInMemoryKey" ]; then
+            echo "::error::Maven Central needs signed files: the SIGNING_IN_MEMORY_KEY secret is missing"
+            exit 1
+          fi
+          if [ "$PRERELEASE" = true ]; then
+            ./gradlew :api:publishToMavenCentral
+          else
+            ./gradlew :api:publishAndReleaseToMavenCentral
+          fi
+
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+          PRERELEASE: ${{ steps.version.outputs.prerelease }}
+        run: |
+          jar="target/MoreBees-$VERSION.jar"
+          # A release created by hand for the tag keeps its text and gets the jar
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "$jar" --clobber
+            exit 0
+          fi
+          flags=()
+          if [ "$PRERELEASE" = true ]; then
+            flags+=(--prerelease)
+          fi
+          gh release create "$GITHUB_REF_NAME" "$jar" --verify-tag --title "$VERSION" --notes-file notes.md "${flags[@]}"
