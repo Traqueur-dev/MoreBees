@@ -20,17 +20,10 @@ public class MoreBeesLoader implements PluginLoader {
     @Override
     public void classloader(PluginClasspathBuilder pluginClasspathBuilder) {
         MavenLibraryResolver resolver = new MavenLibraryResolver();
-        // Maven Central is required to resolve transitive dependencies (e.g. SnakeYAML pulled by Structura).
+        // The mirror of Maven Central that Paper asks plugins to use
         resolver.addRepository(new RemoteRepository.Builder(
                 "central", "default", "https://maven-central.storage-download.googleapis.com/maven2"
         ).build());
-        resolver.addRepository(new RemoteRepository.Builder(
-                "groupezReleases", "default", "https://repo.groupez.dev/releases"
-        ).build());
-        resolver.addRepository(new RemoteRepository.Builder(
-                "groupezSnapshots", "default", "https://repo.groupez.dev/snapshots"
-        ).build());
-
 
         InputStream stream = getClass().getClassLoader().getResourceAsStream("plugin.yml");
         if (stream == null) {
