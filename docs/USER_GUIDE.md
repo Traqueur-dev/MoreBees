@@ -15,34 +15,30 @@ This guide is for server administrators who want to install, configure, and use 
 
 ### Requirements
 
-- **Minecraft Version**: 1.21.4 or higher
-- **Server Software**: Paper (recommended) or compatible fork
+- **Minecraft Version**: 1.21.4 or newer
+- **Server Software**: Paper or a Paper-based server
 - **Java Version**: 21 or higher
 
-### Required Dependencies
+### Libraries
 
-These plugins **must** be installed for MoreBees to work:
-
-1. **[RecipesAPI](https://github.com/Traqueur-dev/RecipesAPI)** - Custom crafting system
-2. **[Structura](https://github.com/Traqueur-dev/Structura)** - Configuration framework
+RecipesAPI, Structura and CommandsAPI are libraries, not plugins. Do not install them: MoreBees downloads them when the server starts, so the server needs internet access.
 
 ### Optional Dependencies
 
 These plugins add extra features but are not required:
 
-- **[ModelEngine](https://mythiccraft.io/index.php?resources/model-engine%E2%80%94ultimate-entity-model-manager-1-16-5-1-20-4.389/)** - 3D bee models
+- **[ModelEngine](https://mythiccraft.io/index.php?resources/model-engine%E2%80%94ultimate-entity-model-manager-1-19-4-26-2.1213/)** - 3D bee models
 - **[ItemsAdder](https://www.spigotmc.org/resources/itemsadder.73355/)** - Custom items and blocks
 - **[Oraxen](https://www.spigotmc.org/resources/oraxen.72448/)** - Custom items and blocks
-- **[Nexo](https://www.spigotmc.org/resources/nexo.115641/)** - Custom items and blocks
+- **[Nexo](https://voxel.shop/product/6901/nexo)** - Custom items and blocks
 
 ### Installation Steps
 
-1. Download MoreBees jar from releases
+1. Get the MoreBees jar. The releases have no jar attached yet: build it from source with `./gradlew build` (the jar is in `target/`).
 2. Place `MoreBees-x.x.x.jar` in your `plugins/` folder
-3. Install required dependencies in `plugins/` folder
-4. Restart your server
-5. Check console for successful load: `[MoreBees] Plugin enabled`
-6. Configuration files will be generated in `plugins/MoreBees/`
+3. Restart your server
+4. Check console for successful load: `MoreBees has been enabled in ...ms`
+5. Configuration files will be generated in `plugins/MoreBees/`
 
 ### File Structure
 
@@ -53,7 +49,8 @@ plugins/MoreBees/
 ├── config.yml          # Main configuration (bee types, tools)
 ├── breeds.yml          # Breeding and mutation rules
 ├── upgrades.yml        # Beehive upgrade definitions
-└── messages.yml        # Translatable messages
+├── messages.yml        # Translatable messages
+└── recipes/            # Crafting recipes for tools and upgrades
 ```
 
 ## Commands & Permissions
@@ -65,7 +62,7 @@ All commands start with `/morebees` (aliases: `/bees`, `/mb`, `/bee`)
 | Command                                               | Description             | Permission                 |
 |-------------------------------------------------------|-------------------------|----------------------------|
 | `/morebees egg <player> <beetype> [amount]`           | Give bee spawn egg      | `morebees.command.egg`     |
-| `/morebees spawn <beetype> [baby]`                    | Spawn bee at cursor     | `morebees.command.spawn`   |
+| `/morebees spawn <beetype> [baby] [nectar]`           | Spawn bee where you are | `morebees.command.spawn`   |
 | `/morebees honey <player> <beetype> <block> [amount]` | Give honey items        | `morebees.command.honey`   |
 | `/morebees tool <player> <tool>`                      | Give bee tool (jar/box) | `morebees.command.tool`    |
 | `/morebees upgrade <player> <upgrade>`                | Give beehive upgrade    | `morebees.command.upgrade` |
@@ -76,18 +73,13 @@ All commands start with `/morebees` (aliases: `/bees`, `/mb`, `/bee`)
 #### Admin Permissions
 
 ```yaml
+morebees.command.help: true      # Use /morebees
 morebees.command.egg: true       # Give spawn eggs
 morebees.command.spawn: true     # Spawn bees
 morebees.command.honey: true     # Give honey items
 morebees.command.tool: true      # Give tools
 morebees.command.upgrade: true   # Give upgrades
 morebees.command.reload: true    # Reload config
-```
-
-#### Wildcard Permission
-
-```yaml
-morebees.*: true    # All MoreBees permissions
 ```
 
 ### Command Examples
@@ -152,6 +144,7 @@ breeds:
   - parents: [redstone-bee, diamond-bee]
     child: emerald-bee
     chance: 0.25  # 25% chance to get emerald-bee
+mutations: []     # both keys are required in breeds.yml
 ```
 
 If the special breed fails, the baby will be either a redstone-bee or diamond-bee randomly.
@@ -166,6 +159,7 @@ Bees can transform when collecting nectar from specific blocks:
 
 **Example:**
 ```yaml
+breeds: []        # both keys are required in breeds.yml
 mutations:
   - parent: redstone-bee
     child: diamond-bee
@@ -182,16 +176,16 @@ Capture and transport bees while preserving their data:
 
 #### Bee Jar
 - Stores **1 bee**
-- Displays bee type in lore
+- Displays bee type in lore (`%bee%` placeholder)
 
 #### Bee Box
 - Stores **multiple bees** (configurable, default 10)
-- Shows all captured bees in lore
+- Shows all captured bees in lore (`%bees%` placeholder)
 
 **Usage:**
 - **Right-click bee** with tool to capture
-- **Right-click air** to release one bee
-- **Sneak + Right-click air** to release all bees
+- **Right-click a block or air** to release one bee
+- **Sneak + Right-click** to release all bees
 
 ### 5. Beehive Upgrades
 
@@ -199,17 +193,17 @@ Enhance beehives with upgrade items:
 
 **Benefits:**
 - **Increased Capacity**: More bees per hive
-- **Production Multiplier**: Produce honey faster
-- **Block Production**: Enable honey block creation
+- **Production Multiplier**: Get more honey at each harvest
+- **Block Production**: Get honey blocks instead of honeycombs
 
 **Application:**
 1. Craft or obtain upgrade item
-2. Right-click beehive with upgrade
-3. Visual display appears above hive
-4. Upgrade is consumed
+2. Right-click the **front face** of the beehive (the side with the entrance) with the upgrade
+3. The upgrade is displayed on the front face
+4. Upgrade is consumed (not in creative mode). A previous upgrade is given back
 
 **Removal:**
-- Sneak + Right-click beehive with empty hand
+- Sneak + Right-click the front face of the beehive
 - Returns upgrade item to player
 - Resets to default settings
 
@@ -265,13 +259,13 @@ MoreBees automatically generates recipes for all bee types:
 
 **With Upgrade:**
 - Increases capacity (e.g., 3 → 5 bees)
-- Boosts production (e.g., 1.0x → 1.5x faster)
-- Enables honey block creation
+- Multiplies the honey you harvest (e.g., 1.5x)
+- Can give honey blocks instead of honeycombs
 
 **Honey Tracking:**
 - Each bee type's honey is tracked separately
-- Harvest with bottle to get specific honey type
-- Upgraded hives produce faster and more
+- Harvest a full hive with **shears** (a bottle does not collect the custom honey)
+- One harvest drops the honey of every bee type in the hive
 
 ### Capturing Bees
 
@@ -279,12 +273,12 @@ MoreBees automatically generates recipes for all bee types:
 - Use Bee Jar for single valuable bees
 - Use Bee Box for transporting multiple bees
 - Captured bees preserve:
-  - Bee type and custom name
+  - Bee type
   - Adult/baby status
   - Nectar status
 
 **Release Behavior:**
-- Released bees spawn at cursor location
+- Released bees spawn next to the clicked block face, or where you stand if you click the air
 - All data is restored (type, age, nectar)
 - Custom models are re-applied
 
@@ -320,7 +314,7 @@ MoreBees automatically generates recipes for all bee types:
 #### Bees Not Spawning from Eggs
 **Problem**: Spawn eggs don't work
 **Solution**:
-- Check permission: `morebees.command.egg`
+- To give eggs, check permission `morebees.command.egg`
 - Verify bee type exists in `config.yml`
 - Check for conflicting plugins
 - Try `/morebees reload`
@@ -330,7 +324,7 @@ MoreBees automatically generates recipes for all bee types:
 **Solution**:
 - Verify food item matches config
 - Ensure bees are adults (not babies)
-- Check `breeds.yml` for parent compatibility
+- Check the breeding cooldown (vanilla rule). `breeds.yml` only changes the baby type
 - Look for plugin conflicts (claim plugins, mob limits)
 
 #### Mutations Not Triggering
@@ -344,10 +338,9 @@ MoreBees automatically generates recipes for all bee types:
 #### Beehive Upgrades Not Applying
 **Problem**: Right-clicking hive doesn't apply upgrade
 **Solution**:
+- Click the front face of the hive (the side with the entrance)
 - Verify upgrade exists in `upgrades.yml`
-- Check if hive already has an upgrade
-- Ensure using correct item (check model-id)
-- Try giving upgrade via command first
+- Use an item given by the command or crafted with the plugin recipes
 
 #### Custom Models Not Showing
 **Problem**: ModelEngine models don't appear
@@ -360,7 +353,7 @@ MoreBees automatically generates recipes for all bee types:
 #### Recipe Conflicts
 **Problem**: Honey recipes don't work
 **Solution**:
-- Ensure RecipesAPI is installed and loaded first
+- Check the console for recipe errors at startup
 - Check for recipe naming conflicts
 - Verify custom item IDs are correct
 - Try `/morebees reload` to re-register recipes
@@ -373,14 +366,12 @@ Enable debug logging in `config.yml`:
 debug: true
 ```
 
-This will log:
-- Bee spawn events
-- Breeding calculations
-- Mutation triggers
-- Tool interactions
-- Upgrade applications
-
-Check console for `[MoreBees] [DEBUG]` messages.
+This logs, among other things:
+- Registered managers and listeners
+- Beehives placed and dropped
+- Upgrades added and removed
+- Honey added to and collected from hives
+- Bees caught and released
 
 ### Getting Help
 
@@ -421,8 +412,8 @@ Important files to backup:
 When updating MoreBees:
 1. Backup config files
 2. Replace plugin jar
-3. Start server (new config options generate)
-4. Merge custom configs back
+3. Start the server. Missing files are created, but the plugin does **not** add new options to existing files
+4. Compare your files with the default ones and add the new options yourself
 5. Run `/morebees reload`
 
 ## Next Steps

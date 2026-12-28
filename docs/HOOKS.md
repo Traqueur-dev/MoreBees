@@ -25,6 +25,8 @@ MoreBees supports integration with popular custom item and model plugins through
 | **Oraxen**      | Custom items/blocks | Yes           |
 | **Nexo**        | Custom items/blocks | Yes           |
 
+In recipe files (`recipes/` folder), custom items need a prefix: `itemsadder:namespace:item_id` or `oraxen:item_id`. There is no Nexo prefix. `itemsadder:` works for ingredients only, not for the result.
+
 ### How Hooks Work
 
 1. **Auto-Detection**: MoreBees checks if integration plugins are installed
@@ -41,7 +43,7 @@ ModelEngine allows you to replace bee entities with custom 3D models, providing 
 ### Requirements
 
 - **ModelEngine R4.0.8+** installed on server
-- Valid ModelEngine models registered
+- Valid ModelEngine models registered ([ModelEngine](https://mythiccraft.io/index.php?resources/model-engine%E2%80%94ultimate-entity-model-manager-1-19-4-26-2.1213/))
 - Resource pack with models sent to players
 
 ### Configuration
@@ -65,7 +67,17 @@ bees:
   - type: "redstone-bee"
     display-name: "<red>Redstone Bee"
     model: "redstone_bee"    # ModelEngine model ID
-    # ... other fields
+    foods:
+      - REDSTONE
+    flowers:
+      - REDSTONE_BLOCK
+    product:
+      honey:
+        material: "HONEYCOMB"
+      honey-block:
+        material: "HONEYCOMB_BLOCK"
+      additional:
+        material: "REDSTONE"
 ```
 
 **Important:** The `model` field must match the model ID registered in ModelEngine.
@@ -143,21 +155,36 @@ ItemsAdder integration allows you to use custom items and blocks from ItemsAdder
 ```yaml
 bees:
   - type: "ruby-bee"
+    display-name: "<red>Ruby Bee"
     foods:
       - "namespace:ruby"
       - "namespace:ruby_block"
     flowers:
       - "namespace:ruby_ore"
+    product:
+      honey:
+        material: "HONEYCOMB"
+      honey-block:
+        material: "HONEYCOMB_BLOCK"
+      additional:
+        material: "namespace:ruby"
 ```
 
 **Example - Custom Product:**
 ```yaml
 bees:
   - type: "ruby-bee"
+    display-name: "<red>Ruby Bee"
+    foods:
+      - "namespace:ruby"
+    flowers:
+      - "namespace:ruby_ore"
     product:
       honey:
         material: "namespace:ruby_honey"
         name: "<red>Ruby Honey"
+      honey-block:
+        material: "HONEYCOMB_BLOCK"
       additional:
         material: "namespace:ruby"
 ```
@@ -211,6 +238,8 @@ bees:
     product:
       honey:
         material: "namespace:amethyst_honey"
+      honey-block:
+        material: "HONEYCOMB_BLOCK"
       additional:
         material: "AMETHYST_SHARD"
 ```
@@ -249,11 +278,16 @@ Oraxen integration enables using Oraxen custom items and blocks in MoreBees.
 ```yaml
 bees:
   - type: "sapphire-bee"
+    display-name: "<blue>Sapphire Bee"
     foods:
       - "sapphire"
     flowers:
       - "sapphire_ore"
     product:
+      honey:
+        material: "HONEYCOMB"
+      honey-block:
+        material: "HONEYCOMB_BLOCK"
       additional:
         material: "sapphire"
 ```
@@ -283,6 +317,8 @@ bees:
         material: "HONEYCOMB"
         name: "<blue>Sapphire Honeycomb"
         model-id: 6001
+      honey-block:
+        material: "HONEYCOMB_BLOCK"
       additional:
         material: "sapphire"
 ```
@@ -298,6 +334,10 @@ bees:
     flowers:
       - "titanium_ore"
     product:
+      honey:
+        material: "HONEYCOMB"
+      honey-block:
+        material: "HONEYCOMB_BLOCK"
       additional:
         material: "titanium_ingot"
 ```
@@ -311,8 +351,8 @@ bees:
 - Restart server after Oraxen config changes
 
 **Recipes broken:**
+- In recipe files, write `oraxen:item_id`
 - Oraxen items in recipes require exact match
-- Check RecipesAPI is installed
 - Verify custom model data matches
 
 ## Nexo Integration
@@ -336,11 +376,16 @@ Nexo (formerly known as NexoItems) integration allows using Nexo custom items in
 ```yaml
 bees:
   - type: "mythril-bee"
+    display-name: "<aqua>Mythril Bee"
     foods:
       - "mythril"
     flowers:
       - "mythril_ore"
     product:
+      honey:
+        material: "HONEYCOMB"
+      honey-block:
+        material: "HONEYCOMB_BLOCK"
       additional:
         material: "mythril"
 ```
@@ -369,6 +414,8 @@ bees:
         material: "HONEYCOMB"
         name: "<aqua>Mythril Honeycomb"
         model-id: 7001
+      honey-block:
+        material: "HONEYCOMB_BLOCK"
       additional:
         material: "mythril"
 ```
@@ -409,8 +456,10 @@ For custom item plugins, implement `ItemProviderHook`:
 ```java
 import fr.traqueur.morebees.api.hooks.ItemProviderHook;
 import fr.traqueur.morebees.api.BeePlugin;
+import org.bukkit.Bukkit;
 import org.bukkit.block.Block;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.plugin.Plugin;
 
 public class MyItemsHook implements ItemProviderHook {
 
@@ -463,18 +512,7 @@ public class MyItemsHook implements ItemProviderHook {
 
 ### Registering Custom Hook
 
-#### Option 1: Auto-Registration (Recommended)
-
-Add your hook to MoreBees' service loader:
-
-**resources/META-INF/services/fr.traqueur.morebees.api.hooks.Hook:**
-```
-com.yourplugin.MyCustomHook
-```
-
-#### Option 2: Manual Registration
-
-Register in your plugin's `onEnable()`:
+Call `Hook.register` from your plugin's `onEnable()`. This is the only way to register a hook. MoreBees must be enabled first, so add it to `depend` or `softdepend` in your `plugin.yml`. `Hook.register` calls your `onEnable(BeePlugin)` right away.
 
 ```java
 import fr.traqueur.morebees.api.hooks.Hook;
@@ -493,8 +531,7 @@ public void onEnable() {
 2. **Handle Null**: Always return null for non-custom items
 3. **Use Namespaces**: Prefix IDs with your plugin name
 4. **Log Initialization**: Confirm hook loaded successfully
-5. **Thread Safety**: Hooks may be called from async contexts
-6. **Performance**: Cache API references, minimize lookups
+5. **Performance**: Cache API references, minimize lookups
 
 ### Example: Complete Custom Hook
 
@@ -579,6 +616,8 @@ bees:
       honey:
         material: "namespace:ultimate_honey"  # ItemsAdder
         name: "<rainbow>Ultimate Honey"
+      honey-block:
+        material: HONEYCOMB_BLOCK  # Vanilla
       additional:
         material: NETHER_STAR  # Vanilla
 ```
@@ -601,8 +640,8 @@ For ModelEngine + Custom Items:
 
 **Hook not loading:**
 ```
-[MoreBees] ItemsAdder integration enabled!  ✓ Good
-[MoreBees] Oraxen not detected              ✓ Expected
+ItemsAdder hook enabled successfully!   ✓ Good
+(no line for a plugin that is not installed)
 ```
 
 Check console on startup for hook status messages.
@@ -614,7 +653,7 @@ Check console on startup for hook status messages.
 4. Enable debug mode: `debug: true` in config.yml
 
 **Recipes failing:**
-- Custom items require RecipesAPI
+- In recipe files, custom items need the `itemsadder:` or `oraxen:` prefix
 - Ensure item IDs are exact matches
 - Check CustomModelData values
 
@@ -648,13 +687,6 @@ Enable debug logging to troubleshoot:
 debug: true
 ```
 
-Check console for:
-```
-[MoreBees] [DEBUG] Loading item: namespace:ruby
-[MoreBees] [DEBUG] Hook resolved: ruby_item
-[MoreBees] [DEBUG] Creating recipe: ruby-bee_honey
-```
-
 ### Common Mistakes
 
 ❌ **Using vanilla material for custom item:**
@@ -685,20 +717,10 @@ material: "ruby"  # Exact match from plugin config
 
 ## Performance Considerations
 
-**Hook Performance:**
-- Item lookups are cached where possible
-- Block checks are optimized for vanilla first
-- Custom item checks only run if hooks enabled
-
 **Best Practices:**
 - Limit custom items per bee (5-10 recommended)
 - Use vanilla items when possible
 - Test with `/timings` for performance impact
-
-**ModelEngine:**
-- Models add minimal overhead
-- Animation playback is efficient
-- Resource pack size matters more than model count
 
 ## Next Steps
 

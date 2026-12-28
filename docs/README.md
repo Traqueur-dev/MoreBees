@@ -13,19 +13,18 @@ Welcome to the MoreBees plugin documentation! MoreBees is a Minecraft plugin tha
 
 ### Installation
 
-1. Download the latest MoreBees jar from releases
+1. Get the MoreBees jar. The releases have no jar attached yet: build it from source with `./gradlew build` (the jar is in `target/`).
 2. Place it in your server's `plugins/` folder
-3. Install required dependencies:
-   - [RecipesAPI](https://github.com/Traqueur-dev/RecipesAPI)
-   - [Structura](https://github.com/Traqueur-dev/Structura)
-4. Restart your server
-5. Configure your bees in `plugins/MoreBees/config.yml`
+3. Restart your server
+4. Configure your bees in `plugins/MoreBees/config.yml`
+
+RecipesAPI, Structura and CommandsAPI are libraries, not plugins. Do not install them: MoreBees downloads them when the server starts, so the server needs internet access.
 
 ### Basic Commands
 
 ```
 /morebees egg <player> <beetype> [amount]    - Give a bee spawn egg
-/morebees spawn <beetype> [baby]             - Spawn a bee at your location
+/morebees spawn <beetype> [baby] [nectar]    - Spawn a bee at your location
 /morebees honey <player> <beetype> <block>   - Give honey items
 /morebees tool <player> <tool>               - Give bee capture tools
 /morebees upgrade <player> <upgrade>         - Give beehive upgrades
@@ -70,19 +69,19 @@ Welcome to the MoreBees plugin documentation! MoreBees is a Minecraft plugin tha
 
 ## Project Information
 
-- **Version**: 1.1.0
-- **Minecraft Version**: 1.21.4+
-- **Platform**: Paper (Bukkit/Spigot compatible)
+- **Releases**: [GitHub Releases](https://github.com/Traqueur-dev/MoreBees/releases)
+- **Minecraft Version**: 1.21.4 or newer
+- **Platform**: Paper or a Paper-based server
 - **Java Version**: 21
 - **Author**: Traqueur
-- **License**: Proprietary
+- **License**: [MIT](../LICENSE)
 
 ## Architecture
 
 MoreBees is built with a clean separation between API and implementation:
 
-- **API Module** (`morebees-api.jar`) - Public interfaces for plugin developers
-- **Main Module** (`MoreBees.jar`) - Complete plugin with implementation
+- **API Module** (`MoreBees-API-<version>.jar`) - Public interfaces for plugin developers
+- **Main Module** (`MoreBees-<version>.jar`) - Complete plugin with implementation
 
 This allows other plugins to depend on the API without including the full implementation.
 
@@ -90,7 +89,6 @@ This allows other plugins to depend on the API without including the full implem
 
 - **Issues**: Report bugs and request features on GitHub
 - **Discord**: Join our community server for support
-- **Wiki**: Additional tutorials and examples
 
 ## Example Configuration
 
@@ -109,6 +107,9 @@ bees:
         material: HONEYCOMB
         name: "<red>Redstone Honeycomb"
         model-id: 1001
+      honey-block:
+        material: HONEYCOMB_BLOCK
+        name: "<red>Redstone Honey Block"
       additional:
         material: REDSTONE
 ```

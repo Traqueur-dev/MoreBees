@@ -2,6 +2,8 @@
 
 **A comprehensive Minecraft plugin that adds custom bee types, advanced beehive mechanics, and powerful bee management tools.**
 
+📚 **Documentation**: see [docs/](docs/README.md).
+
 ## ✨ Features
 
 ### 🐝 Custom Bee Types
@@ -24,23 +26,26 @@
 
 ## 🔧 Installation
 
-1. **Download** the latest release from [GitHub Releases](https://github.com/Traqueur-Dev/MoreBees/releases) or [SpigotMC]().
+1. **Download** the latest release from [GitHub Releases](https://github.com/Traqueur-Dev/MoreBees/releases).
+   The releases have no jar attached yet: build it from source with `./gradlew build` (the jar is in `target/`).
 2. **Place** the JAR file in your server's `plugins/` folder
 3. **Restart** your server
 4. **Configure** the plugin using the generated config files
 
 ## 📋 Requirements
 
-- **Minecraft**: 1.21+
+- **Minecraft**: 1.21.4 or newer
 - **Server Software**: Paper, Purpur, or other Paper-based servers
-- **Java**: 17+
+- **Java**: 21+
+
+RecipesAPI, Structura and CommandsAPI are libraries, not plugins. Do not install them: MoreBees downloads them when the server starts, so the server needs internet access.
 
 ## 🔌 Soft Dependencies
 
-- **[ModelEngine](https://mythiccraft.io/index.php?resources/model-engine%E2%80%94ultimate-entity-model-manager-1-16-5-1-20-4.389/)**: For custom 3D bee models
+- **[ModelEngine](https://mythiccraft.io/index.php?resources/model-engine%E2%80%94ultimate-entity-model-manager-1-19-4-26-2.1213/)**: For custom 3D bee models
 - **[ItemsAdder](https://www.spigotmc.org/resources/itemsadder.73355/)**: Custom item integration
 - **[Oraxen](https://www.spigotmc.org/resources/oraxen.72448/)**: Custom item integration
-- **[Nexo](https://polymart.org/product/6901/nexo)**: Custom item integration
+- **[Nexo](https://voxel.shop/product/6901/nexo)**: Custom item integration
 
 ## ⚙️ Configuration
 
@@ -49,7 +54,7 @@
 When you want to configure an itemstack in the plugin, you can use the `ItemStackWrapper` class. This class allows you to define items with custom names, lore, and other properties in a clean and structured way.
 ```yaml
 <key>:
-  material: #any material from Material enum or id from depend plugins
+  material: #any material from Material enum or id from depend plugins (see docs/HOOKS.md)
   name: # a custom name for the item [Optional]
   lore: # a list of strings for the item's lore [Optional]
   model-id: # Custom model ID to link with other textures [Optional]
@@ -149,7 +154,7 @@ upgrades:
 | `/morebees` | `morebees.command.help` | Show help menu |
 | `/morebees reload` | `morebees.command.reload` | Reload configuration |
 | `/morebees egg <player> <beetype> [amount]` | `morebees.command.egg` | Give bee spawn eggs |
-| `/morebees spawn <beetype> [baby]` | `morebees.command.spawn` | Spawn a bee |
+| `/morebees spawn <beetype> [baby] [nectar]` | `morebees.command.spawn` | Spawn a bee |
 | `/morebees honey <player> <beetype> <block> [amount]` | `morebees.command.honey` | Give honey items |
 | `/morebees tool <player> <tool>` | `morebees.command.tool` | Give bee tools |
 | `/morebees upgrade <player> <upgrade>` | `morebees.command.upgrade` | Give beehive upgrades |
@@ -162,8 +167,8 @@ upgrades:
 1. **Spawn bees** using `/morebees egg <player> <beetype>`
 2. **Feed bees** with their preferred foods to breed them
 3. **Place beehives** and let bees populate them
-4. **Upgrade beehives** by right-clicking with upgrade items
-5. **Harvest honey** using shears when beehives are full
+4. **Upgrade beehives** by right-clicking their front face with an upgrade item
+5. **Harvest honey** with shears when beehives are full (bottles do not collect the custom honey)
 
 ### Bee Management
 - **Capture bees**: Right-click with a Bee Jar or Bee Box
@@ -172,8 +177,8 @@ upgrades:
 - **Create mutations**: Let bees with nectar fly over specific blocks
 
 ### Beehive Upgrades
-- **Apply upgrades**: Right-click beehive with upgrade item
-- **Remove upgrades**: Sneak+right-click to retrieve upgrade
+- **Apply upgrades**: Right-click the front face of the beehive with an upgrade item
+- **Remove upgrades**: Sneak+right-click the front face to get the upgrade back
 - **Visual feedback**: Upgrades appear as 3D items on beehives
 
 ## 📘 Recipes Usage: How It Works
@@ -193,17 +198,11 @@ With **RecipesAPI**, you can:
 
 🔍 For full documentation, visit the [**GitHub Wiki**](https://github.com/Traqueur-Dev/RecipesAPI/wiki). It includes everything you need — from YAML format examples to Java integration guides — to get started and make the most of RecipesAPI.
 
-## 🚀 Performance Optimization: Spiral Search Algorithm
+## 🚀 Spiral Search Algorithm
 
-Our custom bee AI uses an optimized spiral search algorithm that reduces block scanning by up to **90%**.
+The custom bee AI looks for flowers around the bee, from the closest blocks to the farthest (up to 10 blocks). It stops at the first flower it finds.
 
 **[🎬 View Interactive Demo](https://traqueur-dev.github.io/MoreBees/)**
-
-### Key Benefits:
-- ⚡ **10x faster** than traditional cube scanning
-- 🎯 **Early termination** when target found
-- 📈 **Scales perfectly** with multiple bees
-- 🛡️ **TPS-friendly** for production servers
 
 ## 🎨 ModelEngine Integration
 
@@ -218,11 +217,11 @@ MoreBees provides a comprehensive API for developers:
 
 ```java
 // Get the BeeManager
-BeeManager beeManager = BeePlugin.getPlugin().getManager(BeeManager.class);
+BeeManager beeManager = JavaPlugin.getPlugin(BeePlugin.class).getManager(BeeManager.class);
 // or use the ServiceManager from spigot
 
 // Spawn a custom bee
-beeManager.spawnBee(location, beeType, SpawnReason.CUSTOM, false, false);
+beeManager.spawnBee(location, beeType, CreatureSpawnEvent.SpawnReason.CUSTOM, false, false);
 
 // Get bee type from entity
 Optional<BeeType> beeType = beeManager.getBeeTypeFromEntity(bee);
