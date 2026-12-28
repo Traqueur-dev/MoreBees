@@ -30,11 +30,11 @@ allprojects {
         compileOnly("dev.traqueur.commands:platform-bukkit:6.0.0")
         compileOnly("dev.traqueur.commands:addon-brigadier:6.0.0")
         compileOnly("dev.traqueur.recipes:core:4.0.0")
-        compileOnly("fr.traqueur.structura:structura-core:2.0.0")
+        compileOnly("dev.traqueur.structura:structura-core:3.0.1")
 
         // Tests run without a server: they need the Bukkit types and Structura to read the bundled files.
         testImplementation("io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT")
-        testImplementation("fr.traqueur.structura:structura-core:2.0.0")
+        testImplementation("dev.traqueur.structura:structura-core:3.0.1")
         testImplementation(platform("org.junit:junit-bom:5.14.5"))
         testImplementation("org.junit.jupiter:junit-jupiter")
         // Gradle 9 no longer provides the JUnit Platform launcher, it has to be declared.

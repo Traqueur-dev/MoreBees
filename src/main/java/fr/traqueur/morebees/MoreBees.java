@@ -166,12 +166,11 @@ public final class MoreBees extends BeePlugin {
         try {
             return Structura.load(this.getDataPath().resolve(path), clazz);
         } catch (RuntimeException e) {
-            // The reason is in the deepest cause, the others only name the class being read
-            Throwable reason = e;
-            while (reason.getCause() != null) {
-                reason = reason.getCause();
-            }
-            throw new IllegalStateException("Could not load " + path + ": " + reason.getMessage(), e);
+            // Structura already names the file and the line, except when it could not read the file at all
+            String reason = e instanceof StructuraException error && error.source().isPresent()
+                    ? error.getMessage()
+                    : path + ": " + e.getMessage();
+            throw new IllegalStateException("Could not load " + reason, e);
         }
     }
 
