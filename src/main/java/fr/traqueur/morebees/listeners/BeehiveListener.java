@@ -5,6 +5,7 @@ import fr.traqueur.morebees.api.managers.BeeManager;
 import fr.traqueur.morebees.api.managers.BeehiveManager;
 import fr.traqueur.morebees.api.managers.UpgradesManager;
 import fr.traqueur.morebees.api.models.BeeType;
+import fr.traqueur.morebees.api.models.Upgrade;
 import fr.traqueur.morebees.api.util.Util;
 import fr.traqueur.morebees.hooks.Hooks;
 import fr.traqueur.morebees.hooks.jobs.JobsHook;
@@ -45,6 +46,10 @@ public class BeehiveListener implements Listener {
     public void onDrop(BlockDropItemEvent event) {
         BeehiveManager beehiveManager = this.plugin.getManager(BeehiveManager.class);
         beehiveManager.getBeehiveFromBlock(event.getBlockState()).ifPresent(beehive -> {
+            // Without anything to keep, the item stays a vanilla one and stacks with the others
+            if (beehive.getUpgrade().equals(Upgrade.NONE) && beehive.getHoneyCombCounts().isEmpty()) {
+                return;
+            }
             for (Item item : event.getItems()) {
                 ItemStack itemStack = item.getItemStack();
                 if(itemStack.getItemMeta() instanceof BlockStateMeta blockStateMeta && blockStateMeta.getBlockState() instanceof Beehive) {
