@@ -50,6 +50,7 @@ The changes of MoreBees that matter to a server or to a plugin that uses the API
 - Food was used even when it had no effect on the bee.
 - A mutation could destroy a chest with its items.
 - Upgrade icons were duplicated, or did not face with the hive.
+- Tools and upgrades could be used in the recipes of Minecraft: a jar as a bottle, an upgrade as an ingot.
 - Honeycombs made before a change of name or lore did not work in recipes.
 
 ### For developers
