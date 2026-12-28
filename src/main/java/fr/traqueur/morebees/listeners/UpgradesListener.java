@@ -176,12 +176,6 @@ public class UpgradesListener implements Listener {
         beehiveManager.getBeehiveFromBlock(block.getState())
                 .filter(beehive -> !beehive.getUpgrade().equals(Upgrade.NONE))
                 .ifPresent(beehive -> {
-                    if (beehive.getUpgrade().isUnknown()) {
-                        this.plugin.getManager(UpgradesManager.class).removeUpgradeDisplay(beehive.getUpgradeId());
-                        this.plugin.getSLF4JLogger().warn("The upgrade '{}' of the beehive destroyed at {} {} {} in {} is lost: it is not in upgrades.yml, so its item cannot be built",
-                                beehive.getUpgrade().id(), block.getX(), block.getY(), block.getZ(), block.getWorld().getName());
-                        return;
-                    }
                     ItemStack upgradeItem = beehive.getUpgrade().build();
                     this.plugin.getManager(UpgradesManager.class).removeUpgradeDisplay(beehive.getUpgradeId());
                     // Removed from the hive first, so that it cannot be given a second time

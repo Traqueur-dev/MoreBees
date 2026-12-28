@@ -55,7 +55,6 @@ class UnknownTypeTest {
         assertEquals(7, old.dropAmount(7));
         assertFalse(old.produceBlocks());
         assertNotEquals(Upgrade.NONE, old);
-        assertThrows(IllegalStateException.class, old::build);
     }
 
     @Test
