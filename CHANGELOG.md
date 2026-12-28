@@ -49,6 +49,6 @@ The changes of MoreBees that matter to a server or to a plugin that uses the API
 - The API is on Maven Central: `dev.traqueur.morebees:api`. See the [API documentation](https://github.com/Traqueur-dev/MoreBees/blob/main/docs/API.md).
 - `getRecipesAPI()` and `getCommandManager()` use RecipesAPI 4 and CommandsAPI 6.
 - `fr.traqueur.morebees.api.Logger` is removed. Use the logger of your plugin.
-- New cancellable `BeeMutateEvent`, called before a mutation.
+- New cancellable events: `BeeMutateEvent`, `BeeBreedEvent`, `BeehiveHarvestEvent`, `BeeCatchEvent` and `BeeReleaseEvent`. See the [list](https://github.com/Traqueur-dev/MoreBees/blob/main/docs/API.md#events).
 - New `ItemProviderHook#removeBlock`, to remove a custom block through its own plugin.
 - `BeeManager#spawnBee` returns whether the bee was spawned.
