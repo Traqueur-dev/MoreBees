@@ -53,6 +53,7 @@ The changes of MoreBees that matter to a server or to a plugin that uses the API
 - A mutation could destroy a chest with its items.
 - A bee nest broken without Silk Touch lost its upgrade.
 - Upgrade icons were duplicated, or did not face with the hive.
+- Tools and upgrades could be used in the recipes of Minecraft: a jar as a bottle, an upgrade as an ingot.
 - Honeycombs made before a change of name or lore did not work in recipes.
 
 ### For developers

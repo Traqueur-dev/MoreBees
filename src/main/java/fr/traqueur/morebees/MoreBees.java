@@ -21,6 +21,7 @@ import fr.traqueur.morebees.commands.MoreBeesRootCommand;
 import fr.traqueur.morebees.commands.arguments.BeeTypeArgument;
 import fr.traqueur.morebees.commands.arguments.UpgradeArgument;
 import fr.traqueur.morebees.hooks.Hooks;
+import fr.traqueur.morebees.listeners.CraftingListener;
 import fr.traqueur.morebees.managers.BeeManagerImpl;
 import fr.traqueur.morebees.managers.BeehiveManagerImpl;
 import fr.traqueur.morebees.managers.ToolsManagerImpl;
@@ -85,6 +86,8 @@ public final class MoreBees extends BeePlugin {
 
         this.recipesAPI = new RecipesAPI(this, settings.debug());
         this.recipesAPI.registerHook(new MoreBeesHook(this));
+        // After RecipesAPI, which has to choose its recipe first
+        this.registerListener(new CraftingListener(this));
 
         // The item plugins give their items to RecipesAPI, so it must exist before them
         Hooks.initAll(this);
