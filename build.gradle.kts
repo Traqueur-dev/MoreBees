@@ -98,6 +98,12 @@ tasks {
         minecraftVersion(libs.versions.minecraft.get())
     }
 
+    test {
+        // DocumentationTest reads these files
+        inputs.dir("docs")
+        inputs.file("README.md")
+    }
+
     processResources {
         filteringCharset = "UTF-8"
         val pluginProperties = mapOf(

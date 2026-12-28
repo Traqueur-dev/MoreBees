@@ -38,7 +38,7 @@ Every line of this example is required, except the two `name` lines.
 | `honey-block` | What four honeycombs become |
 | `additional` | What one honeycomb becomes in a crafting grid |
 
-Items and blocks use the [names of Bukkit](https://jd.papermc.io/paper/1.21.4/org/bukkit/Material.html), in capitals. Items of Nexo, Oraxen and ItemsAdder [work too](HOOKS.md).
+Items and blocks use the [names of Bukkit](https://jd.papermc.io/paper/1.21.4/org/bukkit/Material.html), in capitals. Items of Nexo, Oraxen and ItemsAdder [work too](custom-items.md).
 
 ## 2. Load it
 
@@ -60,6 +60,7 @@ Put one amethyst honeycomb in a crafting grid to get a shard.
 
 ## Next
 
-- Get this bee without a command: [breeding and mutations](CONFIGURATION.md#breedsyml)
-- Harvest more: [beehive upgrades](CONFIGURATION.md#upgradesyml)
-- Give it a 3D model: [ModelEngine](HOOKS.md#modelengine-integration)
+- Get this bee without a command: [breeding and mutations](breeding-and-mutations.md)
+- Harvest more: [beehive upgrades](beehive-upgrades.md)
+- Give it a 3D model: [ModelEngine](3d-models.md)
+- See every option of a bee: [configuration files](config-files.md#bees)
