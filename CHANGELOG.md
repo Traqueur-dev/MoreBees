@@ -1,0 +1,54 @@
+# Changelog
+
+The changes of MoreBees that matter to a server or to a plugin that uses the API.
+
+## 1.4.0
+
+### Before you update
+
+- **Minecraft 1.21.4 or newer is required.** Older servers refuse to load the plugin.
+- **Recipe files have a new format.** Old files are refused, with a message that names the file. If you never changed them, delete the `recipes/` folder and MoreBees creates it again. If you did, rewrite them with the [recipe documentation](https://github.com/Traqueur-dev/MoreBees/blob/main/docs/CONFIGURATION.md#recipe-files).
+- Players have to unlock the recipes again in the recipe book.
+- Bee type and upgrade ids used in commands can only contain letters, digits and `_ - . +`.
+- If your permission plugin ignores the child permissions of `plugin.yml`, also give `morebees.command.help` to the players who use a subcommand.
+- Debug messages are in `logs/latest.log`, no longer in the console.
+- Mushroom blocks from old versions of Oraxen are not found any more.
+
+### Added
+
+- Jobs hook: players are paid when they harvest honeycombs.
+- WorldGuard flag `bee-mutation`, to forbid mutations in a region.
+- The client completes and checks the arguments of the commands.
+- Oraxen string, chorus and shaped blocks and furniture, and ItemsAdder furniture, can be flowers and mutation blocks.
+- A mistake in a config file is reported with its line and its field.
+
+### Changed
+
+- Bees look for flowers like vanilla bees: the nearest one they have a way to. Bees without a flower no longer slow the server down.
+- A bee type or an upgrade removed from the config is kept on the bees and hives. It works again when it is back in the files.
+- `/morebees reload` applies the settings files together, or none of them if one has a mistake.
+- One mistake in a bee, a recipe or a hook no longer stops the whole plugin.
+- Honey blocks can be crafted anywhere in the grid, and in the inventory.
+- `debug` is off by default.
+
+### Fixed
+
+- Other plugins can refuse a click, a spawn or a mutation, and nothing is lost.
+- With a recent version of Oraxen, bees were removed from the world.
+- Catching a bee with stacked jars or boxes copied it into the whole stack.
+- A bee jar was turned into a water or honey bottle, and its bees were lost.
+- Bottles and dispensers did not empty the stored honeycombs.
+- Leads and name tags did not work on bees, and names given by players were replaced.
+- Food was used even when it had no effect on the bee.
+- A mutation could destroy a chest with its items.
+- Upgrade icons were duplicated, or did not face with the hive.
+- Honeycombs made before a change of name or lore did not work in recipes.
+
+### For developers
+
+- The API is on Maven Central: `dev.traqueur.morebees:api`. See the [API documentation](https://github.com/Traqueur-dev/MoreBees/blob/main/docs/API.md).
+- `getRecipesAPI()` and `getCommandManager()` use RecipesAPI 4 and CommandsAPI 6.
+- `fr.traqueur.morebees.api.Logger` is removed. Use the logger of your plugin.
+- New cancellable `BeeMutateEvent`, called before a mutation.
+- New `ItemProviderHook#removeBlock`, to remove a custom block through its own plugin.
+- `BeeManager#spawnBee` returns whether the bee was spawned.

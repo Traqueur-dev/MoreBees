@@ -13,7 +13,7 @@ Welcome to the MoreBees plugin documentation! MoreBees is a Minecraft plugin tha
 
 ### Installation
 
-1. Get the MoreBees jar. The releases have no jar attached yet: build it from source with `./gradlew build` (the jar is in `target/`).
+1. Download `MoreBees-<version>.jar` from the [GitHub releases](https://github.com/Traqueur-dev/MoreBees/releases). Releases up to 1.3.0 have no jar: use 1.4.0 or newer, or build it from source with `./gradlew build` (the jar is in `target/`).
 2. Place it in your server's `plugins/` folder
 3. Restart your server
 4. Configure your bees in `plugins/MoreBees/config.yml`
