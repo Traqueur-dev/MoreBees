@@ -10,7 +10,7 @@ bstats = "3.1.0"
 junit = "6.1.3"
 log4j = "2.24.1"
 
-cmilib = "1.5.9.6"
+cmilib = "1.6.0.4"
 itemsadder = "4.0.17"
 jobs = "v5.2.6.2"
 modelengine = "R4.2.0"
