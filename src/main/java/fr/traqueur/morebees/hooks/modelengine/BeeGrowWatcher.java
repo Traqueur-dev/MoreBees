@@ -1,44 +1,34 @@
 package fr.traqueur.morebees.hooks.modelengine;
 
-import fr.traqueur.morebees.api.BeePlugin;
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Bee;
 
-import java.lang.ref.WeakReference;
-import java.util.ArrayList;
-import java.util.Iterator;
-import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 
-public class BeeGrowWatcher implements Runnable{
+public class BeeGrowWatcher implements Runnable {
 
-    private final BeePlugin plugin;
     private final ModelEngineHook hook;
-    private final List<WeakReference<Bee>> trackedBees;
+    private final Set<Bee> trackedBees;
 
-    public BeeGrowWatcher(BeePlugin plugin, ModelEngineHook hook) {
-        this.plugin = plugin;
+    public BeeGrowWatcher(ModelEngineHook hook) {
         this.hook = hook;
-        this.trackedBees = new ArrayList<>();
+        this.trackedBees = new HashSet<>();
     }
 
     public void track(Bee bee) {
-        this.trackedBees.add(new WeakReference<>(bee));
+        this.trackedBees.add(bee);
     }
 
     @Override
     public void run() {
-        Iterator<WeakReference<Bee>> iterator = this.trackedBees.iterator();
-        while (iterator.hasNext()) {
-            Bee bee = iterator.next().get();
-            if (bee == null || !bee.isValid()) {
-                iterator.remove();
-                continue;
+        // A bee that is unloaded is tracked again when it comes back
+        this.trackedBees.removeIf(bee -> !bee.isValid());
+        this.trackedBees.removeIf(bee -> {
+            if (!bee.isAdult()) {
+                return false;
             }
-            if(!bee.isAdult()) {
-                continue;
-            }
-            iterator.remove();
-            Bukkit.getScheduler().runTask(this.plugin,() -> hook.grow(bee));
-        }
+            this.hook.grow(bee);
+            return true;
+        });
     }
 }

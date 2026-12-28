@@ -2,6 +2,8 @@ package fr.traqueur.morebees.managers;
 
 import com.destroystokyo.paper.entity.ai.Goal;
 import com.destroystokyo.paper.entity.ai.VanillaGoal;
+import fr.traqueur.morebees.api.hooks.Hook;
+import fr.traqueur.morebees.api.hooks.ItemProviderHook;
 import fr.traqueur.morebees.api.managers.BeeManager;
 import fr.traqueur.morebees.api.models.BeeType;
 import fr.traqueur.morebees.api.models.Breed;
@@ -11,6 +13,7 @@ import fr.traqueur.morebees.api.serialization.datas.BeeTypeDataType;
 import fr.traqueur.morebees.api.settings.BreedSettings;
 import fr.traqueur.morebees.api.settings.GlobalSettings;
 import fr.traqueur.morebees.api.util.MiniMessageHelper;
+import fr.traqueur.morebees.goals.BeeMutateGoal;
 import fr.traqueur.morebees.goals.BeePollinateGoal;
 import fr.traqueur.morebees.goals.BeeTemptGoal;
 import fr.traqueur.morebees.hooks.Hooks;
@@ -21,21 +24,36 @@ import fr.traqueur.recipes.impl.domains.ItemRecipe;
 import fr.traqueur.recipes.impl.domains.recipes.RecipeBuilder;
 import net.kyori.adventure.text.Component;
 import org.bukkit.*;
+import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
+import org.bukkit.block.data.Bisected;
+import org.bukkit.block.data.BlockData;
+import org.bukkit.block.data.type.Bed;
+import org.bukkit.block.data.type.Stairs;
+import org.bukkit.block.data.type.TrapDoor;
 import org.bukkit.entity.*;
 import org.bukkit.event.entity.CreatureSpawnEvent;
+import org.bukkit.event.entity.EntityChangeBlockEvent;
+import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.potion.PotionEffectType;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Supplier;
 
 public class BeeManagerImpl implements BeeManager {
+
+    // Hooks that already failed to remove a block
+    private final Set<ItemProviderHook> failingHooks = new HashSet<>();
 
     public BeeManagerImpl() {
 
@@ -166,6 +184,7 @@ public class BeeManagerImpl implements BeeManager {
             boolean normal = beeType.equals(BeeType.NORMAL);
             Optional<ModelEngineHook> hookOptional = Hooks.MODEL_ENGINE.get();
             boolean textured = !normal && hookOptional.map(hook -> hook.overrideModel(bee, beeType)).orElse(false);
+            this.updateVisibility(bee, textured);
             // A normal bee and a model have no name from the plugin
             this.updateName(bee, previous, normal || textured ? null : MiniMessageHelper.parse(beeType.displayName()));
         }
@@ -180,6 +199,28 @@ public class BeeManagerImpl implements BeeManager {
         }
         this.replaceGoal(bee, 4, new BeePollinateGoal(this.getPlugin(), bee, beeType::isFlower));
         this.replaceGoal(bee, 3, new BeeTemptGoal(this.getPlugin(), bee, 1.25F, beeType::isFood));
+
+        BeeMutateGoal mutateGoal = new BeeMutateGoal(this.getPlugin(), bee, beeType);
+        if (this.getPlugin().getSettings(BreedSettings.class).canMutate(beeType)) {
+            this.replaceGoal(bee, 2, mutateGoal);
+        } else {
+            Bukkit.getMobGoals().removeGoal(bee, mutateGoal.getKey());
+        }
+    }
+
+    // Being invisible is saved with the bee. It is only undone when we did it: a potion or another plugin can hide a bee too.
+    private void updateVisibility(Bee bee, boolean textured) {
+        PersistentDataContainer data = bee.getPersistentDataContainer();
+        if (textured) {
+            if (!bee.isInvisible() || bee.hasPotionEffect(PotionEffectType.INVISIBILITY)) {
+                Keys.BEE_HIDDEN_BY_MODEL.set(data, PersistentDataType.BOOLEAN, true);
+            }
+            bee.setInvisible(true);
+        } else if (Keys.BEE_HIDDEN_BY_MODEL.get(data, PersistentDataType.BOOLEAN).isPresent()) {
+            Keys.BEE_HIDDEN_BY_MODEL.remove(data);
+            bee.setInvisible(false);
+            Hooks.MODEL_ENGINE.<ModelEngineHook>get().ifPresent(hook -> hook.removeModel(bee));
+        }
     }
 
     // Only a bee without a name, or with one the plugin gave, is renamed. A null name removes the one of the plugin.
@@ -287,10 +328,54 @@ public class BeeManagerImpl implements BeeManager {
     public void mutate(Bee bee, Mutation mutation, Location to) {
         // Without a child to give, the bee keeps its nectar and the block stays
         this.getPlugin().getSettings(GlobalSettings.class).getBeeType(mutation.child()).ifPresent(beeType -> {
+            if (!this.consumeBlock(bee, to.getBlock())) {
+                return;
+            }
             bee.setHasNectar(false);
-            to.getBlock().setType(Material.AIR);
             to.getWorld().dropItem(to, beeType.egg());
         });
+    }
+
+    private boolean consumeBlock(Bee bee, Block block) {
+        // Its content would be lost
+        if (block.getState(false) instanceof InventoryHolder holder && !holder.getInventory().isEmpty()) {
+            return false;
+        }
+
+        ItemProviderHook provider = Hook.getByClass(ItemProviderHook.class).stream()
+                .filter(hook -> hook.getBlockName(block) != null)
+                .findFirst()
+                .orElse(null);
+        Block target = provider == null ? this.droppingHalf(block) : block;
+        if (!new EntityChangeBlockEvent(bee, target, Material.AIR.createBlockData()).callEvent()) {
+            return false;
+        }
+        if (provider == null) {
+            target.setType(Material.AIR);
+            return true;
+        }
+        try {
+            return provider.removeBlock(target);
+        } catch (RuntimeException | LinkageError e) {
+            // The server deletes an entity whose goals throw an error. Bees try again: one log is enough for each hook.
+            if (this.failingHooks.add(provider)) {
+                this.getPlugin().getSLF4JLogger().error("{} could not remove the block of a mutation, its next errors are not logged", provider.getClass().getSimpleName(), e);
+            }
+            return false;
+        }
+    }
+
+    // The server breaks the second half of a door, a bed or a tall flower: the half that drops the item has to go first.
+    private Block droppingHalf(Block block) {
+        BlockData data = block.getBlockData();
+        Block other = block;
+        if (data instanceof Bed bed && bed.getPart() == Bed.Part.FOOT) {
+            other = block.getRelative(bed.getFacing());
+        } else if (data instanceof Bisected half && half.getHalf() == Bisected.Half.TOP
+                && !(data instanceof Stairs) && !(data instanceof TrapDoor)) {
+            other = block.getRelative(BlockFace.DOWN);
+        }
+        return other.getType() == block.getType() ? other : block;
     }
 
 }

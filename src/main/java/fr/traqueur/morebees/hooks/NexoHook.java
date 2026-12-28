@@ -1,10 +1,12 @@
 package fr.traqueur.morebees.hooks;
 
+import com.nexomc.nexo.api.NexoBlocks;
 import com.nexomc.nexo.api.NexoItems;
 import com.nexomc.nexo.api.events.NexoItemsLoadedEvent;
 import com.nexomc.nexo.items.ItemBuilder;
 import com.nexomc.nexo.mechanics.custom_block.CustomBlockMechanic;
 import com.nexomc.nexo.mechanics.custom_block.CustomBlockRegistry;
+import com.nexomc.nexo.utils.drops.Drop;
 import fr.traqueur.morebees.api.BeePlugin;
 import fr.traqueur.morebees.api.hooks.ItemProviderHook;
 import org.bukkit.Bukkit;
@@ -27,6 +29,11 @@ public class NexoHook implements ItemProviderHook {
             return blockMechanic.getItemID();
         }
         return null;
+    }
+
+    @Override
+    public boolean removeBlock(Block block) {
+        return NexoBlocks.remove(block.getLocation(), null, Drop.emptyDrop());
     }
 
     @Override
