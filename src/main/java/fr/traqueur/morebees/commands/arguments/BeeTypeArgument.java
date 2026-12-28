@@ -1,16 +1,17 @@
 package fr.traqueur.morebees.commands.arguments;
 
-import fr.traqueur.commands.api.arguments.ArgumentConverter;
-import fr.traqueur.commands.api.arguments.TabCompleter;
+import fr.traqueur.commands.argument.ArgumentType;
+import fr.traqueur.commands.argument.ParseResult;
+import fr.traqueur.commands.message.MessageKeys;
+import fr.traqueur.commands.suggestion.Suggestion;
 import fr.traqueur.morebees.api.BeePlugin;
 import fr.traqueur.morebees.api.models.BeeType;
 import fr.traqueur.morebees.api.settings.GlobalSettings;
 import org.bukkit.command.CommandSender;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
-public class BeeTypeArgument implements ArgumentConverter<BeeType>, TabCompleter<CommandSender> {
+public class BeeTypeArgument implements ArgumentType<CommandSender, BeeType> {
 
     private final BeePlugin plugin;
 
@@ -19,12 +20,26 @@ public class BeeTypeArgument implements ArgumentConverter<BeeType>, TabCompleter
     }
 
     @Override
-    public BeeType apply(String s) {
-        return this.plugin.getSettings(GlobalSettings.class).getBeeType(s).orElse(null);
+    public Class<BeeType> valueType() {
+        return BeeType.class;
     }
 
     @Override
-    public List<String> onCompletion(CommandSender sender, List<String> args) {
-        return  this.plugin.getSettings(GlobalSettings.class).bees().stream().map(BeeType::type).collect(Collectors.toList());
+    public ParseResult<BeeType> parse(CommandSender sender, String input) {
+        return this.plugin.getSettings(GlobalSettings.class).getBeeType(input)
+                .map(ParseResult::success)
+                .orElseGet(() -> ParseResult.failure(MessageKeys.ARGUMENT_CHOICE_INVALID
+                        .with("input", input)
+                        .with("choices", String.join(", ", this.ids()))));
+    }
+
+    @Override
+    public List<Suggestion> suggest(CommandSender sender, String input) {
+        return this.ids().stream().map(Suggestion::of).toList();
+    }
+
+    // Read each time: the settings change on reload
+    private List<String> ids() {
+        return this.plugin.getSettings(GlobalSettings.class).bees().stream().map(BeeType::type).toList();
     }
 }

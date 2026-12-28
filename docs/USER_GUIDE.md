@@ -82,6 +82,8 @@ morebees.command.upgrade: true   # Give upgrades
 morebees.command.reload: true    # Reload config
 ```
 
+All of them are given to operators. Giving one of the other permissions also gives `morebees.command.help`. Players only see the commands they can use.
+
 ### Command Examples
 
 ```bash

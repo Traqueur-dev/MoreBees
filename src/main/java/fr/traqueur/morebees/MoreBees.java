@@ -1,6 +1,8 @@
 package fr.traqueur.morebees;
 
-import fr.traqueur.commands.spigot.CommandManager;
+import fr.traqueur.commands.CommandManager;
+import fr.traqueur.commands.brigadier.Brigadier;
+import fr.traqueur.commands.bukkit.BukkitCommands;
 import fr.traqueur.morebees.api.BeePlugin;
 import fr.traqueur.morebees.api.Messages;
 import fr.traqueur.morebees.api.managers.BeeManager;
@@ -8,7 +10,6 @@ import fr.traqueur.morebees.api.managers.BeehiveManager;
 import fr.traqueur.morebees.api.managers.ToolsManager;
 import fr.traqueur.morebees.api.managers.UpgradesManager;
 import fr.traqueur.morebees.api.models.BeeType;
-import fr.traqueur.morebees.api.models.Tool;
 import fr.traqueur.morebees.api.models.Upgrade;
 import fr.traqueur.morebees.api.settings.BreedSettings;
 import fr.traqueur.morebees.api.settings.GlobalSettings;
@@ -16,7 +17,6 @@ import fr.traqueur.morebees.api.settings.Settings;
 import fr.traqueur.morebees.api.settings.UpgradeSettings;
 import fr.traqueur.morebees.commands.MoreBeesRootCommand;
 import fr.traqueur.morebees.commands.arguments.BeeTypeArgument;
-import fr.traqueur.morebees.commands.arguments.ToolsArgument;
 import fr.traqueur.morebees.commands.arguments.UpgradeArgument;
 import fr.traqueur.morebees.hooks.Hooks;
 import fr.traqueur.morebees.managers.BeeManagerImpl;
@@ -33,8 +33,7 @@ import fr.traqueur.structura.exceptions.StructuraException;
 import org.apache.logging.log4j.Level;
 import org.apache.logging.log4j.core.config.Configurator;
 import org.bstats.bukkit.Metrics;
-import org.bukkit.Bukkit;
-import org.jetbrains.annotations.NotNull;
+import org.bukkit.command.CommandSender;
 
 public final class MoreBees extends BeePlugin {
 
@@ -43,7 +42,7 @@ public final class MoreBees extends BeePlugin {
     private RecipesAPI recipesAPI;
     private RecipeLoader recipeLoader;
     private MoreBeesHook recipesHook;
-    private CommandManager<@NotNull BeePlugin> commandManager;
+    private CommandManager<CommandSender> commandManager;
 
     @Override
     public void onEnable() {
@@ -76,7 +75,7 @@ public final class MoreBees extends BeePlugin {
         this.recipeLoader = this.recipesAPI.createLoader().addFolder("recipes");
         this.loadRecipeFiles();
 
-        this.registerCommands(settings);
+        this.registerCommands();
 
         this.getSLF4JLogger().info("MoreBees has been enabled in {}ms", (System.currentTimeMillis() - startTime));
     }
@@ -85,11 +84,16 @@ public final class MoreBees extends BeePlugin {
     public void onDisable() {
         long startTime = System.currentTimeMillis();
 
+        // Null when the startup failed before the commands
+        if (this.commandManager != null) {
+            this.commandManager.unregisterAll();
+        }
+
         this.getSLF4JLogger().info("MoreBees has been disabled in {}ms", (System.currentTimeMillis() - startTime));
     }
 
     @Override
-    public CommandManager<@NotNull BeePlugin> getCommandManager() {
+    public CommandManager<CommandSender> getCommandManager() {
         return commandManager;
     }
 
@@ -141,26 +145,13 @@ public final class MoreBees extends BeePlugin {
         }
     }
 
-    private void registerCommands(GlobalSettings settings) {
-        this.commandManager = new CommandManager<>(this);
-        commandManager.setDebug(settings.debug());
-        commandManager.setLogger(new fr.traqueur.commands.api.logging.Logger() {
-            @Override
-            public void error(String message) {
-                getSLF4JLogger().error(message);
-            }
-
-            @Override
-            public void info(String message) {
-                getSLF4JLogger().info(message);
-            }
-        });
-
-        commandManager.registerConverter(BeeType.class, new BeeTypeArgument(this));
-        commandManager.registerConverter(Tool.class, new ToolsArgument());
-        commandManager.registerConverter(Upgrade.class, new UpgradeArgument(this));
-
-        commandManager.registerCommand(new MoreBeesRootCommand(this));
+    private void registerCommands() {
+        this.commandManager = BukkitCommands.builder(this)
+                .install(Brigadier.addon())
+                .argumentType(BeeType.class, new BeeTypeArgument(this))
+                .argumentType(Upgrade.class, new UpgradeArgument(this))
+                .build();
+        this.commandManager.register(new MoreBeesRootCommand(this));
     }
 
     private <T extends Settings> void loadSettings(String path, Class<T> clazz) {
