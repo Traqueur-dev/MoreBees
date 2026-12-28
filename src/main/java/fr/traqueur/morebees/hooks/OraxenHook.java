@@ -42,6 +42,6 @@ public class OraxenHook implements ItemProviderHook {
 
     @Override
     public void onEnable(BeePlugin plugin) {
-        Logger.success("ItemsAdder hook enabled successfully!");
+        Logger.success("Oraxen hook enabled successfully!");
     }
 }

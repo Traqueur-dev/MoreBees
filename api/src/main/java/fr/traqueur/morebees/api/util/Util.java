@@ -63,7 +63,7 @@ public class Util {
                 .map(hook -> hook.getItemFromId(id))
                 .filter(Objects::nonNull)
                 .findFirst()
-                .orElse(ItemStack.of(Material.valueOf(id)));
+                .orElseGet(() -> ItemStack.of(Material.valueOf(id)));
     }
 
     /**

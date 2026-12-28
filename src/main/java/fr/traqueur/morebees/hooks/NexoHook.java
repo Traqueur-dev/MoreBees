@@ -37,6 +37,6 @@ public class NexoHook implements ItemProviderHook {
 
     @Override
     public void onEnable(BeePlugin plugin) {
-        Logger.success("ItemsAdder hook enabled successfully!");
+        Logger.success("Nexo hook enabled successfully!");
     }
 }
