@@ -40,20 +40,4 @@ class BeehiveImplTest {
         assertEquals(Map.of(GOLD, 2), beehive.getHoneyCombCounts());
         assertEquals(0, beehive.getHoneyCombCount(IRON));
     }
-
-    @Test
-    void dropAmountIsRoundedDown() {
-        assertEquals(7, BeehiveImpl.dropAmount(5, 1.5));
-        assertEquals(10, BeehiveImpl.dropAmount(5, 2.0));
-        assertEquals(0, BeehiveImpl.dropAmount(1, 0.5));
-        assertEquals(0, BeehiveImpl.dropAmount(0, 1.5));
-    }
-
-    @Test
-    void dropAmountLosesNothingToFloatingPointErrors() {
-        assertEquals(11, BeehiveImpl.dropAmount(10, 1.1));
-        // 100 * 0.29 and 100 * 0.58 are just below the whole number with doubles
-        assertEquals(29, BeehiveImpl.dropAmount(100, 0.29));
-        assertEquals(58, BeehiveImpl.dropAmount(100, 0.58));
-    }
 }

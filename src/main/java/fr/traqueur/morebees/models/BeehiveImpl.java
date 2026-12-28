@@ -12,8 +12,6 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.jetbrains.annotations.NotNull;
 
-import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -35,17 +33,6 @@ public class BeehiveImpl implements Beehive {
         this.honeyCombCounts = honeyCombCounts;
         this.upgrade = upgrade;
         this.upgradeId = null;
-    }
-
-    /**
-     * Computes how many items a harvest drops, rounded down.
-     * BigDecimal keeps floating point errors from losing one (100 combs x 0.29 is 29, not 28).
-     */
-    public static int dropAmount(int storedCount, double productionMultiplier) {
-        return BigDecimal.valueOf(productionMultiplier)
-                .multiply(BigDecimal.valueOf(storedCount))
-                .setScale(0, RoundingMode.FLOOR)
-                .intValue();
     }
 
     @Override
