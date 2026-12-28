@@ -46,8 +46,9 @@ public interface BeeManager extends Manager {
      * @param reason the reason for spawning the bee
      * @param baby whether the bee should be a baby
      * @param nectar whether the bee should have nectar
+     * @return true if the bee is in the world, false if the server or another plugin refused the spawn
      */
-    void spawnBee(Location location, @NotNull BeeType beeType, CreatureSpawnEvent.SpawnReason reason, boolean baby, boolean nectar);
+    boolean spawnBee(Location location, @NotNull BeeType beeType, CreatureSpawnEvent.SpawnReason reason, boolean baby, boolean nectar);
 
     /**
      * Patches a bee with the specified BeeType.

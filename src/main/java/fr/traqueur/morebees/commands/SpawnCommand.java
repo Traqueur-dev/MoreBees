@@ -7,6 +7,8 @@ import fr.traqueur.morebees.api.Messages;
 import fr.traqueur.morebees.api.managers.BeeManager;
 import fr.traqueur.morebees.api.models.BeeType;
 import fr.traqueur.morebees.api.util.Formatter;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.event.entity.CreatureSpawnEvent;
@@ -39,7 +41,11 @@ public class SpawnCommand extends Command<@NotNull BeePlugin> {
 
         BeeManager beeManager = getPlugin().getManager(BeeManager.class);
 
-        beeManager.spawnBee(player.getLocation(), beeType, CreatureSpawnEvent.SpawnReason.COMMAND, baby, nectar);
+        if (!beeManager.spawnBee(player.getLocation(), beeType, CreatureSpawnEvent.SpawnReason.COMMAND, baby, nectar)) {
+            // Same text as the vanilla /summon command, translated by the client
+            sender.sendMessage(Component.translatable("commands.summon.failed", NamedTextColor.RED));
+            return;
+        }
         Messages.SPAWN_COMMAND_SUCCESS.send(sender, Formatter.format("beetype", beeType.displayName()));
     }
 }

@@ -69,16 +69,28 @@ public class ToolsListener implements Listener {
 
         toolsManager.getTool(toolItem).ifPresent(tool -> {
             ItemStack single = singleTool(toolItem);
-            List<BeeData> released = toolsManager.releaseBee(single, event.getPlayer().isSneaking());
-            if (!released.isEmpty()) {
-                this.takeFromStack(event.getPlayer(), toolItem, single);
-            }
-            for (BeeData beeData : released) {
-                beeManager.spawnBee(finalLocation, beeData.type(), CreatureSpawnEvent.SpawnReason.CUSTOM, !beeData.isAdult(), beeData.hasNectar());
+            boolean released = false;
+            do {
+                // The tool only changes once the bee is in the world, so a refused spawn does not lose it
+                ItemStack afterRelease = single.clone();
+                List<BeeData> bees = toolsManager.releaseBee(afterRelease, false);
+                if (bees.isEmpty()) {
+                    break;
+                }
+                BeeData beeData = bees.getFirst();
+                if (!beeManager.spawnBee(finalLocation, beeData.type(), CreatureSpawnEvent.SpawnReason.CUSTOM, !beeData.isAdult(), beeData.hasNectar())) {
+                    break;
+                }
+                single.setItemMeta(afterRelease.getItemMeta());
+                released = true;
                 Logger.debug("Released bee of type {} with tool {} at location {}",
                         beeData.type().type(),
                         tool.name(),
                         finalLocation);
+            } while (event.getPlayer().isSneaking());
+
+            if (released) {
+                this.takeFromStack(event.getPlayer(), toolItem, single);
             }
         });
 
