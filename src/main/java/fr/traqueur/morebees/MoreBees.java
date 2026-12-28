@@ -2,7 +2,6 @@ package fr.traqueur.morebees;
 
 import fr.traqueur.commands.spigot.CommandManager;
 import fr.traqueur.morebees.api.BeePlugin;
-import fr.traqueur.morebees.api.Logger;
 import fr.traqueur.morebees.api.Messages;
 import fr.traqueur.morebees.api.managers.BeeManager;
 import fr.traqueur.morebees.api.managers.BeehiveManager;
@@ -31,6 +30,8 @@ import fr.traqueur.recipes.api.RecipesAPI;
 import fr.traqueur.recipes.api.hook.Hook;
 import fr.traqueur.structura.api.Structura;
 import fr.traqueur.structura.exceptions.StructuraException;
+import org.apache.logging.log4j.Level;
+import org.apache.logging.log4j.core.config.Configurator;
 import org.bstats.bukkit.Metrics;
 import org.bukkit.Bukkit;
 import org.jetbrains.annotations.NotNull;
@@ -50,14 +51,10 @@ public final class MoreBees extends BeePlugin {
 
         new Metrics(this, BSTATS_PLUGIN_ID);
 
-        // Loading the settings can already log warnings, so the logger comes first.
-        Logger.init(this.getSLF4JLogger(), false);
-
         this.saveDefaultConfig();
         this.reloadConfig();
 
         GlobalSettings settings = this.getSettings(GlobalSettings.class);
-        Logger.init(this.getSLF4JLogger(), settings.debug());
 
         UpgradeDataTypeImpl.init(this);
         BeeTypeDataTypeImpl.init(this);
@@ -81,14 +78,14 @@ public final class MoreBees extends BeePlugin {
 
         this.registerCommands(settings);
 
-        Logger.success("MoreBees has been enabled in <yellow>{}ms", (System.currentTimeMillis() - startTime));
+        this.getSLF4JLogger().info("MoreBees has been enabled in {}ms", (System.currentTimeMillis() - startTime));
     }
 
     @Override
     public void onDisable() {
         long startTime = System.currentTimeMillis();
 
-        Logger.success("MoreBees has been disabled in <yellow>{}ms", (System.currentTimeMillis() - startTime));
+        this.getSLF4JLogger().info("MoreBees has been disabled in {}ms", (System.currentTimeMillis() - startTime));
     }
 
     @Override
@@ -117,7 +114,7 @@ public final class MoreBees extends BeePlugin {
         try {
             this.recipeLoader.load();
         } catch (RuntimeException e) {
-            Logger.severe("Some recipe files could not be registered: {}", e.getMessage());
+            this.getSLF4JLogger().error("Some recipe files could not be registered: {}", e.getMessage());
         }
         this.recipesHook.removeBrokenRecipes(this.recipesAPI);
     }
@@ -133,12 +130,14 @@ public final class MoreBees extends BeePlugin {
     @Override
     public void reloadConfig() {
         this.loadSettings("config.yml", GlobalSettings.class);
+        // The console only shows INFO and above, debug messages go to logs/latest.log
+        Configurator.setLevel(this.getSLF4JLogger().getName(), this.getSettings(GlobalSettings.class).debug() ? Level.DEBUG : Level.INFO);
         this.loadSettings("breeds.yml", BreedSettings.class);
         this.loadSettings("upgrades.yml", UpgradeSettings.class);
         try {
             Structura.loadEnum(this.getDataPath().resolve("messages.yml"), Messages.class);
         } catch (StructuraException e) {
-            Logger.severe("Failed to load messages.yml, some messages will be by default", e);
+            this.getSLF4JLogger().error("Failed to load messages.yml, some messages will be by default", e);
         }
     }
 
@@ -148,12 +147,12 @@ public final class MoreBees extends BeePlugin {
         commandManager.setLogger(new fr.traqueur.commands.api.logging.Logger() {
             @Override
             public void error(String message) {
-                Logger.severe(message);
+                getSLF4JLogger().error(message);
             }
 
             @Override
             public void info(String message) {
-                Logger.info(message);
+                getSLF4JLogger().info(message);
             }
         });
 

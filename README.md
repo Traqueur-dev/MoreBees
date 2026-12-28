@@ -233,6 +233,8 @@ Enable debug logging in `config.yml`:
 debug: true
 ```
 
+The details are written to `logs/latest.log`. The console only shows the usual messages. `/morebees reload` applies the change.
+
 ## 📄 License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.

@@ -687,6 +687,8 @@ Enable debug logging to troubleshoot:
 debug: true
 ```
 
+The details are written to `logs/latest.log`. The console only shows the usual messages. `/morebees reload` applies the change.
+
 ### Common Mistakes
 
 ❌ **Using vanilla material for custom item:**

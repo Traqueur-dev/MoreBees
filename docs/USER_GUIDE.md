@@ -366,6 +366,8 @@ Enable debug logging in `config.yml`:
 debug: true
 ```
 
+The details are written to `logs/latest.log`. The console only shows the usual messages. `/morebees reload` applies the change.
+
 This logs, among other things:
 - Registered managers and listeners
 - Beehives placed and dropped

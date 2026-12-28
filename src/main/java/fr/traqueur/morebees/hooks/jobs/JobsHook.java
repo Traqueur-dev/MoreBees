@@ -14,8 +14,7 @@ import org.bukkit.entity.Player;
 public class JobsHook implements Hook {
     @Override
     public void onEnable(BeePlugin plugin) {
-        	plugin.getLogger().info("Hooking into Jobs plugin...");
-        	plugin.getLogger().info("Successfully hooked into Jobs plugin!");
+        plugin.getSLF4JLogger().info("Jobs hook enabled successfully!");
     }
 
     public void collectHoneycomb(Player player, Block beehive, BeeType type, int amount) {

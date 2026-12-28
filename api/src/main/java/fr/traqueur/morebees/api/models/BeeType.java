@@ -1,6 +1,5 @@
 package fr.traqueur.morebees.api.models;
 
-import fr.traqueur.morebees.api.Logger;
 import fr.traqueur.morebees.api.hooks.Hook;
 import fr.traqueur.morebees.api.hooks.ItemProviderHook;
 import fr.traqueur.morebees.api.serialization.Keys;
@@ -16,6 +15,8 @@ import org.bukkit.block.Block;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.jetbrains.annotations.NotNull;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.List;
 import java.util.Objects;
@@ -29,6 +30,8 @@ public record BeeType(String type,
                       Product product,
                       @Options(optional = true) String model) implements Loadable {
 
+    private static final Logger LOGGER = LoggerFactory.getLogger("MoreBees");
+
 
     public record Product(ItemStackWrapper honey, ItemStackWrapper honeyBlock, ItemStackWrapper additional) implements Loadable {}
 
@@ -36,10 +39,10 @@ public record BeeType(String type,
 
     public BeeType {
         if(foods.isEmpty() && !type.equalsIgnoreCase("normal")) {
-            Logger.warning("No foods defined for the bee type {}", type);
+            LOGGER.warn("No foods defined for the bee type {}", type);
         }
         if(flowers.isEmpty() && !type.equalsIgnoreCase("normal")) {
-            Logger.warning("No flowers defined for the bee type {}", type);
+            LOGGER.warn("No flowers defined for the bee type {}", type);
         }
     }
 

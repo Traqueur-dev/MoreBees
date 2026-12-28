@@ -1,7 +1,6 @@
 package fr.traqueur.morebees.listeners;
 
 import fr.traqueur.morebees.api.BeePlugin;
-import fr.traqueur.morebees.api.Logger;
 import fr.traqueur.morebees.api.managers.BeeManager;
 import fr.traqueur.morebees.api.managers.BeehiveManager;
 import fr.traqueur.morebees.api.managers.UpgradesManager;
@@ -50,7 +49,7 @@ public class BeehiveListener implements Listener {
                 ItemStack itemStack = item.getItemStack();
                 if(itemStack.getItemMeta() instanceof BlockStateMeta blockStateMeta && blockStateMeta.getBlockState() instanceof Beehive) {
                     item.setItemStack(beehive.patch(itemStack));
-                    Logger.debug("Dropped beehive at {}", item.getLocation());
+                    this.plugin.getSLF4JLogger().debug("Dropped beehive at {}", item.getLocation());
                 }
             }
         });
@@ -78,7 +77,7 @@ public class BeehiveListener implements Listener {
                 beehiveToEdit.setUpgradeId(displayUUID);
             });
 
-            Logger.debug("Placed beehive at {}", block.getLocation());
+            this.plugin.getSLF4JLogger().debug("Placed beehive at {}", block.getLocation());
         });
     }
 
@@ -107,7 +106,7 @@ public class BeehiveListener implements Listener {
         Bukkit.getScheduler().runTaskLater(this.plugin, () -> {
             Util.ifBothPresent(beehiveManager.getBeehiveFromBlock(event.getBlock().getState()), beeManager.getBeeTypeFromEntity(bee), (beehive, beeType) -> {
                 beehive.addHoney(beeType, 1);
-                Logger.debug("Bee {} added {} honey to beehive at {}", bee.getUniqueId(), beeType.displayName(), event.getBlock().getLocation());
+                this.plugin.getSLF4JLogger().debug("Bee {} added {} honey to beehive at {}", bee.getUniqueId(), beeType.displayName(), event.getBlock().getLocation());
                 beehiveManager.saveBeehiveToBlock(event.getBlock(), beehive);
             });
         }, 1L);
@@ -153,7 +152,7 @@ public class BeehiveListener implements Listener {
         Hooks.JOBS.<JobsHook>get().ifPresent(hook -> {
             hook.collectHoneycomb(player, block, beeType, amountForJobs);
         });
-        Logger.debug("Dropping honey combs{} for bee type {}: {}",beehive.getUpgrade().produceBlocks() ? " blocks" : "", beeType.type(), realAmount);
+        this.plugin.getSLF4JLogger().debug("Dropping honey combs{} for bee type {}: {}",beehive.getUpgrade().produceBlocks() ? " blocks" : "", beeType.type(), realAmount);
         // The multiplier only applies to the drop, the hive loses what it had stored
         beehive.removeHoney(beeType, count);
         this.dropHoney(player, realAmount, template);

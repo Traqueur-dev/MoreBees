@@ -1,6 +1,5 @@
 package fr.traqueur.morebees.api.util;
 
-import fr.traqueur.morebees.api.Logger;
 import fr.traqueur.morebees.api.hooks.Hook;
 import fr.traqueur.morebees.api.hooks.ItemProviderHook;
 import net.kyori.adventure.text.Component;
@@ -11,6 +10,8 @@ import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.*;
 import java.util.function.BiConsumer;
@@ -21,6 +22,8 @@ import java.util.function.BiConsumer;
  * retrieving items by ID, parsing lore, and giving items to players.
  */
 public class Util {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger("MoreBees");
 
     /**
      * Checks if both optional values are present and applies the given consumer to them.
@@ -74,7 +77,7 @@ public class Util {
         } catch (LinkageError e) {
             // The API of the plugin changed: stop using this hook instead of failing on every item.
             Hook.HOOKS.remove(hook);
-            Logger.severe("{} is disabled, check the version of its plugin: {}", hook.getClass().getSimpleName(), e.toString());
+            LOGGER.error("{} is disabled, check the version of its plugin: {}", hook.getClass().getSimpleName(), e.toString());
             return null;
         }
     }

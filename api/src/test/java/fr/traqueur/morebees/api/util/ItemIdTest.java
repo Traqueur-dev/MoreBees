@@ -1,13 +1,11 @@
 package fr.traqueur.morebees.api.util;
 
 import fr.traqueur.morebees.api.BeePlugin;
-import fr.traqueur.morebees.api.Logger;
 import fr.traqueur.morebees.api.hooks.Hook;
 import fr.traqueur.morebees.api.hooks.ItemProviderHook;
 import org.bukkit.block.Block;
 import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.Test;
-import org.slf4j.helpers.NOPLogger;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -25,7 +23,6 @@ class ItemIdTest {
 
     @Test
     void anIncompatibleHookIsRemovedInsteadOfFailing() {
-        Logger.init(NOPLogger.NOP_LOGGER, false);
         ItemProviderHook hook = new IncompatibleHook();
         Hook.HOOKS.add(hook);
 

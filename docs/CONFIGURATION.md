@@ -66,7 +66,7 @@ debug: false
 ```
 - **Type**: Boolean (required)
 - **Description**: Enable verbose logging for troubleshooting
-- **Usage**: Set to `true` to see detailed logs in console
+- **Usage**: Set to `true` to write detailed logs to `logs/latest.log` (they are not shown in the console)
 
 #### fly-animation
 ```yaml

@@ -6,7 +6,6 @@ import com.ticxo.modelengine.api.animation.property.IAnimationProperty;
 import com.ticxo.modelengine.api.model.ActiveModel;
 import com.ticxo.modelengine.api.model.ModeledEntity;
 import fr.traqueur.morebees.api.BeePlugin;
-import fr.traqueur.morebees.api.Logger;
 import fr.traqueur.morebees.api.hooks.Hook;
 import fr.traqueur.morebees.api.models.BeeType;
 import fr.traqueur.morebees.api.serialization.Keys;
@@ -25,12 +24,12 @@ public class ModelEngineHook implements Hook {
         this.plugin = plugin;
         this.beeGrowWatcher = new BeeGrowWatcher(plugin,this);
         plugin.getServer().getScheduler().runTaskTimerAsynchronously(plugin, this.beeGrowWatcher, 20L, 100L);
-        Logger.success("ModelEngine hook enabled successfully!");
+        this.plugin.getSLF4JLogger().info("ModelEngine hook enabled successfully!");
     }
 
     public boolean overrideModel(Bee entity, BeeType beeType) {
         if(beeType.equals(BeeType.NORMAL)) {
-            Logger.warning("Cannot override model for the normal bee type, skipping entity {}", entity.getUniqueId());
+            this.plugin.getSLF4JLogger().warn("Cannot override model for the normal bee type, skipping entity {}", entity.getUniqueId());
             return false;
         }
         if(beeType.model() == null) {
@@ -38,7 +37,7 @@ public class ModelEngineHook implements Hook {
         }
 
         if (ModelEngineAPI.getAPI().getModelRegistry().get(beeType.model()) == null) {
-            Logger.warning("The model {} does not exist, skipping model override for entity {}", beeType.model(), entity.getUniqueId());
+            this.plugin.getSLF4JLogger().warn("The model {} does not exist, skipping model override for entity {}", beeType.model(), entity.getUniqueId());
             return false;
         }
 
@@ -50,7 +49,7 @@ public class ModelEngineHook implements Hook {
         AnimationHandler animationHandler = activeModel.getAnimationHandler();
         IAnimationProperty playedAnimation = animationHandler.playAnimation(this.plugin.getSettings(GlobalSettings.class).flyAnimation(), 0.3, 0.3, 1, true);
         if(playedAnimation == null) {
-            Logger.warning("Failed to play animation {} for model {} on entity {}", this.plugin.getSettings(GlobalSettings.class).flyAnimation(), beeType.model(), entity.getUniqueId());
+            this.plugin.getSLF4JLogger().warn("Failed to play animation {} for model {} on entity {}", this.plugin.getSettings(GlobalSettings.class).flyAnimation(), beeType.model(), entity.getUniqueId());
         }
 
         if (!entity.isAdult()) {

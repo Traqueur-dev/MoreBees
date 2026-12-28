@@ -81,6 +81,9 @@ dependencies {
     // Shaded into the jar and relocated to avoid clashes.
     implementation("org.bstats:bstats-bukkit:3.1.0")
 
+    // Provided by the server, used to turn debug messages on.
+    compileOnly("org.apache.logging.log4j:log4j-core:2.24.1")
+
     // Optional plugin integrations — wired via the Hooks enum, present only if the plugin is installed.
     compileOnly("com.ticxo.modelengine:ModelEngine:R4.0.8")
     compileOnly("beer.devs:itemsadder-api:4.0.17")
