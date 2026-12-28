@@ -341,7 +341,7 @@ MoreBees automatically generates recipes for all bee types:
 - Block must match `mutations.blocks` list
 - Check `breeds.yml` for mutation definition
 - Verify parent bee type is correct
-- A protection plugin can refuse the mutation in a claim
+- A protection plugin can refuse the mutation in a claim. With WorldGuard, set the `bee-mutation` flag of the region to `deny`
 - A chest or another container must be empty
 
 #### Beehive Upgrades Not Applying

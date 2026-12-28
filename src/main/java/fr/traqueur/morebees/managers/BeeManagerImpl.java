@@ -2,6 +2,7 @@ package fr.traqueur.morebees.managers;
 
 import com.destroystokyo.paper.entity.ai.Goal;
 import com.destroystokyo.paper.entity.ai.VanillaGoal;
+import fr.traqueur.morebees.api.events.BeeMutateEvent;
 import fr.traqueur.morebees.api.hooks.Hook;
 import fr.traqueur.morebees.api.hooks.ItemProviderHook;
 import fr.traqueur.morebees.api.managers.BeeManager;
@@ -328,7 +329,7 @@ public class BeeManagerImpl implements BeeManager {
     public void mutate(Bee bee, Mutation mutation, Location to) {
         // Without a child to give, the bee keeps its nectar and the block stays
         this.getPlugin().getSettings(GlobalSettings.class).getBeeType(mutation.child()).ifPresent(beeType -> {
-            if (!this.consumeBlock(bee, to.getBlock())) {
+            if (!this.consumeBlock(bee, mutation, to.getBlock())) {
                 return;
             }
             bee.setHasNectar(false);
@@ -336,7 +337,7 @@ public class BeeManagerImpl implements BeeManager {
         });
     }
 
-    private boolean consumeBlock(Bee bee, Block block) {
+    private boolean consumeBlock(Bee bee, Mutation mutation, Block block) {
         // Its content would be lost
         if (block.getState(false) instanceof InventoryHolder holder && !holder.getInventory().isEmpty()) {
             return false;
@@ -347,7 +348,8 @@ public class BeeManagerImpl implements BeeManager {
                 .findFirst()
                 .orElse(null);
         Block target = provider == null ? this.droppingHalf(block) : block;
-        if (!new EntityChangeBlockEvent(bee, target, Material.AIR.createBlockData()).callEvent()) {
+        if (!new BeeMutateEvent(bee, mutation, target).callEvent()
+                || !new EntityChangeBlockEvent(bee, target, Material.AIR.createBlockData()).callEvent()) {
             return false;
         }
         if (provider == null) {

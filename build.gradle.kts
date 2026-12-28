@@ -74,6 +74,7 @@ repositories {
     maven("https://repo.oraxen.com/releases")
     maven("https://repo.nexomc.com/releases")
     maven("https://jitpack.io")
+    maven("https://maven.enginehub.org/repo/")
 }
 
 dependencies {
@@ -94,6 +95,7 @@ dependencies {
         isTransitive = false
     }
     compileOnly("com.github.Zrips:CMILib:1.5.9.6")
+    compileOnly("com.sk89q.worldguard:worldguard-bukkit:7.0.13")
 }
 
 tasks {

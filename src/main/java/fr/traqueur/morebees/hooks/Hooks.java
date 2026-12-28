@@ -4,6 +4,7 @@ import fr.traqueur.morebees.api.BeePlugin;
 import fr.traqueur.morebees.api.hooks.Hook;
 import fr.traqueur.morebees.hooks.jobs.JobsHook;
 import fr.traqueur.morebees.hooks.modelengine.ModelEngineHook;
+import fr.traqueur.morebees.hooks.worldguard.WorldGuardHook;
 import org.bukkit.Bukkit;
 
 import java.util.HashSet;
@@ -17,12 +18,14 @@ public enum Hooks {
     ITEMS_ADDER("ItemsAdder", () -> new ItemsAdderHook()),
     ORAXEN("Oraxen", () -> new OraxenHook()),
     NEXO("Nexo", () -> new NexoHook()),
-    JOBS("Jobs", () -> new JobsHook())
+    JOBS("Jobs", () -> new JobsHook()),
+    WORLD_GUARD("WorldGuard", () -> new WorldGuardHook())
     ;
 
     private final String pluginName;
     private final Supplier<? extends Hook> hookSupplier;
     private Hook hook;
+    private boolean enabled;
 
     private static final Set<Hooks> TO_RETRY = new HashSet<>();
 
@@ -37,13 +40,30 @@ public enum Hooks {
         return Optional.ofNullable((T) hook);
     }
 
-    private boolean init(BeePlugin plugin) {
-        if (hook != null || Bukkit.getPluginManager().getPlugin(pluginName) == null) {
-            return false;
+    /**
+     * Creates the hook while the plugins load, for what has to be done before its plugin is enabled.
+     */
+    public void load(BeePlugin plugin) {
+        if (Bukkit.getPluginManager().getPlugin(pluginName) == null) {
+            return;
         }
         try {
             hook = hookSupplier.get();
+        } catch (Exception | LinkageError e) {
+            plugin.getSLF4JLogger().error("Could not load the {} hook, check the version of this plugin: {}", pluginName, e.toString());
+        }
+    }
+
+    private boolean init(BeePlugin plugin) {
+        if (enabled || Bukkit.getPluginManager().getPlugin(pluginName) == null) {
+            return false;
+        }
+        try {
+            if (hook == null) {
+                hook = hookSupplier.get();
+            }
             Hook.register(hook);
+            enabled = true;
         } catch (Exception | LinkageError e) {
             // A LinkageError means an incompatible version of the plugin: only this hook is lost.
             Hook.HOOKS.remove(hook);

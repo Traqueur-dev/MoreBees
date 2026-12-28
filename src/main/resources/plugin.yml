@@ -9,6 +9,7 @@ softdepend:
   - Oraxen
   - Jobs
   - Nexo
+  - WorldGuard
 paper-skip-libraries: true
 paper-plugin-loader: fr.traqueur.morebees.MoreBeesLoader
 libraries:
