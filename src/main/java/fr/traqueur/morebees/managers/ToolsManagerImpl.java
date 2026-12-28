@@ -1,5 +1,6 @@
 package fr.traqueur.morebees.managers;
 
+import fr.traqueur.morebees.api.managers.BeeManager;
 import fr.traqueur.morebees.api.managers.ToolsManager;
 import fr.traqueur.morebees.api.models.BeeData;
 import fr.traqueur.morebees.api.models.BeeType;
@@ -51,7 +52,8 @@ public class ToolsManagerImpl implements ToolsManager {
 
     @Override
     public BeeData toData(Bee bee, BeeType beeType) {
-        return new BeeDataImpl(beeType, bee.hasNectar(), bee.isAdult());
+        return new BeeDataImpl(beeType, bee.hasNectar(), bee.isAdult(),
+                this.getPlugin().getManager(BeeManager.class).getGivenName(bee).orElse(null));
     }
 
     @Override

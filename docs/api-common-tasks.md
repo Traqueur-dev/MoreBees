@@ -143,7 +143,7 @@ public class ToolEmptier {
     public void empty(ItemStack tool, Location location) {
         BeeManager bees = this.moreBees.getManager(BeeManager.class);
         for (BeeData bee : this.moreBees.getManager(ToolsManager.class).releaseBee(tool, true)) {
-            bees.spawnBee(location, bee.type(), SpawnReason.CUSTOM, !bee.isAdult(), bee.hasNectar());
+            bees.spawnBee(location, bee, SpawnReason.CUSTOM);
         }
     }
 }
