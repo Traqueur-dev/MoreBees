@@ -4,7 +4,6 @@ import fr.traqueur.commands.CommandManager;
 import fr.traqueur.commands.brigadier.Brigadier;
 import fr.traqueur.commands.bukkit.BukkitCommands;
 import fr.traqueur.morebees.api.BeePlugin;
-import fr.traqueur.morebees.api.Messages;
 import fr.traqueur.morebees.api.hooks.Hook;
 import fr.traqueur.morebees.api.hooks.ItemProviderHook;
 import fr.traqueur.morebees.api.managers.BeeManager;
@@ -28,6 +27,7 @@ import fr.traqueur.morebees.managers.ToolsManagerImpl;
 import fr.traqueur.morebees.managers.UpgradesManagerImpl;
 import fr.traqueur.morebees.recipes.MoreBeesHook;
 import fr.traqueur.morebees.serialization.*;
+import fr.traqueur.morebees.settings.MessagesFile;
 import fr.traqueur.morebees.settings.NameCheck;
 import fr.traqueur.recipes.api.RecipeLoader;
 import fr.traqueur.recipes.api.RecipesAPI;
@@ -41,6 +41,7 @@ import org.bukkit.Material;
 import org.bukkit.command.CommandSender;
 
 import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.function.Predicate;
@@ -163,10 +164,19 @@ public final class MoreBees extends BeePlugin {
         }
         // The console only shows INFO and above, debug messages go to logs/latest.log
         Configurator.setLevel(this.getSLF4JLogger().getName(), settings.debug() ? Level.DEBUG : Level.INFO);
+        this.loadMessages();
+    }
+
+    private void loadMessages() {
+        MessagesFile file = new MessagesFile(this.getDataPath().resolve("messages.yml"));
         try {
-            Structura.loadEnum(this.getDataPath().resolve("messages.yml"), Messages.class);
+            file.load();
+            List<String> missing = file.missingKeys();
+            if (!missing.isEmpty()) {
+                this.getSLF4JLogger().warn("Missing in messages.yml, the default text is used: {}", String.join(", ", missing));
+            }
         } catch (StructuraException e) {
-            this.getSLF4JLogger().error("Failed to load messages.yml, some messages will be by default", e);
+            this.getSLF4JLogger().error("Some messages could not be loaded. {}", e.getMessage());
         }
     }
 

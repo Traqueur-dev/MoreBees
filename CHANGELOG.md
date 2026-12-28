@@ -28,6 +28,7 @@ The changes of MoreBees that matter to a server or to a plugin that uses the API
 - Bees look for flowers like vanilla bees: the nearest one they have a way to. Bees without a flower no longer slow the server down.
 - A bee type or an upgrade removed from the config is kept on the bees and hives. It works again when it is back in the files.
 - `/morebees reload` applies the settings files together, or none of them if one has a mistake.
+- A message missing from `messages.yml` uses its default text, and the other messages are kept.
 - One mistake in a bee, a recipe or a hook no longer stops the whole plugin.
 - Honey blocks can be crafted anywhere in the grid, and in the inventory.
 - `debug` is off by default.
