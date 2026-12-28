@@ -45,6 +45,12 @@ public final class MoreBees extends BeePlugin {
     private CommandManager<CommandSender> commandManager;
 
     @Override
+    public void onLoad() {
+        // WorldGuard only takes new flags before it is enabled
+        Hooks.WORLD_GUARD.load(this);
+    }
+
+    @Override
     public void onEnable() {
         long startTime = System.currentTimeMillis();
 

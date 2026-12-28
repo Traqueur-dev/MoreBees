@@ -10,6 +10,7 @@ Documentation for integrating MoreBees with custom item plugins and ModelEngine.
 - [Oraxen Integration](#oraxen-integration)
 - [Nexo Integration](#nexo-integration)
 - [Jobs Integration](#jobs-integration)
+- [WorldGuard Integration](#worldguard-integration)
 - [Creating Custom Hooks](#creating-custom-hooks)
 - [Troubleshooting](#troubleshooting)
 
@@ -26,6 +27,7 @@ MoreBees supports integration with popular custom item and model plugins through
 | **Oraxen**      | Custom items/blocks | Yes           |
 | **Nexo**        | Custom items/blocks | Yes           |
 | **Jobs**        | Harvest payments    | Yes           |
+| **WorldGuard**  | Region flag         | Yes           |
 
 In recipe files (`recipes/` folder), custom items need a prefix: `itemsadder:namespace:item_id` or `oraxen:item_id`. There is no Nexo prefix. `itemsadder:` works for ingredients only, not for the result.
 
@@ -462,6 +464,23 @@ Collect:
 ```
 
 **Limit of Jobs:** it only accepts such a name when the part before the first `-` is a material name. `redstone-bee`, `emerald-bee` and `diamond-bee` work. `gold-bee`, `iron-bee` or `ruby-bee` are refused (`invalid Collect type property`): do not declare them, their honeycombs are paid as `honeycomb`. Checked with Jobs 5.2.6.2.
+
+## WorldGuard Integration
+
+With [WorldGuard](https://modrinth.com/plugin/worldguard) 7, regions have one more flag: `bee-mutation`.
+
+```
+/rg flag spawn bee-mutation deny
+```
+
+| Value | Effect in the region |
+|-------|----------------------|
+| `deny` | Bees never mutate: the block and the nectar stay |
+| `allow`, or no flag | Bees mutate as usual, unless WorldGuard refuses the change for another reason |
+
+Without this flag, a region does not stop mutations: WorldGuard sees a bee over the block as a member of the region.
+
+The flag is added when the server starts. If you install WorldGuard later, restart the server.
 
 ## Creating Custom Hooks
 

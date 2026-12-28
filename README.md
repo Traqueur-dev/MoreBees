@@ -46,6 +46,7 @@ RecipesAPI, Structura and CommandsAPI are libraries, not plugins. Do not install
 - **[ItemsAdder](https://www.spigotmc.org/resources/itemsadder.73355/)**: Custom item integration
 - **[Oraxen](https://www.spigotmc.org/resources/oraxen.72448/)**: Custom item integration
 - **[Nexo](https://voxel.shop/product/6901/nexo)**: Custom item integration
+- **[WorldGuard](https://modrinth.com/plugin/worldguard)**: Region flag to forbid bee mutations
 
 ## ⚙️ Configuration
 

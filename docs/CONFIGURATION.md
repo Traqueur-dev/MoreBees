@@ -409,7 +409,7 @@ blocks:
 - **Values**: Bukkit Material names or custom block IDs
 - **Usage**: Bee with nectar flies over these blocks
 - **Effect**: The block under the bee is destroyed, the bee drops the child egg. Both halves of a door, a bed or a tall flower are destroyed
-- **Protection**: Nothing happens if a protection plugin refuses the change, or if the block contains items (a chest for example). The bee tries again after 5 seconds
+- **Protection**: Nothing happens if a protection plugin refuses the change, or if the block contains items (a chest for example). The bee tries again after 5 seconds. With WorldGuard, use the [`bee-mutation` flag](HOOKS.md#worldguard-integration)
 - **Notes**: Supports custom blocks (ItemsAdder, Oraxen, Nexo), see [Custom Blocks](HOOKS.md#custom-blocks-as-flowers-and-mutation-blocks)
 
 #### Mutation Examples

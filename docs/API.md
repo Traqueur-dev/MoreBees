@@ -282,7 +282,20 @@ void mutate(Bee bee, Mutation mutation, Location location)
 - Destroy block at location
 - Drop mutation result egg
 
-Nothing happens if the child type is not in `config.yml`, if the block contains items, or if another plugin cancels the `EntityChangeBlockEvent` called for the bee.
+Nothing happens if the child type is not in `config.yml`, if the block contains items, or if another plugin cancels the `BeeMutateEvent` or the `EntityChangeBlockEvent` called for the bee.
+
+`BeeMutateEvent` gives the bee, the mutation and the block. Cancel it to keep the block and the nectar:
+
+```java
+@EventHandler(ignoreCancelled = true)
+public void onMutate(BeeMutateEvent event) {
+    if (event.getBlock().getWorld().getName().equals("spawn")) {
+        event.setCancelled(true);
+    }
+}
+```
+
+The bee tries again after 5 seconds, so the event can be called several times for the same block.
 
 **Example:**
 ```java
