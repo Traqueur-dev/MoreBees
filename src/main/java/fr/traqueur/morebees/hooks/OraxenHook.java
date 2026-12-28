@@ -7,10 +7,8 @@ import io.th0rgal.oraxen.api.OraxenFurniture;
 import io.th0rgal.oraxen.api.OraxenItems;
 import io.th0rgal.oraxen.api.events.OraxenItemsLoadedEvent;
 import io.th0rgal.oraxen.items.ItemBuilder;
-import io.th0rgal.oraxen.mechanics.provided.gameplay.block.BlockMechanic;
+import io.th0rgal.oraxen.mechanics.Mechanic;
 import io.th0rgal.oraxen.mechanics.provided.gameplay.furniture.FurnitureMechanic;
-import io.th0rgal.oraxen.mechanics.provided.gameplay.noteblock.NoteBlockMechanic;
-import io.th0rgal.oraxen.mechanics.provided.gameplay.stringblock.StringBlockMechanic;
 import io.th0rgal.oraxen.utils.drops.Drop;
 import org.bukkit.Bukkit;
 import org.bukkit.block.Block;
@@ -28,17 +26,9 @@ public class OraxenHook implements ItemProviderHook {
 
     @Override
     public @Nullable String getBlockName(Block block) {
-        BlockMechanic blockMechanic = OraxenBlocks.getBlockMechanic(block);
+        Mechanic blockMechanic = OraxenBlocks.getOraxenBlock(block.getLocation());
         if (blockMechanic != null) {
             return blockMechanic.getItemID();
-        }
-        NoteBlockMechanic noteBlockMechanic = OraxenBlocks.getNoteBlockMechanic(block);
-        if (noteBlockMechanic != null) {
-            return noteBlockMechanic.getItemID();
-        }
-        StringBlockMechanic stringBlockMechanic = OraxenBlocks.getStringMechanic(block);
-        if (stringBlockMechanic != null) {
-            return stringBlockMechanic.getItemID();
         }
         FurnitureMechanic furnitureMechanic = OraxenFurniture.getFurnitureMechanic(block);
         if (furnitureMechanic != null) {
@@ -54,10 +44,6 @@ public class OraxenHook implements ItemProviderHook {
             Entity base = furniture.getBaseEntity(block);
             // Without a player, Oraxen drops nothing: neither the furniture nor what it stores
             return base != null && !furniture.isStorage() && OraxenFurniture.remove(base, null);
-        }
-        if (OraxenBlocks.getBlockMechanic(block) != null) {
-            // Oraxen has no method to remove these ones, they are only a block
-            return ItemProviderHook.super.removeBlock(block);
         }
         return OraxenBlocks.remove(block.getLocation(), null, Drop.emptyDrop());
     }

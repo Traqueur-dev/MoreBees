@@ -41,7 +41,7 @@ In recipe files (`recipes/` folder), custom items need a prefix: `itemsadder:nam
 ### Custom Blocks as Flowers and Mutation Blocks
 
 - **ItemsAdder**: custom blocks and solid furniture
-- **Oraxen**: note blocks, string blocks, mushroom blocks, and furniture with a barrier
+- **Oraxen**: note blocks, string blocks, chorus blocks, shaped blocks (stairs, slabs, doors...), and furniture with a barrier. Mushroom blocks, which only old versions of Oraxen have, are not found
 - **Nexo**: custom blocks (note blocks, string blocks, chorus blocks). Nexo furniture is not found, because it is not a block for the server
 
 Furniture without any block in the world is never found: bees only look at blocks.

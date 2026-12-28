@@ -15,7 +15,7 @@ itemsadder = "4.0.17"
 jobs = "v5.2.6.2"
 modelengine = "R4.0.8"
 nexo = "1.9.0"
-oraxen = "1.191.0"
+oraxen = "1.222.1"
 worldguard = "7.0.13"
 
 run-paper = "3.0.2"
