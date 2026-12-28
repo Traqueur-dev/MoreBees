@@ -18,7 +18,7 @@ Welcome to the MoreBees plugin documentation! MoreBees is a Minecraft plugin tha
 3. Restart your server
 4. Configure your bees in `plugins/MoreBees/config.yml`
 
-RecipesAPI, Structura and CommandsAPI are libraries, not plugins. Do not install them: MoreBees downloads them when the server starts, so the server needs internet access.
+RecipesAPI, Structura and CommandsAPI are libraries, not plugins. Do not install them: RecipesAPI is in the jar of MoreBees, and the others are downloaded when the server starts, so the server needs internet access.
 
 ### Basic Commands
 

@@ -39,7 +39,7 @@ public abstract class BeePlugin extends JavaPlugin implements ManagerProvider, S
 
     /**
      * Retrieves the {@link RecipeLoader} that loads the recipe files shipped with the plugin.
-     * Calling {@link RecipeLoader#reload()} unregisters all recipes and reloads them from disk.
+     * Calling {@link RecipeLoader#reload()} only reads these files again, see {@link #reloadRecipes()} for every recipe.
      *
      * @return the recipe loader
      */

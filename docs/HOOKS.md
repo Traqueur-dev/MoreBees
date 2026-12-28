@@ -29,7 +29,7 @@ MoreBees supports integration with popular custom item and model plugins through
 | **Jobs**        | Harvest payments    | Yes           |
 | **WorldGuard**  | Region flag         | Yes           |
 
-In recipe files (`recipes/` folder), custom items need a prefix: `itemsadder:namespace:item_id` or `oraxen:item_id`. There is no Nexo prefix. `itemsadder:` works for ingredients only, not for the result.
+In recipe files (`recipes/` folder), custom items need a prefix: `itemsadder:namespace:item_id`, `nexo:item_id` or `oraxen:item_id`. It works for the ingredients and for the result.
 
 ### How Hooks Work
 
@@ -366,7 +366,6 @@ bees:
 
 **Recipes broken:**
 - In recipe files, write `oraxen:item_id`
-- Oraxen items in recipes require exact match
 - Verify custom model data matches
 
 ## Nexo Integration
@@ -718,7 +717,7 @@ Check console on startup for hook status messages.
 4. Enable debug mode: `debug: true` in config.yml
 
 **Recipes failing:**
-- In recipe files, custom items need the `itemsadder:` or `oraxen:` prefix
+- In recipe files, custom items need the `itemsadder:`, `nexo:` or `oraxen:` prefix
 - Ensure item IDs are exact matches
 - Check CustomModelData values
 
@@ -742,7 +741,7 @@ Check console on startup for hook status messages.
 **Nexo:**
 - Items not found → Check item ID exists
 - Integration disabled → Verify Nexo version
-- Recipes failing → Check item matching
+- Recipes failing → In recipe files, write `nexo:item_id`
 
 ### Debug Mode
 

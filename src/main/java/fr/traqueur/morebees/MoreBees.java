@@ -27,7 +27,6 @@ import fr.traqueur.morebees.recipes.MoreBeesHook;
 import fr.traqueur.morebees.serialization.*;
 import fr.traqueur.recipes.api.RecipeLoader;
 import fr.traqueur.recipes.api.RecipesAPI;
-import fr.traqueur.recipes.api.hook.Hook;
 import fr.traqueur.structura.api.Structura;
 import fr.traqueur.structura.exceptions.StructuraException;
 import org.apache.logging.log4j.Level;
@@ -41,7 +40,6 @@ public final class MoreBees extends BeePlugin {
 
     private RecipesAPI recipesAPI;
     private RecipeLoader recipeLoader;
-    private MoreBeesHook recipesHook;
     private CommandManager<CommandSender> commandManager;
 
     @Override
@@ -74,12 +72,10 @@ public final class MoreBees extends BeePlugin {
 
         Hooks.initAll(this);
 
-        // RecipesAPI must be created on the first tick, once the recipe registries are ready.
-        this.recipesHook = new MoreBeesHook(this);
-        Hook.addHook(this.recipesHook);
         this.recipesAPI = new RecipesAPI(this, settings.debug());
+        this.recipesAPI.registerHook(new MoreBeesHook(this));
         this.recipeLoader = this.recipesAPI.createLoader().addFolder("recipes");
-        this.loadRecipeFiles();
+        this.recipeLoader.load();
 
         this.registerCommands();
 
@@ -115,18 +111,9 @@ public final class MoreBees extends BeePlugin {
 
     @Override
     public void reloadRecipes() {
-        this.recipesAPI.unregisterRecipes();
-        this.loadRecipeFiles();
+        this.recipesAPI.unregisterAll();
+        this.recipeLoader.load();
         this.getManager(BeeManager.class).registerRecipes();
-    }
-
-    private void loadRecipeFiles() {
-        try {
-            this.recipeLoader.load();
-        } catch (RuntimeException e) {
-            this.getSLF4JLogger().error("Some recipe files could not be registered: {}", e.getMessage());
-        }
-        this.recipesHook.removeBrokenRecipes(this.recipesAPI);
     }
 
     @Override

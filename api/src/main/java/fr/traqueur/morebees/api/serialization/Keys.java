@@ -36,11 +36,20 @@ public enum Keys {
     private static final BeePlugin PLUGIN = JavaPlugin.getPlugin(BeePlugin.class);
 
     /**
+     * Gets the key as it is written in the persistent data.
+     *
+     * @return the namespaced key
+     */
+    public NamespacedKey key() {
+        return new NamespacedKey(PLUGIN, name().toLowerCase(Locale.ROOT));
+    }
+
+    /**
      * Removes this key and its value from the given {@link PersistentDataContainer}.
      * @param container the {@link PersistentDataContainer} to remove the value from
      */
     public void remove(PersistentDataContainer container) {
-        container.remove(new NamespacedKey(PLUGIN, name().toLowerCase(Locale.ROOT)));
+        container.remove(this.key());
     }
 
     /**
@@ -52,8 +61,7 @@ public enum Keys {
      * @param <T> the type of the value to retrieve
      */
     public <T> Optional<T> get(PersistentDataContainer container, PersistentDataType<?,T> type) {
-        NamespacedKey key = new NamespacedKey(PLUGIN, name().toLowerCase(Locale.ROOT));
-        return Optional.ofNullable(container.get(key, type));
+        return Optional.ofNullable(container.get(this.key(), type));
     }
 
     /**
@@ -66,8 +74,7 @@ public enum Keys {
      * @param <T> the type of the value to retrieve
      */
     public <T> T get(PersistentDataContainer container, PersistentDataType<?,T> type, T def) {
-        NamespacedKey key = new NamespacedKey(PLUGIN, name().toLowerCase(Locale.ROOT));
-        return container.getOrDefault(key, type, def);
+        return container.getOrDefault(this.key(), type, def);
     }
 
     /**
@@ -79,8 +86,7 @@ public enum Keys {
      * @param <T> the type of the value to store
      */
     public <T> void set(PersistentDataContainer container, PersistentDataType<?,T> type, T value) {
-        NamespacedKey key = new NamespacedKey(PLUGIN, name().toLowerCase(Locale.ROOT));
-        container.set(key, type, value);
+        container.set(this.key(), type, value);
     }
 
 }
