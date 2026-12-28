@@ -48,10 +48,16 @@ public class Util {
      * @return true if the block is valid, false otherwise
      */
     public static boolean isValidBlock(Block block, List<String> validTypes) {
-        Material type = block.getType();
-        Set<ItemProviderHook> hooks = Hook.getByClass(ItemProviderHook.class);
-        String itemName = hooks.stream().map(hook -> hook.getBlockName(block)).filter(Objects::nonNull).findFirst().orElse(type.name());
-        return validTypes.contains(itemName);
+        // Bees read thousands of blocks when they search a flower: no stream and no copy of the hooks here.
+        for (Hook hook : Hook.HOOKS) {
+            if (hook instanceof ItemProviderHook provider) {
+                String customName = provider.getBlockName(block);
+                if (customName != null) {
+                    return validTypes.contains(customName);
+                }
+            }
+        }
+        return validTypes.contains(block.getType().name());
     }
 
     /**

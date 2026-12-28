@@ -4,25 +4,41 @@ import com.destroystokyo.paper.entity.ai.Goal;
 import com.destroystokyo.paper.entity.ai.GoalKey;
 import com.destroystokyo.paper.entity.ai.GoalType;
 import fr.traqueur.morebees.api.BeePlugin;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
+import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Bee;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.EnumSet;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Predicate;
 
 public class BeePollinateGoal implements Goal<@NotNull Bee> {
 
-    private static final int SEARCH_RADIUS = 10;
+    private static final SearchBox SEARCH_BOX = new SearchBox(10, 5);
+
+    // The server runs the goals of a bee every 2 ticks (every 3 ticks when no player is near), so 10 passes are 1 second.
+    private static final int MIN_SEARCH_COOLDOWN = 40;
+    private static final int MAX_SEARCH_COOLDOWN = 80;
+    private static final int MAX_TRAVEL_PASSES = 300;
+
+    // In server ticks: 5 minutes.
+    private static final int UNREACHABLE_TICKS = 6000;
 
     private final BeePlugin plugin;
     private final Bee bee;
     private final Predicate<Block> isFlower;
+    // Flowers the bee could not reach, with the server tick from which it can try them again.
+    private final Map<Block, Integer> unreachableFlowers;
     private Block targetFlower;
 
+    private int travelPasses;
     private int pollinationTicks;
     private int searchCooldown;
 
@@ -30,8 +46,11 @@ public class BeePollinateGoal implements Goal<@NotNull Bee> {
         this.bee = bee;
         this.isFlower = isFlower;
         this.plugin = plugin;
+        this.unreachableFlowers = new HashMap<>();
+        this.travelPasses = 0;
         this.pollinationTicks = 0;
-        this.searchCooldown = 0;
+        // Bees loaded together must not all search on the same tick.
+        this.searchCooldown = ThreadLocalRandom.current().nextInt(MAX_SEARCH_COOLDOWN);
     }
 
 
@@ -48,7 +67,11 @@ public class BeePollinateGoal implements Goal<@NotNull Bee> {
         }
 
         targetFlower = findNearestFlower();
-        return targetFlower != null;
+        if (targetFlower == null) {
+            pauseSearch();
+            return false;
+        }
+        return true;
     }
 
 
@@ -56,7 +79,7 @@ public class BeePollinateGoal implements Goal<@NotNull Bee> {
     public boolean shouldStayActive() {
         if (targetFlower == null) return false;
 
-        if (!isFlower.test(targetFlower)) return false;
+        if (!isLoadedFlower(targetFlower)) return false;
 
         if (pollinationTicks > 0) {
             return true;
@@ -67,6 +90,7 @@ public class BeePollinateGoal implements Goal<@NotNull Bee> {
 
     @Override
     public void start() {
+        travelPasses = 0;
         pollinationTicks = 0;
     }
 
@@ -74,7 +98,7 @@ public class BeePollinateGoal implements Goal<@NotNull Bee> {
     public void stop() {
         targetFlower = null;
         pollinationTicks = 0;
-        searchCooldown = 60;
+        pauseSearch();
     }
 
     @Override
@@ -87,6 +111,11 @@ public class BeePollinateGoal implements Goal<@NotNull Bee> {
         double distance = beeLoc.distance(flowerLoc);
 
         if (distance > 2.0) {
+            travelPasses++;
+            if (travelPasses > MAX_TRAVEL_PASSES) {
+                giveUpFlower();
+                return;
+            }
             moveToFlower(flowerLoc);
         } else {
             pollinateFlower();
@@ -114,45 +143,32 @@ public class BeePollinateGoal implements Goal<@NotNull Bee> {
         }
     }
 
-    private Block findNearestFlower() {
-        Location beeLoc = bee.getLocation();
-        for (int radius = 1; radius <= SEARCH_RADIUS; radius++) {
-            Block found = searchAtRadius(beeLoc, radius);
-            if (found != null) {
-                return found;
-            }
-        }
-        return null;
+    private void giveUpFlower() {
+        unreachableFlowers.put(targetFlower, Bukkit.getCurrentTick() + UNREACHABLE_TICKS);
+        targetFlower = null;
+        bee.getPathfinder().stopPathfinding();
     }
 
-    private Block searchAtRadius(Location center, int radius) {
-        // Recherche sur les faces du cube à ce rayon
-        int minY = Math.max(center.getBlockY() - radius/2, center.getWorld().getMinHeight());
-        int maxY = Math.min(center.getBlockY() + radius/2, center.getWorld().getMaxHeight());
+    private void pauseSearch() {
+        searchCooldown = ThreadLocalRandom.current().nextInt(MIN_SEARCH_COOLDOWN, MAX_SEARCH_COOLDOWN + 1);
+    }
 
-        for (int y = minY; y <= maxY; y++) {
-            for (int x = -radius; x <= radius; x++) {
-                Block block1 = center.getWorld().getBlockAt(
-                        center.getBlockX() + x, y, center.getBlockZ() + radius);
-                Block block2 = center.getWorld().getBlockAt(
-                        center.getBlockX() + x, y, center.getBlockZ() - radius);
+    private Block findNearestFlower() {
+        int currentTick = Bukkit.getCurrentTick();
+        unreachableFlowers.values().removeIf(retryTick -> retryTick <= currentTick);
 
-                if (isFlower.test(block1)) return block1;
-                if (isFlower.test(block2)) return block2;
-            }
+        World world = bee.getWorld();
+        int minY = world.getMinHeight();
+        int maxY = world.getMaxHeight();
+        return SEARCH_BOX.nearest(bee.getLocation().getBlock(), block -> block.getY() >= minY && block.getY() < maxY
+                        && isLoadedFlower(block)
+                        && !unreachableFlowers.containsKey(block))
+                .orElse(null);
+    }
 
-            for (int z = -radius + 1; z < radius; z++) {
-                Block block1 = center.getWorld().getBlockAt(
-                        center.getBlockX() + radius, y, center.getBlockZ() + z);
-                Block block2 = center.getWorld().getBlockAt(
-                        center.getBlockX() - radius, y, center.getBlockZ() + z);
-
-                if (isFlower.test(block1)) return block1;
-                if (isFlower.test(block2)) return block2;
-            }
-        }
-
-        return null;
+    // Reading a block of an unloaded chunk would load it.
+    private boolean isLoadedFlower(Block block) {
+        return block.getWorld().isChunkLoaded(block.getX() >> 4, block.getZ() >> 4) && isFlower.test(block);
     }
 
     @Override

@@ -185,8 +185,14 @@ public class BeeManagerImpl implements BeeManager {
         if (pollinateGoal != null) {
             Bukkit.getMobGoals().removeGoal(bee, pollinateGoal);
         }
-        Bukkit.getMobGoals().addGoal(bee, 4, new BeePollinateGoal(this.getPlugin(), bee, beeType::isFlower));
-        Bukkit.getMobGoals().addGoal(bee,3, new BeeTemptGoal(this.getPlugin(), bee, 1.25F, beeType::isFood));
+        this.replaceGoal(bee, 4, new BeePollinateGoal(this.getPlugin(), bee, beeType::isFlower));
+        this.replaceGoal(bee, 3, new BeeTemptGoal(this.getPlugin(), bee, 1.25F, beeType::isFood));
+    }
+
+    // A bee is patched several times (spawn, chunk load, breeding): the goal of the previous patch must not stay.
+    private void replaceGoal(Bee bee, int priority, Goal<@NotNull Bee> goal) {
+        Bukkit.getMobGoals().removeGoal(bee, goal.getKey());
+        Bukkit.getMobGoals().addGoal(bee, priority, goal);
     }
 
     @Override
