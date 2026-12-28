@@ -2,6 +2,7 @@ package fr.traqueur.morebees.api.managers;
 
 import fr.traqueur.morebees.api.Manager;
 import fr.traqueur.morebees.api.models.Upgrade;
+import org.bukkit.Chunk;
 import org.bukkit.block.Beehive;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Entity;
@@ -51,4 +52,12 @@ public interface UpgradesManager extends Manager {
      * @param entities     the entities around the beehive, the icon can be in the next chunk
      */
     void loadBeehive(Beehive beehiveState, Stream<Entity> entities);
+
+    /**
+     * Loads every beehive concerned by the entities of a chunk: the ones it contains, and the ones of the loaded
+     * neighbour chunks whose icon is in it. No chunk is loaded by this method.
+     *
+     * @param chunk the chunk whose entities are loaded
+     */
+    void loadBeehives(Chunk chunk);
 }

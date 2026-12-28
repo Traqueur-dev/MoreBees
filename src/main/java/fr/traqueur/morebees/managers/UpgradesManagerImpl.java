@@ -39,7 +39,7 @@ public class UpgradesManagerImpl implements UpgradesManager {
     private static final float SAME_ANGLE = 0.01f;
 
     public UpgradesManagerImpl() {
-        this.getPlugin().registerListener(new UpgradesListener(this.getPlugin(), this));
+        this.getPlugin().registerListener(new UpgradesListener(this.getPlugin()));
 
         Bukkit.getScheduler().runTask(this.getPlugin(),() -> {
             for (World world : Bukkit.getWorlds()) {
@@ -50,11 +50,8 @@ public class UpgradesManagerImpl implements UpgradesManager {
         });
     }
 
-    /**
-     * Loads the beehives concerned by the entities of this chunk: the ones it contains, and the ones of the
-     * loaded neighbour chunks whose icon is in it.
-     */
-    public void loadBeehivesAround(Chunk chunk) {
+    @Override
+    public void loadBeehives(Chunk chunk) {
         this.loadBeehives(chunk, block -> true);
 
         for (BlockFace side : new BlockFace[]{BlockFace.NORTH, BlockFace.SOUTH, BlockFace.EAST, BlockFace.WEST}) {

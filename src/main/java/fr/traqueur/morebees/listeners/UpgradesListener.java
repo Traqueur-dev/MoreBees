@@ -6,7 +6,6 @@ import fr.traqueur.morebees.api.managers.UpgradesManager;
 import fr.traqueur.morebees.api.models.Beehive;
 import fr.traqueur.morebees.api.models.Upgrade;
 import fr.traqueur.morebees.api.util.Util;
-import fr.traqueur.morebees.managers.UpgradesManagerImpl;
 import org.bukkit.ExplosionResult;
 import org.bukkit.GameMode;
 import org.bukkit.block.Block;
@@ -33,11 +32,9 @@ import java.util.UUID;
 public class UpgradesListener implements Listener {
 
     private final BeePlugin plugin;
-    private final UpgradesManagerImpl upgrades;
 
-    public UpgradesListener(BeePlugin plugin, UpgradesManagerImpl upgrades) {
+    public UpgradesListener(BeePlugin plugin) {
         this.plugin = plugin;
-        this.upgrades = upgrades;
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)
@@ -147,7 +144,7 @@ public class UpgradesListener implements Listener {
     // Paper calls this right after ChunkLoadEvent, and also for chunks without any entity
     @EventHandler
     public void onEntitiesLoad(EntitiesLoadEvent event) {
-        this.upgrades.loadBeehivesAround(event.getChunk());
+        this.plugin.getManager(UpgradesManager.class).loadBeehives(event.getChunk());
     }
 
     private void dropUpgrades(ExplosionResult result, List<Block> blocks) {

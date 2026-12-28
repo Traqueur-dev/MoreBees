@@ -535,10 +535,14 @@ beehiveManager.getBeehiveFromBlock(block.getState())
 ##### Beehive Loading
 
 ```java
+// Keep exactly one icon on this hive
 void loadBeehive(org.bukkit.block.Beehive beehiveState, Stream<Entity> nearbyEntities)
+
+// Do it for every hive whose icon can be in this chunk
+void loadBeehives(Chunk chunk)
 ```
 
-**Description:** Link upgrade displays to beehive on world load.
+**Description:** Check the upgrade icons: create the missing one, remove the extra ones, turn it like the hive.
 
 **Note:** Called automatically by the plugin.
 
