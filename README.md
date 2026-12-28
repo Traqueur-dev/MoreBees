@@ -198,7 +198,7 @@ With **RecipesAPI**, you can:
 
 🔍 For full documentation, visit the [**GitHub Wiki**](https://github.com/Traqueur-Dev/RecipesAPI/wiki). It includes everything you need — from YAML format examples to Java integration guides — to get started and make the most of RecipesAPI.
 
-## 🚀 Spiral Search Algorithm
+## 🌸 How Bees Find Flowers
 
 The custom bee AI looks for flowers around the bee, from the closest blocks to the farthest (up to 10 blocks horizontally and 5 vertically). It stops at the first flower it finds. A bee waits a few seconds between two searches, and gives up a flower it cannot reach after about 30 seconds.
 
