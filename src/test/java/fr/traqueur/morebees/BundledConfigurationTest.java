@@ -54,6 +54,12 @@ class BundledConfigurationTest {
     }
 
     @Test
+    void normalBeeTypeIsKnownWithoutBeingDeclared() {
+        assertTrue(globalSettings().contains("normal", "redstone-bee"));
+        assertFalse(globalSettings().contains("unknown-bee"));
+    }
+
+    @Test
     void upgradesLoadWithUniqueIdsAndUsableValues() {
         UpgradeSettings settings = upgradeSettings();
 
