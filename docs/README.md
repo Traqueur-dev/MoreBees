@@ -5,6 +5,7 @@ Welcome to the MoreBees plugin documentation! MoreBees is a Minecraft plugin tha
 ## Documentation Structure
 
 - **[User Guide](USER_GUIDE.md)** - For server administrators who want to install and use MoreBees
+- **[Create a bee](create-a-bee.md)** - Add your first bee, from the config to the harvest
 - **[Configuration Guide](CONFIGURATION.md)** - Detailed configuration file reference with examples
 - **[API Documentation](API.md)** - For plugin developers who want to integrate with MoreBees
 - **[Hooks & Integration](HOOKS.md)** - Integration with custom item plugins (ItemsAdder, Oraxen, Nexo, ModelEngine)
