@@ -7,19 +7,19 @@ recipes = "4.0.0"
 structura = "3.0.1"
 
 bstats = "3.2.1"
-junit = "5.14.5"
+junit = "6.1.3"
 log4j = "2.24.1"
 
-cmilib = "1.5.9.6"
+cmilib = "1.6.0.4"
 itemsadder = "4.0.17"
 jobs = "v5.2.6.2"
-modelengine = "R4.0.8"
+modelengine = "R4.2.0"
 nexo = "1.9.0"
 oraxen = "1.222.1"
 worldguard = "7.0.13"
 
-run-paper = "3.0.2"
-shadow = "9.0.0"
+run-paper = "3.2.0"
+shadow = "9.6.1"
 
 [libraries]
 paper-api = { module = "io.papermc.paper:paper-api", version.ref = "paper" }
