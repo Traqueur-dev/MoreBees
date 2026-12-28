@@ -6,6 +6,7 @@ import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.util.Locale;
 import java.util.Optional;
 
 /**
@@ -32,6 +33,14 @@ public enum Keys {
     UPGRADE_ID;
 
     private static final BeePlugin PLUGIN = JavaPlugin.getPlugin(BeePlugin.class);
+
+    /**
+     * Removes this key and its value from the given {@link PersistentDataContainer}.
+     * @param container the {@link PersistentDataContainer} to remove the value from
+     */
+    public void remove(PersistentDataContainer container) {
+        container.remove(new NamespacedKey(PLUGIN, name().toLowerCase(Locale.ROOT)));
+    }
 
     /**
      * Retrieves the value associated with this key from the given {@link PersistentDataContainer}.
