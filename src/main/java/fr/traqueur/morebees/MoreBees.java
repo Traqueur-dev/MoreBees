@@ -25,6 +25,7 @@ import fr.traqueur.morebees.managers.BeehiveManagerImpl;
 import fr.traqueur.morebees.managers.ToolsManagerImpl;
 import fr.traqueur.morebees.managers.UpgradesManagerImpl;
 import fr.traqueur.morebees.recipes.MoreBeesHook;
+import fr.traqueur.morebees.recipes.RecipeFiles;
 import fr.traqueur.morebees.serialization.*;
 import fr.traqueur.recipes.api.RecipeLoader;
 import fr.traqueur.recipes.api.RecipesAPI;
@@ -75,7 +76,7 @@ public final class MoreBees extends BeePlugin {
         Hook.addHook(new MoreBeesHook(this));
         this.recipesAPI = new RecipesAPI(this, settings.debug());
         this.recipeLoader = this.recipesAPI.createLoader().addFolder("recipes");
-        this.recipeLoader.load();
+        RecipeFiles.load(this);
 
         this.registerCommands(settings);
 
