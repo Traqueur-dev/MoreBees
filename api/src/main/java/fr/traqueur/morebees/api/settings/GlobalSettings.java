@@ -3,12 +3,15 @@ package fr.traqueur.morebees.api.settings;
 import fr.traqueur.morebees.api.models.BeeType;
 import fr.traqueur.structura.annotations.Options;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 /**
  * Global settings for the MoreBees plugin.
  * This class holds the configuration for bees, bee tools, and other global settings.
+ * <p>
+ * {@link #bees()} always holds the built-in {@link BeeType#NORMAL} type: it replaces any type declared with its id.
  */
 public record GlobalSettings(boolean debug,
                              String flyAnimation,
@@ -18,6 +21,12 @@ public record GlobalSettings(boolean debug,
                              ItemStackWrapper beeJar,
                              @Options(optional = true) List<String> beehiveLore
                              ) implements Settings {
+
+    public GlobalSettings {
+        bees = new ArrayList<>(bees);
+        bees.removeIf(bee -> bee.type().equals(BeeType.NORMAL.type()));
+        bees.add(BeeType.NORMAL);
+    }
 
     /**
      * Retrieves a bee type by its identifier.

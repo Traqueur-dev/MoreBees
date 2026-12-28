@@ -3,11 +3,14 @@ package fr.traqueur.morebees.listeners;
 import fr.traqueur.morebees.api.BeePlugin;
 import fr.traqueur.morebees.api.managers.BeeManager;
 import fr.traqueur.morebees.api.models.BeeType;
+import fr.traqueur.morebees.api.serialization.Keys;
 import fr.traqueur.morebees.api.settings.BreedSettings;
 import fr.traqueur.morebees.api.util.Util;
 import io.papermc.paper.event.entity.EntityMoveEvent;
+import io.papermc.paper.event.player.PlayerNameEntityEvent;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
+import org.bukkit.Tag;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Bee;
 import org.bukkit.entity.Entity;
@@ -26,6 +29,7 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.world.EntitiesLoadEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.persistence.PersistentDataType;
 
 import java.util.Optional;
 
@@ -67,29 +71,50 @@ public class BeeListener implements Listener {
         if(!(event.getRightClicked() instanceof Bee bee)) {
             return;
         }
-        if(EquipmentSlot.OFF_HAND == event.getHand()) {
-            return;
-        }
-        ItemStack item = event.getPlayer().getInventory().getItemInMainHand();
-        Location spawnLocation = event.getRightClicked().getLocation();
+        boolean mainHand = event.getHand() == EquipmentSlot.HAND;
+        Player player = event.getPlayer();
+        ItemStack item = player.getInventory().getItem(event.getHand());
         BeeManager beeManager = plugin.getManager(BeeManager.class);
-        Optional<BeeType> eggBeeType = beeManager.getBeeTypeFromEgg(item);
-        if (eggBeeType.isPresent()) {
-            this.handleSpawn(event, event.getPlayer(), item, spawnLocation, true);
+        if (mainHand && beeManager.getBeeTypeFromEgg(item).isPresent()) {
+            this.handleSpawn(event, player, item, bee.getLocation(), true);
             return;
         }
 
-        Optional<BeeType> entityType = beeManager.getBeeTypeFromEntity(bee);
-        entityType.ifPresent(beeType -> {
-            event.setCancelled(true);
-            if(!beeType.isFood(item)) {
-               return;
+        // The server unleashes a bee before it looks at the item
+        if (bee.isLeashed() && player.equals(bee.getLeashHolder())) {
+            return;
+        }
+
+        beeManager.getBeeTypeFromEntity(bee).ifPresent(beeType -> {
+            if (!beeType.isFood(item)) {
+                // Without this the server would feed the bee with any flower
+                if (Tag.ITEMS_BEE_FOOD.isTagged(item.getType())) {
+                    event.setCancelled(true);
+                }
+                return;
             }
-            if (event.getPlayer().getGameMode() != GameMode.CREATIVE) {
+            // Food in the off hand is left to the server
+            if (!mainHand) {
+                return;
+            }
+            event.setCancelled(true);
+            if (!beeManager.canFeed(bee)) {
+                return;
+            }
+            if (player.getGameMode() != GameMode.CREATIVE) {
                 item.setAmount(item.getAmount() - 1);
             }
-            beeManager.feed(event.getPlayer(), bee);
+            beeManager.feed(player, bee);
         });
+    }
+
+    // The plugin makes its own name always visible, a name tag does not
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onNameTag(PlayerNameEntityEvent event) {
+        if (event.getEntity() instanceof Bee bee
+                && Keys.BEE_NAME.get(bee.getPersistentDataContainer(), PersistentDataType.STRING).isPresent()) {
+            bee.setCustomNameVisible(false);
+        }
     }
 
     private void handleSpawn(Cancellable event, Player player, ItemStack item, Location spawnLocation, boolean baby) {

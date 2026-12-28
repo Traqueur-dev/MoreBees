@@ -19,13 +19,16 @@ import fr.traqueur.morebees.listeners.BeeListener;
 import fr.traqueur.recipes.api.RecipeType;
 import fr.traqueur.recipes.impl.domains.ItemRecipe;
 import fr.traqueur.recipes.impl.domains.recipes.RecipeBuilder;
+import net.kyori.adventure.text.Component;
 import org.bukkit.*;
 import org.bukkit.entity.*;
 import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataContainer;
+import org.bukkit.persistence.PersistentDataType;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -37,8 +40,6 @@ public class BeeManagerImpl implements BeeManager {
     public BeeManagerImpl() {
 
         this.getPlugin().registerListener(new BeeListener(this.getPlugin()));
-
-        this.getPlugin().getSettings(GlobalSettings.class).bees().add(BeeType.NORMAL);
 
         Bukkit.getScheduler().runTask(this.getPlugin(), () -> {
 
@@ -158,16 +159,15 @@ public class BeeManagerImpl implements BeeManager {
     public void patchBee(Bee bee, @NotNull BeeType beeType) {
 
         PersistentDataContainer data = bee.getPersistentDataContainer();
+        BeeType previous = Keys.BEE_TYPE.get(data, BeeTypeDataType.INSTANCE, BeeType.NORMAL);
         Keys.BEE_TYPE.set(data, BeeTypeDataType.INSTANCE, beeType);
 
-        if(!beeType.equals(BeeType.NORMAL) && !beeType.isUnknown()) {
+        if(!beeType.isUnknown()) {
+            boolean normal = beeType.equals(BeeType.NORMAL);
             Optional<ModelEngineHook> hookOptional = Hooks.MODEL_ENGINE.get();
-            boolean textured = hookOptional.map(hook -> hook.overrideModel(bee, beeType)).orElse(false);
-
-            if(!textured) {
-                bee.setCustomNameVisible(true);
-                bee.customName(MiniMessageHelper.parse(beeType.displayName()));
-            }
+            boolean textured = !normal && hookOptional.map(hook -> hook.overrideModel(bee, beeType)).orElse(false);
+            // A normal bee and a model have no name from the plugin
+            this.updateName(bee, previous, normal || textured ? null : MiniMessageHelper.parse(beeType.displayName()));
         }
 
         Goal<@NotNull Creature> temptGoal = Bukkit.getMobGoals().getGoal(bee, VanillaGoal.TEMPT);
@@ -180,6 +180,38 @@ public class BeeManagerImpl implements BeeManager {
         }
         this.replaceGoal(bee, 4, new BeePollinateGoal(this.getPlugin(), bee, beeType::isFlower));
         this.replaceGoal(bee, 3, new BeeTemptGoal(this.getPlugin(), bee, 1.25F, beeType::isFood));
+    }
+
+    // Only a bee without a name, or with one the plugin gave, is renamed. A null name removes the one of the plugin.
+    private void updateName(Bee bee, BeeType previous, @Nullable Component name) {
+        Component current = bee.customName();
+        if (current != null && !this.isPluginName(bee, current, previous)) {
+            return;
+        }
+
+        PersistentDataContainer data = bee.getPersistentDataContainer();
+        if (name != null) {
+            bee.customName(name);
+            bee.setCustomNameVisible(true);
+            // Read back from the bee: this is what it will hold after being saved
+            Keys.BEE_NAME.set(data, PersistentDataType.STRING, MiniMessageHelper.unparse(bee.customName()));
+        } else if (current != null) {
+            bee.customName(null);
+            bee.setCustomNameVisible(false);
+            Keys.BEE_NAME.remove(data);
+        }
+    }
+
+    private boolean isPluginName(Bee bee, Component current, BeeType previous) {
+        String applied = Keys.BEE_NAME.get(bee.getPersistentDataContainer(), PersistentDataType.STRING).orElse(null);
+        if (applied == null) {
+            // Bees of older versions do not remember it: only the current name of their type is known to be ours
+            if (previous.equals(BeeType.NORMAL) || previous.isUnknown()) {
+                return false;
+            }
+            applied = MiniMessageHelper.unparse(MiniMessageHelper.parse(previous.displayName()));
+        }
+        return applied.equals(MiniMessageHelper.unparse(current));
     }
 
     @Override
@@ -231,14 +263,22 @@ public class BeeManagerImpl implements BeeManager {
     }
 
     @Override
+    public boolean canFeed(@NotNull Bee bee) {
+        return !bee.isAdult() || (bee.canBreed() && !bee.isLoveMode());
+    }
+
+    @Override
     public void feed(@NotNull Player player, Bee bee) {
+        if(!this.canFeed(bee)) {
+            return;
+        }
         if(bee.canBreed()) {
             bee.getWorld().spawnParticle(Particle.HEART,
                     bee.getLocation().add(0, 0.1, 0),
                     7, 0.5, 0.5, 0.5, 0);
             bee.setLoveModeTicks(600);
             bee.setBreedCause(player.getUniqueId());
-        } else if (!bee.isAdult()) {
+        } else {
             bee.setAge(bee.getAge() - ((int) (bee.getAge() * 0.1)));
         }
     }

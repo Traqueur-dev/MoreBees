@@ -133,11 +133,24 @@ public final class MoreBees extends BeePlugin {
 
     @Override
     public void reloadConfig() {
-        this.loadSettings("config.yml", GlobalSettings.class);
+        GlobalSettings previous = Settings.get(GlobalSettings.class);
+        GlobalSettings settings = this.loadSettings("config.yml", GlobalSettings.class);
+        // Breeds and mutations check their bee types against the registered settings while they are read
+        Settings.register(GlobalSettings.class, settings);
+        try {
+            BreedSettings breeds = this.loadSettings("breeds.yml", BreedSettings.class);
+            UpgradeSettings upgrades = this.loadSettings("upgrades.yml", UpgradeSettings.class);
+            Settings.register(BreedSettings.class, breeds);
+            Settings.register(UpgradeSettings.class, upgrades);
+        } catch (IllegalStateException e) {
+            // At startup there is nothing to go back to, and the plugin stops
+            if (previous != null) {
+                Settings.register(GlobalSettings.class, previous);
+            }
+            throw e;
+        }
         // The console only shows INFO and above, debug messages go to logs/latest.log
-        Configurator.setLevel(this.getSLF4JLogger().getName(), this.getSettings(GlobalSettings.class).debug() ? Level.DEBUG : Level.INFO);
-        this.loadSettings("breeds.yml", BreedSettings.class);
-        this.loadSettings("upgrades.yml", UpgradeSettings.class);
+        Configurator.setLevel(this.getSLF4JLogger().getName(), settings.debug() ? Level.DEBUG : Level.INFO);
         try {
             Structura.loadEnum(this.getDataPath().resolve("messages.yml"), Messages.class);
         } catch (StructuraException e) {
@@ -154,12 +167,16 @@ public final class MoreBees extends BeePlugin {
         this.commandManager.register(new MoreBeesRootCommand(this));
     }
 
-    private <T extends Settings> void loadSettings(String path, Class<T> clazz) {
+    private <T extends Settings> T loadSettings(String path, Class<T> clazz) {
         try {
-            T instance = Structura.load(this.getDataPath().resolve(path), clazz);
-            Settings.register(clazz, instance);
+            return Structura.load(this.getDataPath().resolve(path), clazz);
         } catch (RuntimeException e) {
-            throw new IllegalStateException("Could not load " + path + ": " + e.getMessage(), e);
+            // The reason is in the deepest cause, the others only name the class being read
+            Throwable reason = e;
+            while (reason.getCause() != null) {
+                reason = reason.getCause();
+            }
+            throw new IllegalStateException("Could not load " + path + ": " + reason.getMessage(), e);
         }
     }
 

@@ -56,6 +56,10 @@ public interface BeeManager extends Manager {
      * Patch a bee to apply all goals and properties of the BeeType to the bee.
      * With an unknown type, the bee gets the goals of a normal one and keeps its name and its model.
      * </p>
+     * <p>
+     * The display name of the type is only given to a bee without a name, or with a name that an earlier patch gave.
+     * A name given by a player, a command or another plugin is kept.
+     * </p>
      * @param bee the bee to patch
      * @param beeType the BeeType to apply to the bee
      */
@@ -77,7 +81,18 @@ public interface BeeManager extends Manager {
     @NotNull BeeType computeChildType(@NotNull BeeType mother, @NotNull BeeType father);
 
     /**
-     * Feeds a bee by a player, which may trigger certain behaviors or effects.
+     * Tells whether feeding this bee does something now: it is a baby, or an adult that can breed and is not already
+     * in love.
+     *
+     * @param bee the bee to check
+     * @return true if {@link #feed(Player, Bee)} would do something
+     */
+    boolean canFeed(@NotNull Bee bee);
+
+    /**
+     * Feeds a bee by a player: a baby grows faster, an adult enters love mode.
+     * Nothing happens when {@link #canFeed(Bee)} is false. It does not look at items: the caller checks the food and
+     * takes it.
      *
      * @param player the player feeding the bee
      * @param bee the bee to be fed

@@ -46,6 +46,17 @@ public abstract class BeePlugin extends JavaPlugin implements ManagerProvider, S
     public abstract RecipeLoader getRecipeLoader();
 
     /**
+     * Reads config.yml, breeds.yml, upgrades.yml and messages.yml again.
+     * The first three are applied together, or not at all when one of them is wrong.
+     * A wrong messages.yml only leaves some messages to their default.
+     *
+     * @throws IllegalStateException if config.yml, breeds.yml or upgrades.yml cannot be loaded, with the file and the
+     *                               reason as message
+     */
+    @Override
+    public abstract void reloadConfig();
+
+    /**
      * Registers every recipe again, both from the recipe files and from the bee types.
      */
     public abstract void reloadRecipes();

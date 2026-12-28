@@ -237,6 +237,8 @@ MoreBees automatically generates recipes for all bee types:
 **Tips:**
 - Bees must be adults to breed
 - Only configured foods work for feeding
+- The food is only used when it has an effect: an adult ready to breed, or a baby
+- Leads and name tags work on bees as usual. A name you give to a bee is kept
 - Check `breeds.yml` for possible offspring
 
 ### Mutating Bees
