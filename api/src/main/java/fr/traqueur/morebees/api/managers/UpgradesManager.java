@@ -44,10 +44,11 @@ public interface UpgradesManager extends Manager {
     void removeUpgradeDisplay(UUID displayUUID);
 
     /**
-     * Loads the beehive state and associates it with the given entities.
+     * Makes sure a beehive with an upgrade has exactly one icon, facing the same way as the hive, and removes the
+     * extra ones. Does nothing while the entities of the chunk where the icon sits are not loaded.
      *
      * @param beehiveState the Beehive state to load
-     * @param entities     a stream of entities to associate with the beehive
+     * @param entities     the entities around the beehive, the icon can be in the next chunk
      */
     void loadBeehive(Beehive beehiveState, Stream<Entity> entities);
 }
