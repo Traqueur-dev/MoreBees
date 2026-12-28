@@ -200,7 +200,7 @@ With **RecipesAPI**, you can:
 
 ## 🚀 Spiral Search Algorithm
 
-The custom bee AI looks for flowers around the bee, from the closest blocks to the farthest (up to 10 blocks). It stops at the first flower it finds.
+The custom bee AI looks for flowers around the bee, from the closest blocks to the farthest (up to 10 blocks horizontally and 5 vertically). It stops at the first flower it finds. A bee waits a few seconds between two searches, and gives up a flower it cannot reach after about 30 seconds.
 
 **[🎬 View Interactive Demo](https://traqueur-dev.github.io/MoreBees/)**
 
