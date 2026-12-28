@@ -13,6 +13,7 @@ import fr.traqueur.morebees.api.util.Util;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Bee;
+import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.CreatureSpawnEvent;
@@ -59,7 +60,11 @@ public class ToolsListener implements Listener {
         BeeManager beeManager = plugin.getManager(BeeManager.class);
 
         toolsManager.getTool(toolItem).ifPresent(tool -> {
-            List<BeeData> released = toolsManager.releaseBee(toolItem, event.getPlayer().isSneaking());
+            ItemStack single = singleTool(toolItem);
+            List<BeeData> released = toolsManager.releaseBee(single, event.getPlayer().isSneaking());
+            if (!released.isEmpty()) {
+                this.takeFromStack(event.getPlayer(), toolItem, single);
+            }
             for (BeeData beeData : released) {
                 beeManager.spawnBee(finalLocation, beeData.type(), CreatureSpawnEvent.SpawnReason.CUSTOM, !beeData.isAdult(), beeData.hasNectar());
                 Logger.debug("Released bee of type {} with tool {} at location {}",
@@ -96,7 +101,9 @@ public class ToolsListener implements Listener {
         }
 
         Util.ifBothPresent(beeManager.getBeeTypeFromEntity(bee), toolOpt, (beeType, tool) -> {
-            toolsManager.catchBee(toolItem, bee, beeType);
+            ItemStack single = singleTool(toolItem);
+            toolsManager.catchBee(single, bee, beeType);
+            this.takeFromStack(event.getPlayer(), toolItem, single);
             this.catchers.add(event.getPlayer().getUniqueId());
             Bukkit.getScheduler().runTaskLater(this.plugin, () -> this.catchers.remove(event.getPlayer().getUniqueId()), 5L);
             event.setCancelled(true);
@@ -105,6 +112,23 @@ public class ToolsListener implements Listener {
                     beeType.type(),
                     tool.name());
         });
+    }
+
+    /**
+     * Gets the tool to work on: the held item itself, or a copy of one tool when the player holds a stack.
+     */
+    private ItemStack singleTool(ItemStack held) {
+        return held.getAmount() > 1 ? held.asOne() : held;
+    }
+
+    /**
+     * Moves a tool that was split from the held stack to the inventory, once its content has changed.
+     */
+    private void takeFromStack(Player player, ItemStack held, ItemStack single) {
+        if (single != held) {
+            held.subtract();
+            Util.giveItem(player, single);
+        }
     }
 
 }

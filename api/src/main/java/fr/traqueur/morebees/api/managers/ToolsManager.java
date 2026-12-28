@@ -43,6 +43,9 @@ public interface ToolsManager extends Manager {
 
     /**
      * Catches a Bee using the specified tool.
+     * <p>
+     * The ItemStack must hold exactly one tool. With a larger stack nothing happens and the bee stays
+     * in the world: split one tool from the stack first, for example with {@link ItemStack#asOne()}.
      *
      * @param tool the ItemStack representing the tool
      * @param bee the Bee to catch
@@ -52,6 +55,9 @@ public interface ToolsManager extends Manager {
 
     /**
      * Releases bees from the specified tool.
+     * <p>
+     * The ItemStack must hold exactly one tool. With a larger stack nothing is released and the list
+     * is empty: split one tool from the stack first, for example with {@link ItemStack#asOne()}.
      *
      * @param tool the ItemStack representing the tool
      * @param all if true, releases all bees; otherwise, releases only one

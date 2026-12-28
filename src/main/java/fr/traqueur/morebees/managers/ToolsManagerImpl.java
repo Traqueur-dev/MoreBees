@@ -56,8 +56,8 @@ public class ToolsManagerImpl implements ToolsManager {
 
     @Override
     public void catchBee(ItemStack tool, Bee bee, BeeType beeType) {
-        if (tool == null || this.getTool(tool).isEmpty()) {
-            return;
+        if (tool == null || tool.getAmount() != 1 || this.getTool(tool).isEmpty()) {
+            return; // A stack shares its data: every tool of it would hold the bee
         }
         Tool toolType = this.getTool(tool).orElseThrow(() -> new IllegalArgumentException("ItemStack is not a valid tool"));
         List<BeeData> bees = this.getBeesInsideTool(tool);
@@ -79,8 +79,8 @@ public class ToolsManagerImpl implements ToolsManager {
 
     @Override
     public List<BeeData> releaseBee(ItemStack tool, boolean all) {
-        if (tool == null || this.getTool(tool).isEmpty()) {
-            return List.of();
+        if (tool == null || tool.getAmount() != 1 || this.getTool(tool).isEmpty()) {
+            return List.of(); // A stack shares its data: every tool of it would lose the bee
         }
         Tool toolType = this.getTool(tool).orElseThrow(() -> new IllegalArgumentException("ItemStack is not a valid tool"));
         List<BeeData> bees = this.getBeesInsideTool(tool);
