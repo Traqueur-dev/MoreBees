@@ -16,6 +16,7 @@ import java.util.Optional;
 public enum Keys {
 
     BEE_TYPE,
+    BEE_NAME,
 
     BEEHIVE,
 

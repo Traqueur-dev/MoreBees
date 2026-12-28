@@ -200,7 +200,7 @@ void patchBee(Bee bee, BeeType beeType)
 
 **What it does:**
 - Sets bee type in persistent data
-- Applies custom name or model
+- Applies custom name or model. A name given by a player, a command or another plugin is kept
 - Updates AI goals (food, pollination)
 
 With an [unknown type](#unknown-types), the bee keeps its name and its model and gets the goals of a normal bee.
@@ -249,13 +249,14 @@ System.out.println("Child type: " + child.type());
 ##### Feeding
 
 ```java
+boolean canFeed(Bee bee)
 void feed(Player player, Bee bee)
 ```
 
-**Description:** Handle bee feeding mechanics.
+**Description:** Handle bee feeding mechanics. `canFeed` tells whether `feed` would do something now: check it, and the food with `beeType.isFood(item)`, before you take an item.
 
 **Effect:**
-- If adult + can breed: Enter love mode
+- If adult, can breed and is not already in love: Enter love mode
 - If baby: Accelerate growth
 
 **Example:**

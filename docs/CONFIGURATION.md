@@ -33,6 +33,8 @@ All files support:
 
 Missing files are created at startup. The plugin does not add new options to existing files.
 
+`/morebees reload` applies `config.yml`, `breeds.yml` and `upgrades.yml` together. If one of them is wrong, nothing changes and the message says which file and why. A wrong `messages.yml` only leaves messages to their default.
+
 ## config.yml
 
 Main configuration file containing global settings, bee types, and tools.
@@ -122,6 +124,7 @@ type: "redstone-bee"
 - **Description**: Unique identifier for the bee type
 - **Naming**: Use lowercase with hyphens (kebab-case)
 - **Usage**: Referenced in commands, breeds, mutations
+- **Reserved**: `normal` is the built-in vanilla bee, a type declared with this id is ignored
 - **Renaming or removing it**: See [Renamed or Removed Types](#renamed-or-removed-types)
 
 ##### model-id
@@ -144,6 +147,7 @@ display-name: "<red>Redstone Bee"
   - `"<gradient:red:gold>Fire Bee</gradient>"`
   - `"<rainbow>Rainbow Bee"`
   - `"<bold><blue>Ice Bee"`
+- **Names**: Bees of the type get this name, and follow it after a reload. A name given by a player, a command or another plugin is kept
 
 ##### foods
 ```yaml
@@ -158,6 +162,7 @@ foods:
 - **Notes**:
   - Supports custom items from ItemsAdder, Oraxen, Nexo
   - Format: `namespace:item_id` for ItemsAdder, `item_id` (no prefix) for Oraxen and Nexo
+  - A custom bee does not eat the flowers of vanilla bees unless they are listed here
 
 ##### flowers
 ```yaml

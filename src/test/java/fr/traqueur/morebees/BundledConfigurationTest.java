@@ -40,11 +40,14 @@ class BundledConfigurationTest {
     void configLoadsWithUniqueBeeTypesAndExistingMaterials() {
         GlobalSettings settings = globalSettings();
 
-        assertFalse(settings.bees().isEmpty());
+        assertTrue(settings.bees().size() > 1, "no bee type besides the normal one");
         assertEquals(settings.bees().size(), settings.bees().stream().map(BeeType::type).distinct().count(),
                 "two bees share the same type");
 
         for (BeeType bee : settings.bees()) {
+            if (bee == BeeType.NORMAL) {
+                continue; // Built in: no food, flower or product of its own
+            }
             Stream.concat(bee.foods().stream(), bee.flowers().stream()).forEach(BundledConfigurationTest::assertMaterial);
             Stream.of(bee.product().honey(), bee.product().honeyBlock(), bee.product().additional())
                     .map(ItemStackWrapper::material)

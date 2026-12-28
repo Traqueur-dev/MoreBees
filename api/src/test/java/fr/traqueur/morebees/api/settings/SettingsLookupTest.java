@@ -33,6 +33,20 @@ class SettingsLookupTest {
     }
 
     @Test
+    void normalIsAlwaysInTheBeeList() {
+        assertEquals(List.of(IRON, GOLD, BeeType.NORMAL), SETTINGS.bees());
+    }
+
+    @Test
+    void aDeclaredNormalTypeIsReplacedByTheBuiltInOne() {
+        GlobalSettings settings = new GlobalSettings(false, "flying", List.of(bee("normal"), IRON),
+                ItemStackWrapper.EMPTY, 10, ItemStackWrapper.EMPTY, null);
+
+        assertEquals(List.of(IRON, BeeType.NORMAL), settings.bees());
+        assertEquals(Optional.of(BeeType.NORMAL), settings.getBeeType("normal"));
+    }
+
+    @Test
     void upgradeIsFoundByItsId() {
         Upgrade first = new Upgrade("level-1", ItemStackWrapper.EMPTY, 3, 1.5, false);
         Upgrade second = new Upgrade("level-2", ItemStackWrapper.EMPTY, 6, 2.0, false);
