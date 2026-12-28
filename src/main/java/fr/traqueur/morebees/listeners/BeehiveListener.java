@@ -19,7 +19,7 @@ import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
-import org.bukkit.event.Listener;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockDropItemEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
@@ -33,7 +33,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-public class BeehiveListener implements Listener {
+public class BeehiveListener extends InteractListener {
 
     private final BeePlugin plugin;
 
@@ -41,7 +41,7 @@ public class BeehiveListener implements Listener {
         this.plugin = plugin;
     }
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onDrop(BlockDropItemEvent event) {
         BeehiveManager beehiveManager = this.plugin.getManager(BeehiveManager.class);
         beehiveManager.getBeehiveFromBlock(event.getBlockState()).ifPresent(beehive -> {
@@ -55,8 +55,13 @@ public class BeehiveListener implements Listener {
         });
     }
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onPlace(BlockPlaceEvent event) {
+        // The server also undoes a placement it cannot build, without cancelling the event
+        if (!event.canBuild()) {
+            return;
+        }
+
         BeehiveManager beehiveManager = this.plugin.getManager(BeehiveManager.class);
         UpgradesManager upgradesManager = this.plugin.getManager(UpgradesManager.class);
         ItemStack itemInHand = event.getItemInHand();
@@ -77,7 +82,7 @@ public class BeehiveListener implements Listener {
     }
 
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onEntityChangeBlockEvent(EntityChangeBlockEvent event) {
         BeeManager beeManager = this.plugin.getManager(BeeManager.class);
         BeehiveManager beehiveManager = this.plugin.getManager(BeehiveManager.class);
@@ -107,8 +112,9 @@ public class BeehiveListener implements Listener {
         }, 1L);
     }
 
-    @EventHandler
-    public void onPlayerInteractEvent(PlayerInteractEvent event) {
+    @Override
+    protected void handleInteract(PlayerInteractEvent event, Denial denial) {
+        if(denial.any()) return;
         if(event.getClickedBlock() == null) return;
         if(event.getHand() != EquipmentSlot.HAND) return;
         if(event.getAction() != Action.RIGHT_CLICK_BLOCK) return;

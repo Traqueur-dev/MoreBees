@@ -15,7 +15,7 @@ import org.bukkit.Location;
 import org.bukkit.entity.Bee;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
-import org.bukkit.event.Listener;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
@@ -24,7 +24,7 @@ import org.bukkit.inventory.ItemStack;
 
 import java.util.*;
 
-public class ToolsListener implements Listener {
+public class ToolsListener extends InteractListener {
 
     private final BeePlugin plugin;
     private final Set<UUID> catchers;
@@ -34,9 +34,9 @@ public class ToolsListener implements Listener {
         this.catchers = new HashSet<>();
     }
 
-    @EventHandler
-    public void onInteract(PlayerInteractEvent event) {
-        if (event.getHand() != EquipmentSlot.HAND) {
+    @Override
+    protected void handleInteract(PlayerInteractEvent event, Denial denial) {
+        if (denial.any() || event.getHand() != EquipmentSlot.HAND) {
             return;
         }
 
@@ -76,7 +76,8 @@ public class ToolsListener implements Listener {
 
     }
 
-    @EventHandler
+    // Runs before BeeListener, which cancels every click on a bee
+    @EventHandler(priority = EventPriority.HIGH)
     public void onEntityInteract(PlayerInteractEntityEvent event) {
         BeeManager beeManager = plugin.getManager(BeeManager.class);
         ToolsManager toolsManager = plugin.getManager(ToolsManager.class);
@@ -85,14 +86,20 @@ public class ToolsListener implements Listener {
             return;
         }
 
-        if(!(event.getRightClicked() instanceof Bee bee)) {
-            return;
-        }
-
         ItemStack toolItem = event.getPlayer().getInventory().getItemInMainHand();
         Optional<Tool> toolOpt = toolsManager.getTool(toolItem);
          if (toolOpt.isEmpty()) {
              return;
+        }
+
+        // The client still sends a click in the air after a denied click on an entity, it must not release a bee
+        if (event.isCancelled()) {
+            this.ignoreNextClick(event.getPlayer());
+            return;
+        }
+
+        if(!(event.getRightClicked() instanceof Bee bee)) {
+            return;
         }
 
         if(toolsManager.isFull(toolItem)) {
@@ -104,14 +111,21 @@ public class ToolsListener implements Listener {
             ItemStack single = singleTool(toolItem);
             toolsManager.catchBee(single, bee, beeType);
             this.takeFromStack(event.getPlayer(), toolItem, single);
-            this.catchers.add(event.getPlayer().getUniqueId());
-            Bukkit.getScheduler().runTaskLater(this.plugin, () -> this.catchers.remove(event.getPlayer().getUniqueId()), 5L);
+            this.ignoreNextClick(event.getPlayer());
             event.setCancelled(true);
             Logger.debug("Caught bee {} of type {} with tool {}",
                     bee.getUniqueId(),
                     beeType.type(),
                     tool.name());
         });
+    }
+
+    /**
+     * Ignores for a few ticks the click that follows one on an entity, so it does not release a bee.
+     */
+    private void ignoreNextClick(Player player) {
+        this.catchers.add(player.getUniqueId());
+        Bukkit.getScheduler().runTaskLater(this.plugin, () -> this.catchers.remove(player.getUniqueId()), 5L);
     }
 
     /**

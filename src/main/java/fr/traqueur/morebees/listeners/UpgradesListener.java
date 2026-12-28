@@ -12,7 +12,7 @@ import org.bukkit.block.Block;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
-import org.bukkit.event.Listener;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
@@ -24,7 +24,7 @@ import java.util.Arrays;
 import java.util.Optional;
 import java.util.UUID;
 
-public class UpgradesListener implements Listener {
+public class UpgradesListener extends InteractListener {
 
     private final BeePlugin plugin;
 
@@ -32,8 +32,9 @@ public class UpgradesListener implements Listener {
         this.plugin = plugin;
     }
 
-    @EventHandler
-    public void onInteract(PlayerInteractEvent event) {
+    @Override
+    protected void handleInteract(PlayerInteractEvent event, Denial denial) {
+        if (denial.block()) return;
         UpgradesManager upgradesManager = this.plugin.getManager(UpgradesManager.class);
         BeehiveManager beehiveManager = this.plugin.getManager(BeehiveManager.class);
         if(event.getHand() != EquipmentSlot.HAND) return;
@@ -77,6 +78,8 @@ public class UpgradesListener implements Listener {
             return;
         }
 
+        if (denial.item()) return;
+
         ItemStack upgradeItem = event.getItem();
         upgradesManager.getUpgradeFromItem(upgradeItem).ifPresent(toAdd -> {
             event.setCancelled(true);
@@ -106,7 +109,7 @@ public class UpgradesListener implements Listener {
         });
     }
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onBreak(BlockBreakEvent event) {
         UpgradesManager upgradesManager = this.plugin.getManager(UpgradesManager.class);
         BeehiveManager beehiveManager = this.plugin.getManager(BeehiveManager.class);
