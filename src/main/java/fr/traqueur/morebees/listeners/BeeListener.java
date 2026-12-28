@@ -14,7 +14,9 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Cancellable;
+import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.entity.CreatureSpawnEvent;
@@ -35,8 +37,11 @@ public class BeeListener implements Listener {
         this.plugin = plugin;
     }
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.HIGHEST)
     public void onInteract(PlayerInteractEvent event) {
+        if (event.useInteractedBlock() == Event.Result.DENY || event.useItemInHand() == Event.Result.DENY) {
+            return;
+        }
         if (event.getAction() != Action.RIGHT_CLICK_BLOCK) {
             return;
         }
@@ -56,7 +61,8 @@ public class BeeListener implements Listener {
         this.handleSpawn(event, event.getPlayer(), item, spawnLocation, false);
     }
 
-    @EventHandler
+    // Runs after ToolsListener, which must see the click before it is cancelled here
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onInteract(PlayerInteractEntityEvent event) {
         if(!(event.getRightClicked() instanceof Bee bee)) {
             return;
@@ -113,7 +119,7 @@ public class BeeListener implements Listener {
             });
     }
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onSpawn(CreatureSpawnEvent event) {
         Entity entity = event.getEntity();
         if(entity.getType() != EntityType.BEE) {
@@ -129,7 +135,7 @@ public class BeeListener implements Listener {
         });
     }
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onBreed(EntityBreedEvent event) {
         BeeManager beeManager = plugin.getManager(BeeManager.class);
         Optional<BeeType> motherType = beeManager.getBeeTypeFromEntity(event.getMother());
@@ -146,7 +152,7 @@ public class BeeListener implements Listener {
     }
 
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onMove(EntityMoveEvent event) {
         if(!(event.getEntity() instanceof Bee bee)) {
             return;
