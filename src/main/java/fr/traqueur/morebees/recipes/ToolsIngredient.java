@@ -39,7 +39,7 @@ public class ToolsIngredient extends Ingredient {
         } catch (IllegalArgumentException e) {
             Upgrade toCheck = this.plugin.getSettings(UpgradeSettings.class).getUpgrade(this.data).orElse(null);
             if (toCheck == null) return false;
-            return Keys.UPGRADE_ID.get(container, UpgradeDataType.INSTANCE).map(upgradeFound -> upgradeFound.id().equalsIgnoreCase(toCheck.id())).orElse(false);
+            return Keys.UPGRADE_ID.get(container, UpgradeDataType.INSTANCE).map(upgradeFound -> upgradeFound.id().equals(toCheck.id())).orElse(false);
         }
     }
 

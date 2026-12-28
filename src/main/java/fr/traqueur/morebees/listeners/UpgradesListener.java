@@ -69,6 +69,10 @@ public class UpgradesListener implements Listener {
 
         if(player.isSneaking() && !upgrade.equals(Upgrade.NONE)) {
             event.setCancelled(true);
+            if (upgrade.isUnknown()) {
+                this.warnLocked(upgrade, clickedBlock);
+                return;
+            }
             //only remove upgrade if player is sneaking
             ItemStack toGive = upgrade.build();
             Util.giveItem(player, toGive);
@@ -88,7 +92,11 @@ public class UpgradesListener implements Listener {
         ItemStack upgradeItem = event.getItem();
         upgradesManager.getUpgradeFromItem(upgradeItem).ifPresent(toAdd -> {
             event.setCancelled(true);
-            if(toAdd.id().equals(upgrade.id())) {
+            if(toAdd.id().equals(upgrade.id()) || toAdd.isUnknown()) {
+                return;
+            }
+            if (upgrade.isUnknown()) {
+                this.warnLocked(upgrade, clickedBlock);
                 return;
             }
 
@@ -112,6 +120,11 @@ public class UpgradesListener implements Listener {
             upgradesManager.removeUpgradeDisplay(currentDisplayUUID);
             this.plugin.getSLF4JLogger().debug("Added upgrade {} to beehive at {}", toAdd.id(), clickedBlock.getLocation());
         });
+    }
+
+    private void warnLocked(Upgrade upgrade, Block block) {
+        this.plugin.getSLF4JLogger().warn("The upgrade '{}' of the beehive at {} {} {} in {} cannot be removed or replaced: it is not in upgrades.yml",
+                upgrade.id(), block.getX(), block.getY(), block.getZ(), block.getWorld().getName());
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -163,6 +176,12 @@ public class UpgradesListener implements Listener {
         beehiveManager.getBeehiveFromBlock(block.getState())
                 .filter(beehive -> !beehive.getUpgrade().equals(Upgrade.NONE))
                 .ifPresent(beehive -> {
+                    if (beehive.getUpgrade().isUnknown()) {
+                        this.plugin.getManager(UpgradesManager.class).removeUpgradeDisplay(beehive.getUpgradeId());
+                        this.plugin.getSLF4JLogger().warn("The upgrade '{}' of the beehive destroyed at {} {} {} in {} is lost: it is not in upgrades.yml, so its item cannot be built",
+                                beehive.getUpgrade().id(), block.getX(), block.getY(), block.getZ(), block.getWorld().getName());
+                        return;
+                    }
                     ItemStack upgradeItem = beehive.getUpgrade().build();
                     this.plugin.getManager(UpgradesManager.class).removeUpgradeDisplay(beehive.getUpgradeId());
                     // Removed from the hive first, so that it cannot be given a second time

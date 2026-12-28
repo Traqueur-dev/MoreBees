@@ -40,4 +40,17 @@ class BeehiveImplTest {
         assertEquals(Map.of(GOLD, 2), beehive.getHoneyCombCounts());
         assertEquals(0, beehive.getHoneyCombCount(IRON));
     }
+
+    @Test
+    void theHoneyOfUnknownBeeTypesStaysSeparate() {
+        BeehiveImpl beehive = new BeehiveImpl();
+        beehive.addHoney(BeeType.unknown("old-bee"), 4);
+        beehive.addHoney(BeeType.unknown("other-bee"), 2);
+        beehive.addHoney(BeeType.NORMAL, 1);
+        beehive.addHoney(BeeType.unknown("old-bee"), 1);
+
+        assertEquals(5, beehive.getHoneyCombCount(BeeType.unknown("old-bee")));
+        assertEquals(2, beehive.getHoneyCombCount(BeeType.unknown("other-bee")));
+        assertEquals(1, beehive.getHoneyCombCount(BeeType.NORMAL));
+    }
 }

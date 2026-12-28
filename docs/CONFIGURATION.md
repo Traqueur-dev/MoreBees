@@ -122,6 +122,7 @@ type: "redstone-bee"
 - **Description**: Unique identifier for the bee type
 - **Naming**: Use lowercase with hyphens (kebab-case)
 - **Usage**: Referenced in commands, breeds, mutations
+- **Renaming or removing it**: See [Renamed or Removed Types](#renamed-or-removed-types)
 
 ##### model-id
 ```yaml
@@ -198,6 +199,16 @@ model: "redstone_bee"
 - **Requires**: ModelEngine plugin installed
 - **Usage**: Replaces bee entity with 3D model
 - **Notes**: Must match model registered in ModelEngine
+
+#### Renamed or Removed Types
+
+Bees, honey, eggs, jars and boxes are saved with the `type` of the bee. If it is no longer in `config.yml`, nothing is lost:
+
+- The bees behave like normal bees and keep their name. Their babies get the type of the other parent, or are normal bees.
+- Their honey stays in the hive when it is harvested.
+- The console says once which type is missing, and again after each reload.
+
+Put the type back, then run `/morebees reload`: everything works again. A new name is a new type: the old bees do not follow it.
 
 ### Tool Configuration
 
@@ -480,6 +491,7 @@ id: "level-1"
 - **Description**: Unique identifier for upgrade
 - **Naming**: Use lowercase with hyphens
 - **Usage**: Referenced in commands
+- **Renaming or removing it**: The hives keep the upgrade and its icon, but it has no effect and cannot be removed or replaced. The console says which one is missing. Put it back and run `/morebees reload` to use it again. If such a hive is destroyed by an explosion or fire, its upgrade is lost
 
 #### max-bees
 ```yaml

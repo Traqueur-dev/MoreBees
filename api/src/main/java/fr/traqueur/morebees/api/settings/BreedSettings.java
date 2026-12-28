@@ -16,12 +16,16 @@ public record BreedSettings(List<Breed> breeds, List<Mutation> mutations) implem
 
     /**
      * Retrieves the mutation for a given parent bee type and block.
+     * A bee whose type is unknown never mutates.
      *
      * @param parent the parent bee type
      * @param block  the block to check for mutation compatibility
      * @return an Optional containing the Mutation if found, otherwise empty
      */
     public Optional<Mutation> getMutation(BeeType parent, Block block) {
+        if (parent.isUnknown()) {
+            return Optional.empty();
+        }
         return this.mutations.stream()
                 .filter(mutation -> mutation.parent().equals(parent.type()) && mutation.canMutate(block))
                 .findFirst();

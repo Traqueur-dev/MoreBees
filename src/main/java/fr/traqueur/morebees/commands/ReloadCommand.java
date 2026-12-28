@@ -4,6 +4,8 @@ import fr.traqueur.commands.command.CommandContext;
 import fr.traqueur.commands.command.CommandDefinition;
 import fr.traqueur.morebees.api.BeePlugin;
 import fr.traqueur.morebees.api.Messages;
+import fr.traqueur.morebees.api.managers.BeeManager;
+import fr.traqueur.morebees.api.managers.UpgradesManager;
 import org.bukkit.command.CommandSender;
 
 public class ReloadCommand extends CommandDefinition<CommandSender> {
@@ -23,6 +25,9 @@ public class ReloadCommand extends CommandDefinition<CommandSender> {
         this.plugin.reloadConfig();
 
         this.plugin.reloadRecipes();
+        // What is already loaded follows the new settings too
+        this.plugin.getManager(BeeManager.class).patchBees();
+        this.plugin.getManager(UpgradesManager.class).loadBeehives();
         Messages.RELOAD_SUCCESS.send(context.sender());
     }
 }

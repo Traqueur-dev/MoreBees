@@ -17,6 +17,28 @@ public record Upgrade(String id, ItemStackWrapper item, int maxBees, double prod
 
     public static Upgrade NONE = new Upgrade("none", ItemStackWrapper.EMPTY, 3, 1.0, false);
 
+    /**
+     * Creates the upgrade read for an id that is not in {@code upgrades.yml}.
+     * It only keeps the id, so that saving it again loses nothing, and its hive behaves like one without upgrade.
+     *
+     * @param id the id found in the saved data
+     * @return an upgrade for which {@link #isUnknown()} is true
+     */
+    public static Upgrade unknown(@NotNull String id) {
+        return new Upgrade(id, null, NONE.maxBees(), NONE.productionMultiplier(), NONE.produceBlocks());
+    }
+
+    /**
+     * Tells whether this upgrade is missing from {@code upgrades.yml}: it was renamed or removed after some data was
+     * saved. Such an upgrade has an id but no item: {@link #build()} cannot be used. Do not replace it in a hive, the
+     * player would lose it.
+     *
+     * @return true if only the id of this upgrade is known
+     */
+    public boolean isUnknown() {
+        return item == null;
+    }
+
     public Formatter[] formatters() {
         return Formatter.all(
                 "max-bees", maxBees,
@@ -39,7 +61,16 @@ public record Upgrade(String id, ItemStackWrapper item, int maxBees, double prod
                 .intValue();
     }
 
+    /**
+     * Builds the item of this upgrade.
+     *
+     * @return the item
+     * @throws IllegalStateException if this upgrade is unknown, see {@link #isUnknown()}
+     */
     public @NotNull ItemStack build() {
+        if (this.isUnknown()) {
+            throw new IllegalStateException("The upgrade '" + id + "' is not in upgrades.yml");
+        }
         ItemStack itemStack = item.build(this.formatters());
         itemStack.editMeta(meta -> {
             PersistentDataContainer container = meta.getPersistentDataContainer();
