@@ -19,7 +19,7 @@ Or use the command, with `BEE_JAR` or `BEE_BOX`:
 | Right-click a block, or the air | One bee comes out |
 | Sneak and right-click | All the bees come out |
 
-The bee keeps its type, its nectar, and whether it is a baby. It does not keep a name given with a name tag, its health or its hive.
+The bee keeps its type, its name, its nectar, and whether it is a baby. It does not keep its health or its hive.
 
 ## Change them
 

@@ -1,6 +1,8 @@
 package fr.traqueur.morebees.api.managers;
 
+import net.kyori.adventure.text.Component;
 import fr.traqueur.morebees.api.Manager;
+import fr.traqueur.morebees.api.models.BeeData;
 import fr.traqueur.morebees.api.models.BeeType;
 import fr.traqueur.morebees.api.models.Mutation;
 import org.bukkit.Location;
@@ -53,6 +55,24 @@ public interface BeeManager extends Manager {
      * @return true if the bee is in the world, false if the server or another plugin refused the spawn
      */
     boolean spawnBee(Location location, @NotNull BeeType beeType, CreatureSpawnEvent.SpawnReason reason, boolean baby, boolean nectar);
+
+    /**
+     * Spawns a bee as it was when a tool caught it, with its name.
+     *
+     * @param location the location to spawn the bee
+     * @param bee      the data of the bee
+     * @param reason   the reason for spawning the bee
+     * @return true if the bee is in the world, false if the server or another plugin refused the spawn
+     */
+    boolean spawnBee(Location location, @NotNull BeeData bee, CreatureSpawnEvent.SpawnReason reason);
+
+    /**
+     * Gets the name that a player, a command or another plugin gave to a bee.
+     *
+     * @param bee the bee
+     * @return the name, or empty if the bee has no name or only the one of its type
+     */
+    Optional<Component> getGivenName(@NotNull Bee bee);
 
     /**
      * Patches a bee with the specified BeeType.

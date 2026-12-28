@@ -6,6 +6,7 @@ import fr.traqueur.morebees.api.events.BeeMutateEvent;
 import fr.traqueur.morebees.api.hooks.Hook;
 import fr.traqueur.morebees.api.hooks.ItemProviderHook;
 import fr.traqueur.morebees.api.managers.BeeManager;
+import fr.traqueur.morebees.api.models.BeeData;
 import fr.traqueur.morebees.api.models.BeeType;
 import fr.traqueur.morebees.api.models.Breed;
 import fr.traqueur.morebees.api.models.Mutation;
@@ -20,6 +21,7 @@ import fr.traqueur.morebees.goals.BeeTemptGoal;
 import fr.traqueur.morebees.hooks.Hooks;
 import fr.traqueur.morebees.hooks.modelengine.ModelEngineHook;
 import fr.traqueur.morebees.listeners.BeeListener;
+import fr.traqueur.morebees.models.BeeDataImpl;
 import fr.traqueur.recipes.api.Ingredient;
 import fr.traqueur.recipes.api.RecipesAPI;
 import net.kyori.adventure.text.Component;
@@ -146,16 +148,29 @@ public class BeeManagerImpl implements BeeManager {
 
     @Override
     public boolean spawnBee(Location location, @NotNull BeeType beeType, CreatureSpawnEvent.SpawnReason reason, boolean baby, boolean nectar) {
+        return this.spawnBee(location, new BeeDataImpl(beeType, nectar, !baby, null), reason);
+    }
+
+    @Override
+    public boolean spawnBee(Location location, @NotNull BeeData data, CreatureSpawnEvent.SpawnReason reason) {
         Bee bee = location.getWorld().createEntity(location, Bee.class);
 
-        if(baby)
+        if(!data.isAdult())
             bee.setBaby();
 
-        bee.setHasNectar(nectar);
+        bee.setHasNectar(data.hasNectar());
+        // Before the patch, which gives the name of the type to a bee without a name
+        bee.customName(data.name());
 
-        this.patchBee(bee, beeType);
+        this.patchBee(bee, data.type());
 
         return bee.spawnAt(location, reason);
+    }
+
+    @Override
+    public Optional<Component> getGivenName(@NotNull Bee bee) {
+        BeeType beeType = Keys.BEE_TYPE.get(bee.getPersistentDataContainer(), BeeTypeDataType.INSTANCE, BeeType.NORMAL);
+        return Optional.ofNullable(bee.customName()).filter(name -> !this.isPluginName(bee, name, beeType));
     }
 
     @Override

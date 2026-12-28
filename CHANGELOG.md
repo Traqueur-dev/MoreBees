@@ -44,6 +44,7 @@ The changes of MoreBees that matter to a server or to a plugin that uses the API
 - Other plugins can refuse a click, a spawn or a mutation, and nothing is lost.
 - With a recent version of Oraxen, bees were removed from the world.
 - Catching a bee with stacked jars or boxes copied it into the whole stack.
+- A bee lost its name tag in a jar or a box.
 - A bee jar was turned into a water or honey bottle, and its bees were lost.
 - Bottles and dispensers did not empty the stored honeycombs.
 - Leads and name tags did not work on bees, and names given by players were replaced.
@@ -61,4 +62,5 @@ The changes of MoreBees that matter to a server or to a plugin that uses the API
 - New cancellable events: `BeeMutateEvent`, `BeeBreedEvent`, `BeehiveHarvestEvent`, `BeeCatchEvent` and `BeeReleaseEvent`. See the [list](https://github.com/Traqueur-dev/MoreBees/blob/main/docs/api-common-tasks.md#listen-to-events).
 - New `ItemProviderHook#removeBlock`, to remove a custom block through its own plugin.
 - `BeeManager#spawnBee` returns whether the bee was spawned, and `BeeManager#computeChildType` needs a location.
+- `BeeData` has a `name`, and `BeeManager#spawnBee` takes a `BeeData` to spawn a bee with it.
 - `Breed` and `Mutation` have `conditions`, and `Mutation` has a `chance`.

@@ -43,6 +43,8 @@ public enum Keys {
     INTERNAL_BEE_DATA_HAS_NECTAR,
     /** Inside {@link #BEES}: whether the bee is an adult. */
     INTERNAL_BEE_DATA_IS_ADULT,
+    /** Inside {@link #BEES}: the name given to the bee, if it has one. */
+    INTERNAL_BEE_DATA_NAME,
     /** The id of an upgrade item. */
     UPGRADE_ID;
 

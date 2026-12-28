@@ -96,7 +96,7 @@ public class ToolsListener implements Listener {
                 if (!new BeeReleaseEvent(event.getPlayer(), beeData, tool, finalLocation).callEvent()) {
                     break;
                 }
-                if (!beeManager.spawnBee(finalLocation, beeData.type(), CreatureSpawnEvent.SpawnReason.CUSTOM, !beeData.isAdult(), beeData.hasNectar())) {
+                if (!beeManager.spawnBee(finalLocation, beeData, CreatureSpawnEvent.SpawnReason.CUSTOM)) {
                     break;
                 }
                 single.setItemMeta(afterRelease.getItemMeta());
