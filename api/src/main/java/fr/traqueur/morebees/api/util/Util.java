@@ -1,5 +1,6 @@
 package fr.traqueur.morebees.api.util;
 
+import fr.traqueur.morebees.api.Logger;
 import fr.traqueur.morebees.api.hooks.Hook;
 import fr.traqueur.morebees.api.hooks.ItemProviderHook;
 import net.kyori.adventure.text.Component;
@@ -61,10 +62,21 @@ public class Util {
     public static ItemStack getItemFromId(String id) {
         Set<ItemProviderHook> hooks = Hook.getByClass(ItemProviderHook.class);
         return hooks.stream()
-                .map(hook -> hook.getItemFromId(id))
+                .map(hook -> itemFromHook(hook, id))
                 .filter(Objects::nonNull)
                 .findFirst()
                 .orElseGet(() -> ItemStack.of(vanillaMaterial(id)));
+    }
+
+    private static ItemStack itemFromHook(ItemProviderHook hook, String id) {
+        try {
+            return hook.getItemFromId(id);
+        } catch (LinkageError e) {
+            // The API of the plugin changed: stop using this hook instead of failing on every item.
+            Hook.HOOKS.remove(hook);
+            Logger.severe("{} is disabled, check the version of its plugin: {}", hook.getClass().getSimpleName(), e.toString());
+            return null;
+        }
     }
 
     private static Material vanillaMaterial(String id) {
