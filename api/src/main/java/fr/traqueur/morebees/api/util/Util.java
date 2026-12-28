@@ -56,6 +56,7 @@ public class Util {
      *
      * @param id the ID of the item
      * @return the ItemStack corresponding to the ID
+     * @throws IllegalArgumentException if no hook knows the ID and it is not a Material
      */
     public static ItemStack getItemFromId(String id) {
         Set<ItemProviderHook> hooks = Hook.getByClass(ItemProviderHook.class);
@@ -63,7 +64,15 @@ public class Util {
                 .map(hook -> hook.getItemFromId(id))
                 .filter(Objects::nonNull)
                 .findFirst()
-                .orElseGet(() -> ItemStack.of(Material.valueOf(id)));
+                .orElseGet(() -> ItemStack.of(vanillaMaterial(id)));
+    }
+
+    private static Material vanillaMaterial(String id) {
+        Material material = Material.getMaterial(id);
+        if (material == null) {
+            throw new IllegalArgumentException("unknown item id '" + id + "' (not a Material, and no item plugin provides it)");
+        }
+        return material;
     }
 
     /**

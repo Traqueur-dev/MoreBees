@@ -2,6 +2,7 @@ package fr.traqueur.morebees.managers;
 
 import com.destroystokyo.paper.entity.ai.Goal;
 import com.destroystokyo.paper.entity.ai.VanillaGoal;
+import fr.traqueur.morebees.api.Logger;
 import fr.traqueur.morebees.api.managers.BeeManager;
 import fr.traqueur.morebees.api.models.BeeType;
 import fr.traqueur.morebees.api.models.Breed;
@@ -30,6 +31,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Supplier;
 
 public class BeeManagerImpl implements BeeManager {
 
@@ -59,43 +61,60 @@ public class BeeManagerImpl implements BeeManager {
             if(bee == BeeType.NORMAL) {
                 continue; // Skip the normal bee type
             }
-            String type = bee.type();
-            ItemStack honey = bee.honey(1, false);
-            ItemStack honeyBlock = bee.honey(1, true);
+            try {
+                this.registerRecipes(bee);
+            } catch (RuntimeException e) {
+                // A mistake in one bee must not stop the recipes of the others.
+                Logger.severe("Recipes of bee '{}' skipped: {}", bee.type(), e.getMessage());
+            }
+        }
+    }
 
-            ItemRecipe honeyToBlock = new RecipeBuilder()
-                    .setType(RecipeType.CRAFTING_SHAPED)
-                    .setName(type + "_honeyblock")
-                    .setResult(honeyBlock)
-                    .setAmount(1)
-                    .setPattern(
-                            "HH ",
-                            "HH ",
-                            "   "
-                    )
-                    .addIngredient(honey, 'H', true)
-                    .build();
+    private void registerRecipes(BeeType bee) {
+        String type = bee.type();
+        ItemStack honey = item("product.honey", () -> bee.honey(1, false));
+        ItemStack honeyBlock = item("product.honey-block", () -> bee.honey(1, true));
+        ItemStack resource = item("product.additional", bee::productItem);
 
-            ItemRecipe blockToHoney = new RecipeBuilder()
-                    .setType(RecipeType.CRAFTING_SHAPELESS)
-                    .setName(type + "_block_to_honey")
-                    .setResult(honey)
-                    .setAmount(4)
-                    .addIngredient(honeyBlock, true)
-                    .build();
+        ItemRecipe honeyToBlock = new RecipeBuilder()
+                .setType(RecipeType.CRAFTING_SHAPED)
+                .setName(type + "_honeyblock")
+                .setResult(honeyBlock)
+                .setAmount(1)
+                .setPattern(
+                        "HH ",
+                        "HH ",
+                        "   "
+                )
+                .addIngredient(honey, 'H', true)
+                .build();
 
-            ItemRecipe honeyToResource = new RecipeBuilder()
-                    .setType(RecipeType.CRAFTING_SHAPELESS)
-                    .setName(type + "_honey_to_resource")
-                    .setResult(bee.productItem())
-                    .setAmount(1)
-                    .addIngredient(honey, true)
-                    .build();
+        ItemRecipe blockToHoney = new RecipeBuilder()
+                .setType(RecipeType.CRAFTING_SHAPELESS)
+                .setName(type + "_block_to_honey")
+                .setResult(honey)
+                .setAmount(4)
+                .addIngredient(honeyBlock, true)
+                .build();
 
-            this.getPlugin().getRecipesAPI().addRecipe(honeyToResource);
-            this.getPlugin().getRecipesAPI().addRecipe(blockToHoney);
-            this.getPlugin().getRecipesAPI().addRecipe(honeyToBlock);
+        ItemRecipe honeyToResource = new RecipeBuilder()
+                .setType(RecipeType.CRAFTING_SHAPELESS)
+                .setName(type + "_honey_to_resource")
+                .setResult(resource)
+                .setAmount(1)
+                .addIngredient(honey, true)
+                .build();
 
+        this.getPlugin().getRecipesAPI().addRecipe(honeyToResource);
+        this.getPlugin().getRecipesAPI().addRecipe(blockToHoney);
+        this.getPlugin().getRecipesAPI().addRecipe(honeyToBlock);
+    }
+
+    private static ItemStack item(String field, Supplier<ItemStack> supplier) {
+        try {
+            return supplier.get();
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException(field + ": " + e.getMessage(), e);
         }
     }
 
