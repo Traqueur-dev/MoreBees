@@ -70,7 +70,6 @@ allprojects {
 
 repositories {
     maven("https://mvn.lumine.io/repository/maven-public/")
-    maven("https://maven.devs.beer/")
     maven("https://repo.oraxen.com/releases")
     maven("https://repo.nexomc.com/releases")
     maven("https://jitpack.io")
@@ -84,7 +83,7 @@ dependencies {
 
     // Optional plugin integrations — wired via the Hooks enum, present only if the plugin is installed.
     compileOnly("com.ticxo.modelengine:ModelEngine:R4.0.8")
-    compileOnly("dev.lone:api-itemsadder:4.0.10")
+    compileOnly("beer.devs:itemsadder-api:4.0.17")
     compileOnly("io.th0rgal:oraxen:1.191.0")
     compileOnly("com.nexomc:nexo:1.9.0")
     compileOnly("com.github.Zrips:Jobs:v5.2.6.2") {
