@@ -16,7 +16,7 @@ libraries:
   - "dev.traqueur.commands:platform-bukkit:6.0.0"
   - "dev.traqueur.commands:addon-brigadier:6.0.0"
   - "dev.traqueur.recipes:core:4.0.0"
-  - "fr.traqueur.structura:structura-core:2.0.0"
+  - "dev.traqueur.structura:structura-core:3.0.1"
 permissions:
   morebees.command.help:
     description: See /morebees and its help
