@@ -7,6 +7,7 @@ import org.bukkit.command.CommandSender;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.stream.Collectors;
 
 public class ToolsArgument implements ArgumentConverter<Tool>, TabCompleter<CommandSender> {
@@ -14,7 +15,7 @@ public class ToolsArgument implements ArgumentConverter<Tool>, TabCompleter<Comm
     @Override
     public Tool apply(String s) {
         try {
-            return Tool.valueOf(s.toUpperCase());
+            return Tool.valueOf(s.toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException e) {
             return null;
         }

@@ -10,6 +10,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.List;
+import java.util.Locale;
 
 public record MoreBeesHook(BeePlugin plugin) implements Hook {
 
@@ -26,7 +27,7 @@ public record MoreBeesHook(BeePlugin plugin) implements Hook {
     @Override
     public ItemStack getItemStack(Player player, String resultPart) {
         try {
-            Tool tool = Tool.valueOf(resultPart.toUpperCase());
+            Tool tool = Tool.valueOf(resultPart.toUpperCase(Locale.ROOT));
             return tool.itemStack(List.of());
         } catch (Exception e) {
             return this.plugin.getSettings(UpgradeSettings.class).getUpgrade(resultPart)
