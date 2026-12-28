@@ -100,8 +100,10 @@ public interface BeeManager extends Manager {
     void feed(@NotNull Player player, Bee bee);
 
     /**
-     * Mutates a bee to a new location with the specified mutation.
-     * Nothing happens if the child of the mutation is not in the settings.
+     * Mutates a bee to a new location with the specified mutation: the block is removed, the bee loses its nectar and
+     * the egg of the child is dropped.
+     * Nothing happens if the child of the mutation is not in the settings, if the block contains items, or if another
+     * plugin cancels the {@link org.bukkit.event.entity.EntityChangeBlockEvent} of the bee.
      *
      * @param bee the bee to mutate
      * @param mutation the mutation to apply

@@ -17,6 +17,7 @@ public enum Keys {
 
     BEE_TYPE,
     BEE_NAME,
+    BEE_HIDDEN_BY_MODEL,
 
     BEEHIVE,
 

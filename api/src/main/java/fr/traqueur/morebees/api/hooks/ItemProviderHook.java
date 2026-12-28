@@ -1,5 +1,6 @@
 package fr.traqueur.morebees.api.hooks;
 
+import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.inventory.ItemStack;
 
@@ -26,6 +27,19 @@ public interface ItemProviderHook extends Hook {
      * @return The name of the block, or null if not available.
      */
     @Nullable String getBlockName(Block block);
+
+    /**
+     * Removes a block of this plugin from the world, without dropping anything.
+     * Only called with a block that has a name, see {@link #getBlockName(Block)}.
+     * By default the block becomes air: override it when the plugin keeps more than a block (entity, light, stored data).
+     *
+     * @param block The Block to remove.
+     * @return true if the block is gone, false if it had to stay.
+     */
+    default boolean removeBlock(Block block) {
+        block.setType(Material.AIR);
+        return true;
+    }
 
     /**
      * Gets an ItemStack from the given ID.

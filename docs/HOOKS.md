@@ -36,6 +36,16 @@ In recipe files (`recipes/` folder), custom items need a prefix: `itemsadder:nam
 3. **Registration**: Hook systems register with MoreBees API
 4. **Runtime**: Hooks translate custom item/block IDs to ItemStacks
 
+### Custom Blocks as Flowers and Mutation Blocks
+
+- **ItemsAdder**: custom blocks and solid furniture
+- **Oraxen**: note blocks, string blocks, mushroom blocks, and furniture with a barrier
+- **Nexo**: custom blocks (note blocks, string blocks, chorus blocks). Nexo furniture is not found, because it is not a block for the server
+
+Furniture without any block in the world is never found: bees only look at blocks.
+
+A mutation removes a custom block through its own plugin and does not drop its item. Oraxen furniture with a storage is left in place.
+
 ## ModelEngine Integration
 
 ### Overview
@@ -550,13 +560,24 @@ public void onEnable() {
 }
 ```
 
+### Removing a Custom Block
+
+A mutation removes the block under the bee. By default it is replaced with air. Override `removeBlock` if your plugin has more to clean (entity, light, stored data). Return `false` if the block must stay: the mutation is then refused.
+
+```java
+@Override
+public boolean removeBlock(Block block) {
+    return itemsAPI.removeBlock(block);
+}
+```
+
 ### Hook Best Practices
 
 1. **Check Plugin Availability**: Verify target plugin is loaded
 2. **Handle Null**: Always return null for non-custom items
 3. **Use Namespaces**: Prefix IDs with your plugin name
 4. **Log Initialization**: Confirm hook loaded successfully
-5. **Performance**: Cache API references, minimize lookups
+5. **Performance**: Cache API references, minimize lookups. `getBlockName` is called for thousands of blocks when a bee looks for a flower: check the type of the block first, and do not search entities
 
 ### Example: Complete Custom Hook
 

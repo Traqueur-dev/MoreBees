@@ -341,6 +341,8 @@ MoreBees automatically generates recipes for all bee types:
 - Block must match `mutations.blocks` list
 - Check `breeds.yml` for mutation definition
 - Verify parent bee type is correct
+- A protection plugin can refuse the mutation in a claim
+- A chest or another container must be empty
 
 #### Beehive Upgrades Not Applying
 **Problem**: Right-clicking hive doesn't apply upgrade

@@ -282,7 +282,7 @@ void mutate(Bee bee, Mutation mutation, Location location)
 - Destroy block at location
 - Drop mutation result egg
 
-Nothing happens if the child type is not in `config.yml`.
+Nothing happens if the child type is not in `config.yml`, if the block contains items, or if another plugin cancels the `EntityChangeBlockEvent` called for the bee.
 
 **Example:**
 ```java
@@ -903,6 +903,7 @@ public record BreedSettings(
     List<Mutation> mutations
 ) implements Settings {
     Optional<Mutation> getMutation(BeeType beeType, Block block);
+    boolean canMutate(BeeType beeType);
 }
 ```
 
@@ -1054,6 +1055,7 @@ Interface for custom item system integration.
 public interface ItemProviderHook extends Hook {
     String getItemName(ItemStack item);
     String getBlockName(Block block);
+    default boolean removeBlock(Block block); // used by mutations, sets air by default
     ItemStack getItemFromId(String id);
 }
 ```

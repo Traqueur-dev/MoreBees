@@ -22,8 +22,8 @@ public class ModelEngineHook implements Hook {
     @Override
     public void onEnable(BeePlugin plugin) {
         this.plugin = plugin;
-        this.beeGrowWatcher = new BeeGrowWatcher(plugin,this);
-        plugin.getServer().getScheduler().runTaskTimerAsynchronously(plugin, this.beeGrowWatcher, 20L, 100L);
+        this.beeGrowWatcher = new BeeGrowWatcher(this);
+        plugin.getServer().getScheduler().runTaskTimer(plugin, this.beeGrowWatcher, 20L, 100L);
         this.plugin.getSLF4JLogger().info("ModelEngine hook enabled successfully!");
     }
 
@@ -41,8 +41,6 @@ public class ModelEngineHook implements Hook {
             return false;
         }
 
-        entity.setInvisible(true);
-
         ModeledEntity modeledEntity = ModelEngineAPI.createModeledEntity(entity);
         ActiveModel activeModel = ModelEngineAPI.createActiveModel(beeType.model());
 
@@ -59,6 +57,10 @@ public class ModelEngineHook implements Hook {
 
         modeledEntity.addModel(activeModel, true);
         return true;
+    }
+
+    public void removeModel(Bee entity) {
+        ModelEngineAPI.removeModeledEntity(entity);
     }
 
     public void grow(Bee entity) {

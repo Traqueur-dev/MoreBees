@@ -30,4 +30,14 @@ public record BreedSettings(List<Breed> breeds, List<Mutation> mutations) implem
                 .filter(mutation -> mutation.parent().equals(parent.type()) && mutation.canMutate(block))
                 .findFirst();
     }
+
+    /**
+     * Tells whether a bee type has at least one mutation, whatever the block.
+     *
+     * @param parent the parent bee type
+     * @return true if {@link #getMutation(BeeType, Block)} can find something for this type
+     */
+    public boolean canMutate(BeeType parent) {
+        return !parent.isUnknown() && this.mutations.stream().anyMatch(mutation -> mutation.parent().equals(parent.type()));
+    }
 }

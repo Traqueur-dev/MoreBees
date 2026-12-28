@@ -1,11 +1,13 @@
 package fr.traqueur.morebees.hooks;
 
 import dev.lone.itemsadder.api.CustomBlock;
+import dev.lone.itemsadder.api.CustomFurniture;
 import dev.lone.itemsadder.api.CustomStack;
 import dev.lone.itemsadder.api.Events.ItemsAdderLoadDataEvent;
 import fr.traqueur.morebees.api.BeePlugin;
 import fr.traqueur.morebees.api.hooks.ItemProviderHook;
 import org.bukkit.Bukkit;
+import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -28,7 +30,23 @@ public class ItemsAdderHook implements ItemProviderHook {
         if(customBlock != null) {
             return customBlock.getNamespacedID();
         }
-        return null;
+        CustomFurniture furniture = this.getFurniture(block);
+        return furniture == null ? null : furniture.getNamespacedID();
+    }
+
+    @Override
+    public boolean removeBlock(Block block) {
+        CustomFurniture furniture = this.getFurniture(block);
+        if (furniture != null) {
+            furniture.remove(false);
+            return true;
+        }
+        return CustomBlock.remove(block.getLocation());
+    }
+
+    // Solid furniture stands on barriers. Looking for it on any other block would cost too much to the flower search.
+    private @Nullable CustomFurniture getFurniture(Block block) {
+        return block.getType() == Material.BARRIER ? CustomFurniture.byAlreadySpawned(block) : null;
     }
 
     @Override
