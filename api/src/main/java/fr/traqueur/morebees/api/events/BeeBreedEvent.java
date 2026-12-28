@@ -20,6 +20,14 @@ public class BeeBreedEvent extends EntityEvent implements Cancellable {
     private BeeType childType;
     private boolean cancelled;
 
+    /**
+     * Creates the event.
+     *
+     * @param child     the child
+     * @param mother    the mother
+     * @param father    the father
+     * @param childType the type chosen for the child
+     */
     public BeeBreedEvent(@NotNull Bee child, @NotNull Bee mother, @NotNull Bee father, @NotNull BeeType childType) {
         super(child);
         this.mother = mother;
@@ -27,12 +35,19 @@ public class BeeBreedEvent extends EntityEvent implements Cancellable {
         this.childType = childType;
     }
 
+    /**
+     * Gets the listeners of this event, as Bukkit asks for.
+     *
+     * @return the listeners
+     */
     public static @NotNull HandlerList getHandlerList() {
         return HANDLERS;
     }
 
     /**
      * Gets the child. It does not have its type yet: use {@link #getChildType()}.
+     *
+     * @return the child
      */
     @Override
     public @NotNull Bee getEntity() {
@@ -41,6 +56,8 @@ public class BeeBreedEvent extends EntityEvent implements Cancellable {
 
     /**
      * Gets the mother.
+     *
+     * @return the mother
      */
     public @NotNull Bee getMother() {
         return this.mother;
@@ -48,6 +65,8 @@ public class BeeBreedEvent extends EntityEvent implements Cancellable {
 
     /**
      * Gets the father.
+     *
+     * @return the father
      */
     public @NotNull Bee getFather() {
         return this.father;
@@ -55,6 +74,8 @@ public class BeeBreedEvent extends EntityEvent implements Cancellable {
 
     /**
      * Gets the type the child is going to have.
+     *
+     * @return the type of the child
      */
     public @NotNull BeeType getChildType() {
         return this.childType;

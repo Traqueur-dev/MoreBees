@@ -11,6 +11,9 @@ import java.util.Optional;
 /**
  * Represents the settings for breeding bees, including the breeds and mutations available.
  * This class provides methods to retrieve mutations based on parent bee types and blocks.
+ *
+ * @param breeds    what two bees can give
+ * @param mutations what a bee can become above a block
  */
 public record BreedSettings(List<Breed> breeds, List<Mutation> mutations) implements Settings {
 

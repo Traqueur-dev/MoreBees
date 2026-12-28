@@ -26,6 +26,14 @@ public class BeehiveHarvestEvent extends BlockEvent implements Cancellable {
     private final Map<BeeType, Integer> drops;
     private boolean cancelled;
 
+    /**
+     * Creates the event.
+     *
+     * @param hive   the block of the hive
+     * @param player the player, or null for a dispenser
+     * @param blocks whether the hive gives honey blocks
+     * @param drops  the amount for each bee type
+     */
     public BeehiveHarvestEvent(@NotNull Block hive, @Nullable Player player, boolean blocks, @NotNull Map<BeeType, Integer> drops) {
         super(hive);
         this.player = player;
@@ -33,12 +41,19 @@ public class BeehiveHarvestEvent extends BlockEvent implements Cancellable {
         this.drops = new HashMap<>(drops);
     }
 
+    /**
+     * Gets the listeners of this event, as Bukkit asks for.
+     *
+     * @return the listeners
+     */
     public static @NotNull HandlerList getHandlerList() {
         return HANDLERS;
     }
 
     /**
      * Gets the player who shears the hive, or null for a dispenser.
+     *
+     * @return the player, or null for a dispenser
      */
     public @Nullable Player getPlayer() {
         return this.player;
@@ -46,6 +61,8 @@ public class BeehiveHarvestEvent extends BlockEvent implements Cancellable {
 
     /**
      * Tells whether the upgrade of the hive turns the honeycombs into honey blocks.
+     *
+     * @return true for honey blocks, false for honeycombs
      */
     public boolean isProducingBlocks() {
         return this.blocks;

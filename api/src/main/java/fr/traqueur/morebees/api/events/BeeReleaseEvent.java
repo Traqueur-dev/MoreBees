@@ -22,6 +22,14 @@ public class BeeReleaseEvent extends PlayerEvent implements Cancellable {
     private final Location location;
     private boolean cancelled;
 
+    /**
+     * Creates the event.
+     *
+     * @param player   the player
+     * @param bee      what the tool kept of the bee
+     * @param tool     the kind of tool
+     * @param location where the bee is going to be
+     */
     public BeeReleaseEvent(@NotNull Player player, @NotNull BeeData bee, @NotNull Tool tool, @NotNull Location location) {
         super(player);
         this.bee = bee;
@@ -29,12 +37,19 @@ public class BeeReleaseEvent extends PlayerEvent implements Cancellable {
         this.location = location;
     }
 
+    /**
+     * Gets the listeners of this event, as Bukkit asks for.
+     *
+     * @return the listeners
+     */
     public static @NotNull HandlerList getHandlerList() {
         return HANDLERS;
     }
 
     /**
      * Gets the bee to release: its type, its age and its nectar.
+     *
+     * @return what the tool kept of the bee
      */
     public @NotNull BeeData getBee() {
         return this.bee;
@@ -42,6 +57,8 @@ public class BeeReleaseEvent extends PlayerEvent implements Cancellable {
 
     /**
      * Gets the tool in the hand of the player.
+     *
+     * @return the kind of tool
      */
     public @NotNull Tool getTool() {
         return this.tool;

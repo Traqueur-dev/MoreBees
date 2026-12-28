@@ -13,8 +13,18 @@ import org.jetbrains.annotations.NotNull;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
+/**
+ * An upgrade of a beehive, as written in {@code upgrades.yml}.
+ *
+ * @param id                   the id
+ * @param item                 the item, or null for an unknown upgrade
+ * @param maxBees              how many bees the hive takes
+ * @param productionMultiplier what multiplies the harvest with shears
+ * @param produceBlocks        whether the harvest gives honey blocks
+ */
 public record Upgrade(String id, ItemStackWrapper item, int maxBees, double productionMultiplier, boolean produceBlocks) implements Loadable {
 
+    /** A hive without upgrade. */
     public static final Upgrade NONE = new Upgrade("none", ItemStackWrapper.EMPTY, 3, 1.0, false);
 
     /**
@@ -39,6 +49,11 @@ public record Upgrade(String id, ItemStackWrapper item, int maxBees, double prod
         return item == null;
     }
 
+    /**
+     * Gets the placeholders for the lore of the upgrade: max-bees, production-multiplier and produce-blocks.
+     *
+     * @return the placeholders
+     */
     public Formatter[] formatters() {
         return Formatter.all(
                 "max-bees", maxBees,

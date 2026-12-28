@@ -8,6 +8,8 @@ import java.util.Optional;
 /**
  * Represents the settings for upgrades in the More Bees API.
  * This class contains a list of available upgrades and provides methods to access them.
+ *
+ * @param upgrades the upgrades
  */
 public record UpgradeSettings(List<Upgrade> upgrades) implements Settings {
 

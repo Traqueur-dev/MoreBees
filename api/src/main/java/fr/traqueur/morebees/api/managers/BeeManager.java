@@ -20,6 +20,10 @@ import java.util.Optional;
  */
 public interface BeeManager extends Manager {
 
+    /**
+     * Registers the honey recipes of each bee type of {@code config.yml}.
+     * Use {@link fr.traqueur.morebees.api.BeePlugin#reloadRecipes()} to register all the recipes again.
+     */
     void registerRecipes();
 
     /**
