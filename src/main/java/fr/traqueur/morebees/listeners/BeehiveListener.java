@@ -9,7 +9,6 @@ import fr.traqueur.morebees.api.models.BeeType;
 import fr.traqueur.morebees.api.util.Util;
 import fr.traqueur.morebees.hooks.Hooks;
 import fr.traqueur.morebees.hooks.jobs.JobsHook;
-import fr.traqueur.morebees.models.BeehiveImpl;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.block.Beehive;
@@ -142,7 +141,7 @@ public class BeehiveListener implements Listener {
 
     private void collectForType(BeeType beeType, int count, fr.traqueur.morebees.api.models.Beehive beehive, Block  block, Player player) {
         ItemStack template = beeType.honey(1, beehive.getUpgrade().produceBlocks());
-        int realAmount = BeehiveImpl.dropAmount(count, beehive.getUpgrade().productionMultiplier());
+        int realAmount = beehive.getUpgrade().dropAmount(count);
         final int amountForJobs = realAmount * (beehive.getUpgrade().produceBlocks() ?  4 : 1);
         Hooks.JOBS.<JobsHook>get().ifPresent(hook -> {
             hook.collectHoneycomb(player, block, beeType, amountForJobs);
