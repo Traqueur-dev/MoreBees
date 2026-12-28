@@ -155,7 +155,7 @@ if (entity instanceof Bee bee) {
 ##### Bee Spawning
 
 ```java
-void spawnBee(
+boolean spawnBee(
     Location location,
     BeeType beeType,
     CreatureSpawnEvent.SpawnReason reason,
@@ -170,6 +170,8 @@ void spawnBee(
 - `reason` - Spawn reason (for events)
 - `baby` - `true` for baby bee, `false` for adult
 - `nectar` - `true` if bee should have nectar
+
+**Returns:** `true` if the bee is in the world, `false` if the server or another plugin refused the spawn.
 
 **Example:**
 ```java
@@ -467,10 +469,13 @@ List<BeeData> releaseBee(ItemStack tool, boolean all)
 
 **Example:**
 ```java
-// Take one bee out of the tool and spawn it
-for (BeeData data : toolsManager.releaseBee(item, false)) {
-    beeManager.spawnBee(player.getLocation(), data.type(),
-        CreatureSpawnEvent.SpawnReason.CUSTOM, !data.isAdult(), data.hasNectar());
+// Take one bee out of the tool and spawn it. Work on a copy to keep the bee if the spawn is refused
+ItemStack afterRelease = item.clone();
+for (BeeData data : toolsManager.releaseBee(afterRelease, false)) {
+    if (beeManager.spawnBee(player.getLocation(), data.type(),
+            CreatureSpawnEvent.SpawnReason.CUSTOM, !data.isAdult(), data.hasNectar())) {
+        item.setItemMeta(afterRelease.getItemMeta());
+    }
 }
 ```
 

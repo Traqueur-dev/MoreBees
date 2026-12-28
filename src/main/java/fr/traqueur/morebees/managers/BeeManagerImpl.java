@@ -148,7 +148,7 @@ public class BeeManagerImpl implements BeeManager {
     }
 
     @Override
-    public void spawnBee(Location location, @NotNull BeeType beeType, CreatureSpawnEvent.SpawnReason reason, boolean baby, boolean nectar) {
+    public boolean spawnBee(Location location, @NotNull BeeType beeType, CreatureSpawnEvent.SpawnReason reason, boolean baby, boolean nectar) {
         Bee bee = location.getWorld().createEntity(location, Bee.class);
 
         if(baby)
@@ -158,7 +158,7 @@ public class BeeManagerImpl implements BeeManager {
 
         this.patchBee(bee, beeType);
 
-        bee.spawnAt(location, reason);
+        return bee.spawnAt(location, reason);
     }
 
     @Override
