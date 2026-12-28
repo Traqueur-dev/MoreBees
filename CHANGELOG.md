@@ -7,7 +7,7 @@ The changes of MoreBees that matter to a server or to a plugin that uses the API
 ### Before you update
 
 - **Minecraft 1.21.4 or newer is required.** Older servers refuse to load the plugin.
-- **Recipe files have a new format.** Old files are refused, with a message that names the file. If you never changed them, delete the `recipes/` folder and MoreBees creates it again. If you did, rewrite them with the [recipe documentation](https://github.com/Traqueur-dev/MoreBees/blob/main/docs/CONFIGURATION.md#recipe-files).
+- **Recipe files have a new format.** Old files are refused, with a message that names the file. If you never changed them, delete the `recipes/` folder and restart: MoreBees creates it again. If you did, rewrite them with the [recipe documentation](https://github.com/Traqueur-dev/MoreBees/blob/main/docs/recipes.md#files-from-morebees-13-or-older).
 - Players have to unlock the recipes again in the recipe book.
 - Bee type and upgrade ids used in commands can only contain letters, digits and `_ - . +`.
 - If your permission plugin ignores the child permissions of `plugin.yml`, also give `morebees.command.help` to the players who use a subcommand.
@@ -49,10 +49,10 @@ The changes of MoreBees that matter to a server or to a plugin that uses the API
 
 ### For developers
 
-- The API is on Maven Central: `dev.traqueur.morebees:api`. See the [API documentation](https://github.com/Traqueur-dev/MoreBees/blob/main/docs/API.md).
+- The API is on Maven Central: `dev.traqueur.morebees:api`. See the [API documentation](https://github.com/Traqueur-dev/MoreBees/blob/main/docs/api-getting-started.md).
 - `getRecipesAPI()` and `getCommandManager()` use RecipesAPI 4 and CommandsAPI 6.
 - `fr.traqueur.morebees.api.Logger` is removed. Use the logger of your plugin.
-- New cancellable events: `BeeMutateEvent`, `BeeBreedEvent`, `BeehiveHarvestEvent`, `BeeCatchEvent` and `BeeReleaseEvent`. See the [list](https://github.com/Traqueur-dev/MoreBees/blob/main/docs/API.md#events).
+- New cancellable events: `BeeMutateEvent`, `BeeBreedEvent`, `BeehiveHarvestEvent`, `BeeCatchEvent` and `BeeReleaseEvent`. See the [list](https://github.com/Traqueur-dev/MoreBees/blob/main/docs/api-common-tasks.md#listen-to-events).
 - New `ItemProviderHook#removeBlock`, to remove a custom block through its own plugin.
 - `BeeManager#spawnBee` returns whether the bee was spawned, and `BeeManager#computeChildType` needs a location.
 - `Breed` and `Mutation` have `conditions`, and `Mutation` has a `chance`.
