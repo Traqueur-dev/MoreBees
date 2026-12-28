@@ -291,6 +291,8 @@ mutations:
   - parent: "..."
     child: "..."
     blocks: [...]
+    chance: 0.5         # optional
+    conditions: { ... } # optional, also for breeds
 ```
 
 ### Breeding Rules
@@ -342,6 +344,10 @@ chance: 0.25
   - `1.0` = Always
 
 **Fallback Behavior:** If chance fails, baby randomly inherits one parent's type.
+
+##### conditions
+
+Optional. Where and when the breed exists, see [Conditions](#place-and-time-conditions). When they are not met, the next breed with the same parents is tried, then the baby inherits one parent's type.
 
 #### Breeding Examples
 
@@ -413,6 +419,18 @@ blocks:
 - **Protection**: Nothing happens if a protection plugin refuses the change, or if the block contains items (a chest for example). The bee tries again after 5 seconds. With WorldGuard, use the [`bee-mutation` flag](HOOKS.md#worldguard-integration)
 - **Notes**: Supports custom blocks (ItemsAdder, Oraxen, Nexo), see [Custom Blocks](HOOKS.md#custom-blocks-as-flowers-and-mutation-blocks)
 
+##### chance
+```yaml
+chance: 0.25
+```
+- **Type**: Double (optional, default `1.0`)
+- **Range**: 0.0 to 1.0
+- **Description**: Chance of each try. When it fails, the bee loses its nectar and the block stays. The bee has to find a flower before it tries again
+
+##### conditions
+
+Optional. Where and when the mutation exists, see [Conditions](#place-and-time-conditions). When they are not met, nothing happens and the bee keeps its nectar.
+
 #### Mutation Examples
 
 **Ore-Based Mutation:**
@@ -438,6 +456,32 @@ blocks:
     - ICE
     - PACKED_ICE
 ```
+
+### Place and Time Conditions
+
+Breeds and mutations can depend on the place and on the time. Every condition is optional, and all the ones you write have to be met.
+
+```yaml
+mutations:
+  - parent: "redstone-bee"
+    child: "emerald-bee"
+    blocks: [REDSTONE_ORE]
+    chance: 0.25
+    conditions:
+      biomes:
+        - lush_caves
+        - "my_datapack:crystal_caves"
+      weather: rain
+      time: day
+```
+
+| Key       | Values                     | Meaning |
+|-----------|----------------------------|---------|
+| `biomes`  | Biome ids                  | One of these biomes. `minecraft:` can be left out. A biome that does not exist is reported in the console |
+| `weather` | `clear`, `rain`, `thunder` | The weather of the world, even in a biome where it never rains. `rain` includes thunderstorms |
+| `time`    | `day`, `night`             | `day` is from 0 to 12999, `night` from 13000 to 23999 |
+
+Bees that have a hive go back to it at night and when it rains. For a mutation in these conditions, use bees without a hive.
 
 ## upgrades.yml
 

@@ -256,7 +256,7 @@ public class BeeManagerImpl implements BeeManager {
     }
 
     @Override
-    public @NotNull BeeType computeChildType(@NotNull BeeType mother, @NotNull BeeType father) {
+    public @NotNull BeeType computeChildType(@NotNull BeeType mother, @NotNull BeeType father, @NotNull Location location) {
         if (mother.isUnknown()) {
             return father.isUnknown() ? BeeType.NORMAL : father;
         }
@@ -275,7 +275,7 @@ public class BeeManagerImpl implements BeeManager {
                     List<String> configParents = new ArrayList<>(breedChecked.parents());
                     if (configParents.size() != 2) return false;
                     configParents.sort(String::compareTo);
-                    return configParents.equals(parentsIds);
+                    return configParents.equals(parentsIds) && breedChecked.conditions().test(location);
                 })
                 .findFirst()
                 .orElse(null);

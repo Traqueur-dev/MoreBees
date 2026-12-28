@@ -170,7 +170,7 @@ public class BeeListener implements Listener {
         }
 
         Util.ifBothPresent(motherType, fatherType, (mother, father) -> {
-            BeeType child = beeManager.computeChildType(mother, father);
+            BeeType child = beeManager.computeChildType(mother, father, event.getMother().getLocation());
             BeeBreedEvent breedEvent = new BeeBreedEvent(bee, (Bee) event.getMother(), (Bee) event.getFather(), child);
             if (!breedEvent.callEvent()) {
                 event.setCancelled(true);

@@ -76,9 +76,10 @@ public interface BeeManager extends Manager {
      *
      * @param mother the BeeType of the mother
      * @param father the BeeType of the father
+     * @param location where the bees breed, for the conditions of the breeds
      * @return the computed child BeeType
      */
-    @NotNull BeeType computeChildType(@NotNull BeeType mother, @NotNull BeeType father);
+    @NotNull BeeType computeChildType(@NotNull BeeType mother, @NotNull BeeType father, @NotNull Location location);
 
     /**
      * Tells whether feeding this bee does something now: it is a baby, or an adult that can breed and is not already
@@ -100,8 +101,8 @@ public interface BeeManager extends Manager {
     void feed(@NotNull Player player, Bee bee);
 
     /**
-     * Mutates a bee to a new location with the specified mutation: the block is removed, the bee loses its nectar and
-     * the egg of the child is dropped.
+     * Mutates a bee to a new location with the specified mutation, whatever its chance and its conditions: the block is
+     * removed, the bee loses its nectar and the egg of the child is dropped.
      * Nothing happens if the child of the mutation is not in the settings, if the block contains items, or if another
      * plugin cancels the {@link fr.traqueur.morebees.api.events.BeeMutateEvent} or the
      * {@link org.bukkit.event.entity.EntityChangeBlockEvent} of the bee.
