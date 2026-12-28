@@ -83,7 +83,10 @@ dependencies {
     compileOnly(libs.modelengine)
     compileOnly(libs.itemsadder)
     compileOnly(libs.oraxen)
-    compileOnly(libs.nexo)
+    // Its own dependencies clash with the ones of Paper
+    compileOnly(libs.nexo) {
+        isTransitive = false
+    }
     compileOnly(libs.jobs) {
         isTransitive = false
     }
