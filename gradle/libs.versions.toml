@@ -12,7 +12,7 @@ log4j = "2.24.1"
 
 cmilib = "1.5.9.6"
 itemsadder = "4.0.17"
-jobs = "v5.2.6.2"
+jobs = "v5.2.6.3"
 modelengine = "R4.0.8"
 nexo = "1.9.0"
 oraxen = "1.222.1"
