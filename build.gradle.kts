@@ -30,6 +30,14 @@ allprojects {
         compileOnly("fr.traqueur.commands:platform-spigot:5.1.1")
         compileOnly("fr.traqueur:recipesapi:3.2.1")
         compileOnly("fr.traqueur.structura:structura-core:2.0.0")
+
+        // Tests run without a server: they need the Bukkit types and Structura to read the bundled files.
+        testImplementation("io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT")
+        testImplementation("fr.traqueur.structura:structura-core:2.0.0")
+        testImplementation(platform("org.junit:junit-bom:5.14.5"))
+        testImplementation("org.junit.jupiter:junit-jupiter")
+        // Gradle 9 no longer provides the JUnit Platform launcher, it has to be declared.
+        testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     }
 
     java {
@@ -39,6 +47,14 @@ allprojects {
     tasks.withType<JavaCompile>().configureEach {
         options.encoding = "UTF-8"
         options.release.set(21)
+    }
+
+    tasks.withType<Test>().configureEach {
+        useJUnitPlatform()
+        testLogging {
+            events("failed", "skipped")
+            exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+        }
     }
 
     tasks.named<Jar>("shadowJar") {
