@@ -3,523 +3,571 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Spiral Search Algorithm - MoreBees Plugin</title>
+    <meta name="description" content="Interactive demo: how a MoreBees bee searches for a flower, block by block.">
+    <title>How bees find flowers - MoreBees</title>
     <style>
+        :root {
+            --paper: #fff8e6;
+            --card: #ffffff;
+            --ink: #2e2110;
+            --soft: #6d5a3d;
+            --line: #ead9b4;
+            --honey: #f2a900;
+            --dark: #3b2a10;
+            --bad: #b3401f;
+            --good: #2f7d3b;
+        }
+
+        * { box-sizing: border-box; }
+
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
-            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
             margin: 0;
-            padding: 20px;
-            min-height: 100vh;
-            line-height: 1.6;
+            background: var(--paper);
+            color: var(--ink);
+            font: 17px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
         }
 
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            background: rgba(255, 255, 255, 0.95);
-            border-radius: 16px;
-            padding: 30px;
-            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
-        }
+        header { background: var(--dark); color: var(--paper); padding: 22px 20px 20px; }
+        header p { max-width: 100ch; margin: 0; color: #f0dfba; }
+        header a { color: #ffd257; }
+        h1 { margin: 0 0 8px; font-size: clamp(1.9rem, 5vw, 2.8rem); line-height: 1.1; }
+        h2 { margin: 0 0 6px; font-size: 1.5rem; }
+        h3 { margin: 0; font-size: 1rem; }
 
-        h1 {
-            text-align: center;
-            color: #2c3e50;
-            margin-bottom: 10px;
-            font-size: 2.5em;
-            font-weight: 700;
-        }
+        .wrap { max-width: 1080px; margin: 0 auto; }
+        main { padding: 18px 20px 56px; }
+        section { margin-bottom: 48px; }
+        .lead { max-width: 65ch; margin: 0 0 18px; color: var(--soft); }
 
-        .subtitle {
-            text-align: center;
-            color: #7f8c8d;
-            margin-bottom: 30px;
-            font-size: 1.2em;
-        }
+        .buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
 
-        .github-badge {
-            text-align: center;
-            margin-bottom: 30px;
-        }
-
-        .badge {
-            display: inline-block;
-            padding: 8px 16px;
-            background: #24292e;
-            color: white;
-            text-decoration: none;
-            border-radius: 20px;
-            font-weight: 500;
-            margin: 0 5px;
-            transition: all 0.3s ease;
-        }
-
-        .badge:hover {
-            background: #0366d6;
-            transform: translateY(-2px);
-        }
-
-        .comparison {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 30px;
-            margin-bottom: 40px;
-        }
-
-        .method {
-            background: white;
-            border-radius: 12px;
-            padding: 25px;
-            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
-            border: 2px solid transparent;
-            transition: all 0.3s ease;
-        }
-
-        .method:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 12px 25px rgba(0,0,0,0.12);
-        }
-
-        .old-method {
-            border-color: #e74c3c;
-        }
-
-        .new-method {
-            border-color: #27ae60;
-        }
-
-        .method h2 {
-            text-align: center;
-            margin-bottom: 20px;
-            font-size: 1.4em;
+        button {
+            font: inherit;
             font-weight: 600;
-        }
-
-        .old-method h2 {
-            color: #e74c3c;
-        }
-
-        .new-method h2 {
-            color: #27ae60;
-        }
-
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(11, 1fr);
-            gap: 2px;
-            margin: 20px 0;
-            justify-content: center;
-        }
-
-        .cell {
-            width: 24px;
-            height: 24px;
-            border: 1px solid #ddd;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 10px;
-            font-weight: bold;
-            transition: all 0.2s ease;
-            border-radius: 3px;
-        }
-
-        .bee {
-            background: #f39c12;
-            color: white;
-            border-radius: 50%;
-        }
-
-        .radius-1 { background: #3498db; color: white; }
-        .radius-2 { background: #9b59b6; color: white; }
-        .radius-3 { background: #e67e22; color: white; }
-        .radius-4 { background: #e74c3c; color: white; }
-        .radius-5 { background: #95a5a6; color: white; }
-
-        .scanned { background: #ecf0f1; }
-        .flower {
-            background: #27ae60;
-            color: white;
-            border-radius: 50%;
-        }
-
-        .stats {
-            background: #f8f9fa;
+            padding: 8px 14px;
+            color: var(--ink);
+            background: var(--card);
+            border: 2px solid var(--line);
             border-radius: 8px;
-            padding: 15px;
-            margin-top: 15px;
-            border-left: 4px solid #3498db;
-        }
-
-        .stats h3 {
-            margin-top: 0;
-            color: #2c3e50;
-            font-size: 1.1em;
-        }
-
-        .performance {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border-radius: 12px;
-            padding: 25px;
-            margin-top: 30px;
-        }
-
-        .performance h2 {
-            margin-top: 0;
-            text-align: center;
-            font-size: 1.6em;
-        }
-
-        .perf-comparison {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 20px;
-            margin-top: 20px;
-        }
-
-        .perf-item {
-            background: rgba(255,255,255,0.1);
-            border-radius: 8px;
-            padding: 15px;
-            text-align: center;
-        }
-
-        .animation-controls {
-            text-align: center;
-            margin: 25px 0;
-        }
-
-        .btn {
-            background: linear-gradient(45deg, #667eea, #764ba2);
-            color: white;
-            border: none;
-            padding: 12px 24px;
-            border-radius: 25px;
             cursor: pointer;
-            font-size: 14px;
-            font-weight: 500;
-            margin: 0 8px;
-            transition: all 0.3s ease;
         }
 
-        .btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        button:hover { border-color: var(--honey); }
+        button[aria-pressed="true"] { background: var(--honey); border-color: var(--honey); }
+        button:focus-visible, input:focus-visible { outline: 3px solid var(--good); outline-offset: 2px; }
+
+        .status {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 4px 20px;
+            align-items: center;
+            min-height: 92px;
+            padding: 14px 18px;
+            background: var(--dark);
+            color: var(--paper);
+            border-radius: 10px;
         }
 
-        .explanation {
-            background: #fff3cd;
-            border: 1px solid #ffeaa7;
-            border-radius: 8px;
-            padding: 20px;
-            margin: 20px 0;
+        .status p { margin: 0; }
+        #what { font-weight: 700; font-size: 1.1rem; }
+        #why { grid-column: 1; color: #f0dfba; }
+        .count { grid-row: 1 / 3; grid-column: 2; text-align: right; }
+        .count strong { display: block; font-size: 1.7rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+
+        .bar { height: 6px; margin: 6px 0 18px; background: var(--line); border-radius: 3px; overflow: hidden; }
+        .bar div { height: 100%; width: 0; background: var(--honey); }
+
+        .views { display: grid; grid-template-columns: 5fr 6fr; gap: 24px; align-items: start; }
+        figure { margin: 0; }
+        figcaption { margin-bottom: 8px; color: var(--soft); font-size: .93rem; }
+        figcaption strong { display: block; color: var(--ink); font-size: 1rem; }
+        canvas { display: block; width: 100%; border-radius: 8px; cursor: pointer; }
+
+        .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 14px 0 0; padding: 0; list-style: none; font-size: .93rem; }
+        .legend i { display: inline-block; width: 14px; height: 14px; margin-right: 6px; border-radius: 3px; vertical-align: -2px; }
+
+        .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin: 0; padding: 0; list-style: none; }
+        .steps li { padding: 14px 16px; background: var(--card); border: 2px solid var(--line); border-radius: 10px; }
+        .steps li.on { border-color: var(--honey); box-shadow: inset 0 4px 0 var(--honey); }
+        .steps p { margin: 4px 0 0; font-size: .95rem; color: var(--soft); }
+
+        .cost { padding: 18px; background: var(--card); border: 2px solid var(--line); border-radius: 10px; }
+        .cost label { display: block; font-weight: 600; }
+        .cost input { width: 100%; max-width: 420px; accent-color: var(--honey); }
+        .cost dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; align-items: center; margin: 16px 0 0; }
+        .cost dt { font-weight: 600; }
+        .cost dd { margin: 0; font-variant-numeric: tabular-nums; }
+        .cost dd span { display: block; height: 14px; min-width: 2px; border-radius: 3px; }
+
+        table { width: 100%; margin-top: 18px; border-collapse: collapse; }
+        th, td { padding: 9px 10px; text-align: left; border-bottom: 1px solid var(--line); }
+        td { font-variant-numeric: tabular-nums; }
+        .note { max-width: 70ch; margin: 12px 0 0; font-size: .93rem; color: var(--soft); }
+
+        pre { margin: 0; padding: 16px 18px; overflow-x: auto; background: var(--dark); color: #ffe9b0; border-radius: 10px; font-size: .95rem; }
+
+        @media (max-width: 820px) {
+            .steps { grid-template-columns: 1fr 1fr; }
         }
 
-        .step {
-            margin: 10px 0;
-            padding: 12px;
-            background: white;
-            border-radius: 6px;
-            border-left: 4px solid #3498db;
-        }
-
-        .code-example {
-            background: #2d3748;
-            color: #e2e8f0;
-            padding: 20px;
-            border-radius: 8px;
-            margin: 20px 0;
-            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
-            font-size: 14px;
-            overflow-x: auto;
-        }
-
-        .highlight {
-            background: rgba(255, 255, 0, 0.2);
-            padding: 2px 4px;
-            border-radius: 3px;
-        }
-
-        .footer {
-            text-align: center;
-            margin-top: 40px;
-            padding-top: 20px;
-            border-top: 1px solid #ecf0f1;
-            color: #7f8c8d;
-        }
-
-        @media (max-width: 768px) {
-            .comparison, .perf-comparison {
-                grid-template-columns: 1fr;
-            }
-
-            .cell {
-                width: 20px;
-                height: 20px;
-                font-size: 8px;
-            }
+        @media (max-width: 640px) {
+            .views, .steps { grid-template-columns: 1fr; }
+            .status { grid-template-columns: 1fr; min-height: 164px; align-content: start; }
+            .count { grid-row: auto; grid-column: 1; text-align: left; }
         }
     </style>
 </head>
 <body>
-<div class="container">
-    <h1>🐝 Spiral Search Algorithm</h1>
-    <p class="subtitle">Optimized block searching for Minecraft bee AI - MoreBees Plugin</p>
-
-    <div class="github-badge">
-        <a href="https://github.com/Traqueur-dev/MoreBees" class="badge">📦 GitHub Repository</a>
+<header>
+    <div class="wrap">
+        <h1>How bees find flowers</h1>
+        <p>A MoreBees bee reads the blocks around it, from the nearest to the farthest, and flies to the first flower it
+            finds. Pick a situation below, or click a view to place your own flowers.
+            <a href="https://github.com/Traqueur-dev/MoreBees">Back to the plugin</a></p>
     </div>
+</header>
 
-    <div class="comparison">
-        <div class="method old-method">
-            <h2>❌ Original Method (Full Cube)</h2>
-            <div class="grid" id="oldGrid"></div>
-            <div class="stats">
-                <h3>Performance Stats:</h3>
-                <p><strong>Blocks scanned:</strong> <span id="oldScanned">0</span></p>
-                <p><strong>Time complexity:</strong> O(r³)</p>
-                <p><strong>Search pattern:</strong> Sequential</p>
-                <p><strong>Early termination:</strong> No</p>
-            </div>
+<main class="wrap">
+    <section aria-label="Demo">
+        <div class="buttons" id="situations">
+            <button type="button" data-situation="near">One flower</button>
+            <button type="button" data-situation="two">Two flowers</button>
+            <button type="button" data-situation="below">Flower below the bee</button>
+            <button type="button" data-situation="none">No flower</button>
+            <button type="button" data-situation="blocked">Flower out of reach</button>
+            <button type="button" id="replay">Play again</button>
         </div>
 
-        <div class="method new-method">
-            <h2>✅ Optimized Method (Spiral)</h2>
-            <div class="grid" id="newGrid"></div>
-            <div class="stats">
-                <h3>Performance Stats:</h3>
-                <p><strong>Blocks scanned:</strong> <span id="newScanned">0</span></p>
-                <p><strong>Time complexity:</strong> O(r²) average</p>
-                <p><strong>Search pattern:</strong> Radius-based spiral</p>
-                <p><strong>Early termination:</strong> Yes</p>
-            </div>
+        <div class="status">
+            <p id="what" aria-live="polite"></p>
+            <p id="why"></p>
+            <p class="count"><strong id="read">0</strong> blocks read in this search</p>
         </div>
-    </div>
+        <div class="bar" aria-hidden="true"><div id="progress"></div></div>
 
-    <div class="animation-controls">
-        <button class="btn" onclick="startAnimation()">🎬 Start Animation</button>
-        <button class="btn" onclick="resetGrids()">🔄 Reset</button>
-        <button class="btn" onclick="addFlower()">🌸 Add Flower</button>
-    </div>
-
-    <div class="explanation">
-        <h3>🧠 How the Spiral Algorithm Works</h3>
-        <div class="step">
-            <strong>Step 1:</strong> Start searching at radius 1 (8 blocks around the bee)
+        <div class="views">
+            <figure>
+                <figcaption><strong>From above</strong> The layer at the height of the bee: 10 blocks on each side.</figcaption>
+                <canvas id="top" role="img" aria-label="Blocks around the bee seen from above"></canvas>
+            </figure>
+            <figure>
+                <figcaption><strong>From the side</strong> A cut through the bee: 5 blocks up and 5 blocks down.</figcaption>
+                <canvas id="side" role="img" aria-label="Blocks around the bee seen from the side"></canvas>
+                <ul class="legend">
+                    <li><i style="background:#ffd257"></i>Read first</li>
+                    <li><i style="background:#c9731a"></i>Read last</li>
+                    <li><i style="background:#e0457b"></i>Flower</li>
+                    <li><i style="background:#8d8577"></i>Wall</li>
+                </ul>
+            </figure>
         </div>
-        <div class="step">
-            <strong>Step 2:</strong> If no target found, expand to radius 2 (next 16 blocks)
-        </div>
-        <div class="step">
-            <strong>Step 3:</strong> Continue expanding radius by radius until a target is found
-        </div>
-        <div class="step">
-            <strong>Key Advantage:</strong> <span class="highlight">Stop immediately when first target is found</span> (guaranteed to be closest!)
-        </div>
-    </div>
+        <p class="note">Time is changed to make it easy to follow: the search is slowed down, the flight and the
+            waiting are sped up.</p>
+    </section>
 
-    <div class="code-example">
-        <strong>// Java Implementation Example</strong>
-        private Block findNearestTargetBlock() {
-        Location beeLoc = bee.getLocation();
-        int searchRadius = beeType.getSearchRadius();
+    <section aria-labelledby="steps-title">
+        <h2 id="steps-title">What the bee does</h2>
+        <p class="lead">A bee that already carries nectar, or that is angry, does not search.</p>
+        <ol class="steps" id="steps">
+            <li data-step="search"><h3>1. Search</h3>
+                <p>It reads a box of 21 x 11 x 21 blocks, the nearest first. The first flower is the nearest one, so it stops there.</p></li>
+            <li data-step="fly"><h3>2. Fly</h3>
+                <p>It flies to the flower. After about 30 seconds without reaching it, it gives up and ignores this flower for 5 minutes.</p></li>
+            <li data-step="pollinate"><h3>3. Pollinate</h3>
+                <p>Within 2 blocks of the flower, it turns around for about 10 seconds, then carries nectar.</p></li>
+            <li data-step="rest"><h3>4. Wait</h3>
+                <p>It waits 4 to 8 seconds before another search. The time is random, so the bees do not all search at once.</p></li>
+        </ol>
+        <p class="note">These times are for bees near a player. The server slows down the others, so they wait 6 to 12 seconds.</p>
+    </section>
 
-        <span class="highlight">// Spiral search - start from closest blocks</span>
-        for (int radius = 1; radius <= searchRadius; radius++) {
-        Block found = searchAtRadius(beeLoc, radius);
-        if (found != null) {
-        return found; <span class="highlight">// Return immediately - closest found!</span>
-        }
-        }
-        return null;
-        }
-    </div>
-
-    <div class="performance">
-        <h2>📊 Performance Comparison</h2>
-        <div class="perf-comparison">
-            <div class="perf-item">
-                <h3>Original Cube Method</h3>
-                <p><strong>Radius 5:</strong> 1,331 blocks</p>
-                <p><strong>Radius 10:</strong> 9,261 blocks</p>
-                <p><strong>Server impact:</strong> High TPS lag</p>
-                <p><strong>Scalability:</strong> Poor with multiple bees</p>
-            </div>
-            <div class="perf-item">
-                <h3>Spiral Method</h3>
-                <p><strong>Radius 5:</strong> ~100 blocks average</p>
-                <p><strong>Radius 10:</strong> ~400 blocks average</p>
-                <p><strong>Server impact:</strong> Minimal TPS impact</p>
-                <p><strong>Scalability:</strong> Excellent with 100+ bees</p>
-            </div>
+    <section aria-labelledby="cost-title">
+        <h2 id="cost-title">Why the wait matters</h2>
+        <p class="lead">A bee without any flower has to read the whole box. Before version 1.4 it started again right
+            away, about 10 times per second.</p>
+        <div class="cost">
+            <label for="bees"><span id="bee-count">100</span> bees without a flower</label>
+            <input type="range" id="bees" min="1" max="200" value="100">
+            <dl>
+                <dt>Before</dt>
+                <dd><span id="old-bar" style="background:var(--bad)"></span><b id="old-reads"></b> blocks read per second</dd>
+                <dt>Now</dt>
+                <dd><span id="new-bar" style="background:var(--good)"></span><b id="new-reads"></b> blocks read per second</dd>
+            </dl>
+            <p class="note">Calculated: 3,320 blocks 10 times per second before, 4,851 blocks every 6 seconds on average now.</p>
         </div>
-    </div>
+        <table>
+            <thead><tr><th>Measured with 100 bees</th><th>Before</th><th>Now</th></tr></thead>
+            <tbody>
+            <tr><td>Time used in each server tick</td><td>35.9 ms</td><td>1.5 ms</td></tr>
+            <tr><td>Same bees without any flower search</td><td>1.3 ms</td><td>1.3 ms</td></tr>
+            </tbody>
+        </table>
+        <p class="note">Mean over 20 seconds on one Paper 1.21.4 test server without item plugins. A server has 50 ms per
+            tick to stay at 20 TPS. Your numbers depend on your machine.</p>
+    </section>
 
-    <div class="footer">
-        <p>🚀 <strong>Result:</strong> Up to <strong>90% performance improvement</strong> for bee AI pathfinding</p>
-        <p>Made with 💛 for the Minecraft community</p>
-    </div>
-</div>
+    <section aria-labelledby="config-title">
+        <h2 id="config-title">Choose the flowers of a bee</h2>
+        <p class="lead">Any block can be a flower. List them for each bee in <code>config.yml</code>:</p>
+        <pre>bees:
+  - type: redstone-bee
+    flowers:
+      - REDSTONE_BLOCK</pre>
+    </section>
+</main>
 
 <script>
-    const GRID_SIZE = 11;
-    const CENTER = Math.floor(GRID_SIZE / 2);
-    let flowers = [];
-    let animationRunning = false;
+    // Same values as BeePollinateGoal and SearchBox in the plugin
+    const HORIZONTAL = 10;
+    const VERTICAL = 5;
+    const REACH = 2;
+    const TRAVEL_SECONDS = 30;
+    const POLLINATE_SECONDS = 10;
+    const MIN_WAIT = 4;
+    const MAX_WAIT = 8;
 
-    function createGrid(containerId) {
-        const container = document.getElementById(containerId);
-        container.innerHTML = '';
+    // Only for the demo: how fast each part is played
+    const SEARCH_BLOCKS_PER_SECOND = 3.5;
+    const FLIGHT_SPEED = 4;
+    const TRAVEL_CLOCK = 8;
+    const POLLINATE_CLOCK = 4;
+    const WAIT_CLOCK = 2;
 
-        for (let y = 0; y < GRID_SIZE; y++) {
-            for (let x = 0; x < GRID_SIZE; x++) {
-                const cell = document.createElement('div');
-                cell.className = 'cell';
-                cell.dataset.x = x;
-                cell.dataset.y = y;
+    const START = {x: 0, y: 0, z: 0};
 
-                if (x === CENTER && y === CENTER) {
-                    cell.className += ' bee';
-                    cell.innerHTML = '🐝';
-                    cell.title = 'Bee starting position';
+    const SITUATIONS = {
+        near: {flowers: [[4, 0, -3]]},
+        two: {flowers: [[-7, 0, 0], [3, 3, 0]]},
+        below: {flowers: [[0, -4, 0]]},
+        none: {flowers: []},
+        blocked: {flowers: [[5, 0, 0], [-7, 0, 0]], wallAround: [5, 0, 0]}
+    };
+
+    const key = p => `${p.x},${p.y},${p.z}`;
+    const add = (a, b) => ({x: a.x + b.x, y: a.y + b.y, z: a.z + b.z});
+    const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+    const blockOf = p => ({x: Math.round(p.x), y: Math.round(p.y), z: Math.round(p.z)});
+    const format = n => Math.round(n).toLocaleString('en-US');
+    const byId = id => document.getElementById(id);
+
+    // Every block of the box, sorted once by distance, like SearchBox does
+    function searchBox() {
+        const box = [];
+        for (let x = -HORIZONTAL; x <= HORIZONTAL; x++) {
+            for (let y = -VERTICAL; y <= VERTICAL; y++) {
+                for (let z = -HORIZONTAL; z <= HORIZONTAL; z++) {
+                    box.push({x, y, z});
                 }
-
-                container.appendChild(cell);
             }
         }
+        const squared = p => p.x * p.x + p.y * p.y + p.z * p.z;
+        return box.sort((a, b) => squared(a) - squared(b));
     }
 
-    function resetGrids() {
-        createGrid('oldGrid');
-        createGrid('newGrid');
-        document.getElementById('oldScanned').textContent = '0';
-        document.getElementById('newScanned').textContent = '0';
-        animationRunning = false;
+    const BOX = searchBox();
+    const FARTHEST = distance(BOX[BOX.length - 1], START);
 
-        // Re-add existing flowers
-        flowers.forEach(flower => {
-            const oldCell = document.querySelector(`#oldGrid .cell[data-x="${flower.x}"][data-y="${flower.y}"]`);
-            const newCell = document.querySelector(`#newGrid .cell[data-x="${flower.x}"][data-y="${flower.y}"]`);
-            if (oldCell && newCell) {
-                oldCell.className += ' flower';
-                newCell.className += ' flower';
-                oldCell.innerHTML = '🌸';
-                newCell.innerHTML = '🌸';
-                oldCell.title = 'Target flower';
-                newCell.title = 'Target flower';
+    class Demo {
+
+        constructor() {
+            this.load('near');
+        }
+
+        load(name) {
+            this.situation = name;
+            const {flowers, wallAround} = SITUATIONS[name];
+            this.flowers = new Map(flowers.map(([x, y, z]) => [key({x, y, z}), {x, y, z}]));
+            this.walls = new Set();
+            if (wallAround) {
+                this.buildWall(wallAround);
             }
-        });
-    }
-
-    function addFlower() {
-        if (flowers.length >= 3) {
-            flowers = [];
-            resetGrids();
-            return;
+            this.restart();
         }
 
-        let x, y;
-        do {
-            x = Math.floor(Math.random() * GRID_SIZE);
-            y = Math.floor(Math.random() * GRID_SIZE);
-        } while ((x === CENTER && y === CENTER) || flowers.some(f => f.x === x && f.y === y));
-
-        flowers.push({x, y});
-        resetGrids();
-    }
-
-    async function startAnimation() {
-        if (animationRunning) return;
-        if (flowers.length === 0) {
-            addFlower();
-            await sleep(500);
-        }
-
-        animationRunning = true;
-        resetGrids();
-
-        // Run both animations in parallel for comparison
-        Promise.all([
-            animateOldMethod(),
-            new Promise(resolve => setTimeout(resolve, 1000)).then(() => animateNewMethod())
-        ]).then(() => {
-            animationRunning = false;
-        });
-    }
-
-    async function animateOldMethod() {
-        let scanned = 0;
-
-        for (let x = 0; x < GRID_SIZE; x++) {
-            for (let y = 0; y < GRID_SIZE; y++) {
-                if (x === CENTER && y === CENTER) continue;
-
-                const cell = document.querySelector(`#oldGrid .cell[data-x="${x}"][data-y="${y}"]`);
-                if (cell && !cell.classList.contains('flower')) {
-                    cell.classList.add('scanned');
-                    cell.title = `Scanned block #${scanned + 1}`;
-                }
-
-                scanned++;
-                document.getElementById('oldScanned').textContent = scanned;
-
-                await sleep(30);
-            }
-        }
-    }
-
-    async function animateNewMethod() {
-        let scanned = 0;
-        let found = false;
-
-        for (let radius = 1; radius <= 5 && !found; radius++) {
-            const radiusClass = `radius-${radius}`;
-
-            for (let x = 0; x < GRID_SIZE && !found; x++) {
-                for (let y = 0; y < GRID_SIZE && !found; y++) {
-                    const distance = Math.max(Math.abs(x - CENTER), Math.abs(y - CENTER));
-
-                    if (distance === radius) {
-                        const cell = document.querySelector(`#newGrid .cell[data-x="${x}"][data-y="${y}"]`);
-
-                        if (cell && cell.classList.contains('flower')) {
-                            cell.style.animation = 'pulse 0.8s infinite';
-                            cell.title = 'Target found! Search complete.';
-                            found = true;
-                            break;
-                        } else if (cell) {
-                            cell.classList.add(radiusClass);
-                            cell.title = `Radius ${radius} - Block #${scanned + 1}`;
+        // A closed shell two blocks away from the flower: the bee cannot come within its reach
+        buildWall([cx, cy, cz]) {
+            for (let x = -2; x <= 2; x++) {
+                for (let y = -2; y <= 2; y++) {
+                    for (let z = -2; z <= 2; z++) {
+                        if (Math.max(Math.abs(x), Math.abs(y), Math.abs(z)) === 2) {
+                            this.walls.add(key({x: cx + x, y: cy + y, z: cz + z}));
                         }
-
-                        scanned++;
-                        document.getElementById('newScanned').textContent = scanned;
-                        await sleep(80);
                     }
                 }
             }
         }
-    }
 
-    function sleep(ms) {
-        return new Promise(resolve => setTimeout(resolve, ms));
-    }
+        restart() {
+            this.bee = {...START};
+            this.ignored = new Set();
+            this.nectar = false;
+            this.startSearch();
+        }
 
-    // Initialize
-    resetGrids();
-
-    // Add pulse animation
-    const style = document.createElement('style');
-    style.textContent = `
-            @keyframes pulse {
-                0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(39, 174, 96, 0.7); }
-                50% { transform: scale(1.1); box-shadow: 0 0 0 5px rgba(39, 174, 96, 0.3); }
-                100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(39, 174, 96, 0); }
+        toggleFlower(position) {
+            const id = key(position);
+            if (id === key(START) || this.walls.has(id)) {
+                return;
             }
-        `;
-    document.head.appendChild(style);
+            if (!this.flowers.delete(id)) {
+                this.flowers.set(id, position);
+            }
+            // Like in the game, a waiting bee only sees the new flower at its next search
+            if (this.step !== 'rest') {
+                this.restart();
+            }
+        }
+
+        startSearch() {
+            this.step = 'search';
+            this.origin = blockOf(this.bee);
+            this.target = null;
+            this.read = new Map();
+            this.radius = 0;
+            this.progress = 0;
+            this.say('Searching for a flower', 'The bee reads the nearest blocks first, in every direction.');
+        }
+
+        startWaiting(what, why) {
+            this.step = 'rest';
+            this.clock = 0;
+            this.wait = MIN_WAIT + Math.random() * (MAX_WAIT - MIN_WAIT);
+            this.say(what, why);
+        }
+
+        say(what, why) {
+            this.what = what;
+            this.why = why;
+        }
+
+        update(seconds) {
+            ({search: this.search, fly: this.fly, pollinate: this.pollinate, rest: this.rest, done: () => {}})[this.step].call(this, seconds);
+        }
+
+        search(seconds) {
+            this.radius += seconds * SEARCH_BLOCKS_PER_SECOND;
+            this.progress = Math.min(1, this.radius / FARTHEST);
+            while (this.read.size < BOX.length) {
+                const offset = BOX[this.read.size];
+                if (distance(offset, START) > this.radius) {
+                    return;
+                }
+                const block = add(this.origin, offset);
+                this.read.set(key(block), distance(offset, START));
+                if (this.flowers.has(key(block)) && !this.ignored.has(key(block))) {
+                    this.target = block;
+                    this.step = 'fly';
+                    this.clock = 0;
+                    this.say('Flower found', `It is the nearest one, so the bee stops reading after ${format(this.read.size)} of ${format(BOX.length)} blocks.`);
+                    return;
+                }
+            }
+            this.startWaiting('No flower around', 'The bee waits before it reads the box again. Click a view to place a flower.');
+        }
+
+        fly(seconds) {
+            this.clock += seconds * TRAVEL_CLOCK;
+            this.progress = Math.min(1, this.clock / TRAVEL_SECONDS);
+            const left = distance(this.bee, this.target);
+            if (left <= REACH) {
+                this.step = 'pollinate';
+                this.clock = 0;
+                this.say('Pollinating', 'The bee is within 2 blocks of the flower. This takes about 10 seconds.');
+                return;
+            }
+            if (this.clock >= TRAVEL_SECONDS) {
+                this.ignored.add(key(this.target));
+                this.target = null;
+                this.startWaiting('The bee gives up', 'It could not reach this flower in 30 seconds. It ignores it for 5 minutes and will look for another one.');
+                return;
+            }
+            const part = Math.min(1, seconds * FLIGHT_SPEED / left);
+            const next = {
+                x: this.bee.x + (this.target.x - this.bee.x) * part,
+                y: this.bee.y + (this.target.y - this.bee.y) * part,
+                z: this.bee.z + (this.target.z - this.bee.z) * part
+            };
+            if (this.walls.has(key(blockOf(next)))) {
+                this.say('The way is blocked', `The bee has been trying for ${Math.floor(this.clock)} seconds.`);
+            } else {
+                this.bee = next;
+            }
+        }
+
+        pollinate(seconds) {
+            this.clock += seconds * POLLINATE_CLOCK;
+            this.progress = Math.min(1, this.clock / POLLINATE_SECONDS);
+            if (this.clock >= POLLINATE_SECONDS) {
+                this.nectar = true;
+                this.step = 'done';
+                this.say('The bee carries nectar', 'It stops searching and can go back to its hive to make honey.');
+            }
+        }
+
+        rest(seconds) {
+            this.clock += seconds * WAIT_CLOCK;
+            this.progress = Math.min(1, this.clock / this.wait);
+            if (this.clock >= this.wait) {
+                this.startSearch();
+            }
+        }
+    }
+
+    // One flat cut of the world, drawn on a canvas
+    class View {
+
+        constructor(canvas, rows, background, toBlock, toCell) {
+            this.canvas = canvas;
+            this.pen = canvas.getContext('2d');
+            this.columns = HORIZONTAL * 2 + 1;
+            this.rows = rows;
+            this.background = background;
+            this.toBlock = toBlock;
+            this.toCell = toCell;
+            canvas.style.aspectRatio = `${this.columns} / ${rows}`;
+            canvas.addEventListener('click', event => {
+                const area = canvas.getBoundingClientRect();
+                const column = Math.floor((event.clientX - area.left) / area.width * this.columns);
+                const row = Math.floor((event.clientY - area.top) / area.height * this.rows);
+                demo.toggleFlower(this.toBlock(column, row));
+            });
+        }
+
+        draw(demo) {
+            const width = Math.round(this.canvas.clientWidth * devicePixelRatio);
+            const height = Math.round(width * this.rows / this.columns);
+            if (this.canvas.width !== width || this.canvas.height !== height) {
+                this.canvas.width = width;
+                this.canvas.height = height;
+            }
+            this.size = width / this.columns;
+            this.pen.fillStyle = this.background;
+            this.pen.fillRect(0, 0, width, height);
+
+            for (let row = 0; row < this.rows; row++) {
+                for (let column = 0; column < this.columns; column++) {
+                    this.drawBlock(demo, this.toBlock(column, row), column, row);
+                }
+            }
+            this.drawBee(demo);
+        }
+
+        drawBlock(demo, block, column, row) {
+            const id = key(block);
+            if (demo.read.has(id)) {
+                // From light honey to dark honey
+                const far = demo.read.get(id) / FARTHEST;
+                this.square(column, row, .04, `rgb(${255 - 54 * far}, ${210 - 95 * far}, ${87 - 61 * far})`);
+            } else {
+                this.square(column, row, .04, 'rgba(255, 255, 255, .22)');
+            }
+            if (demo.walls.has(id)) {
+                this.square(column, row, 0, '#8d8577');
+            }
+            if (demo.flowers.has(id)) {
+                this.drawFlower(column, row, demo.ignored.has(id), demo.target && key(demo.target) === id);
+            }
+        }
+
+        square(column, row, margin, color) {
+            this.pen.fillStyle = color;
+            this.pen.fillRect((column + margin) * this.size, (row + margin) * this.size, (1 - margin * 2) * this.size, (1 - margin * 2) * this.size);
+        }
+
+        pixel(column, row, x, y, w, h, color) {
+            this.pen.fillStyle = color;
+            this.pen.fillRect((column + x) * this.size, (row + y) * this.size, w * this.size, h * this.size);
+        }
+
+        drawFlower(column, row, ignored, targeted) {
+            const petals = ignored ? '#9a8f8f' : '#e0457b';
+            this.pixel(column, row, .34, .1, .32, .8, petals);
+            this.pixel(column, row, .1, .34, .8, .32, petals);
+            this.pixel(column, row, .34, .34, .32, .32, ignored ? '#cfc7b6' : '#fff1a8');
+            this.pen.lineWidth = Math.max(2, this.size * .1);
+            if (targeted) {
+                this.pen.strokeStyle = '#2e2110';
+                this.pen.strokeRect(column * this.size, row * this.size, this.size, this.size);
+            }
+            if (ignored) {
+                this.pen.strokeStyle = '#b3401f';
+                this.pen.beginPath();
+                this.pen.moveTo((column + .1) * this.size, (row + .1) * this.size);
+                this.pen.lineTo((column + .9) * this.size, (row + .9) * this.size);
+                this.pen.stroke();
+            }
+        }
+
+        drawBee(demo) {
+            const [column, row] = this.toCell(demo.bee);
+            this.pixel(column, row, .2, .02, .28, .26, '#ffffff');
+            this.pixel(column, row, .54, .02, .28, .26, '#ffffff');
+            this.pixel(column, row, .06, .26, .88, .56, '#2e2110');
+            this.pixel(column, row, .12, .32, .76, .44, '#f7c21c');
+            this.pixel(column, row, .3, .32, .13, .44, '#2e2110');
+            this.pixel(column, row, .56, .32, .13, .44, '#2e2110');
+            if (demo.nectar) {
+                this.pixel(column, row, .26, .8, .48, .2, '#ff8a1f');
+            }
+        }
+    }
+
+    const demo = new Demo();
+    const views = [
+        new View(byId('top'), HORIZONTAL * 2 + 1, '#7fb055',
+            (column, row) => ({x: column - HORIZONTAL, y: 0, z: row - HORIZONTAL}),
+            bee => [bee.x + HORIZONTAL, bee.z + HORIZONTAL]),
+        new View(byId('side'), VERTICAL * 2 + 1, '#8cc4e8',
+            (column, row) => ({x: column - HORIZONTAL, y: VERTICAL - row, z: 0}),
+            bee => [bee.x + HORIZONTAL, VERTICAL - bee.y])
+    ];
+
+    function setText(id, text) {
+        // Writing the same text again would make screen readers repeat it
+        if (byId(id).textContent !== text) {
+            byId(id).textContent = text;
+        }
+    }
+
+    function render() {
+        views.forEach(view => view.draw(demo));
+        setText('what', demo.what);
+        setText('why', demo.why);
+        setText('read', format(demo.read.size));
+        byId('progress').style.width = `${demo.progress * 100}%`;
+        document.querySelectorAll('[data-step]').forEach(step => step.classList.toggle('on', step.dataset.step === demo.step));
+        document.querySelectorAll('[data-situation]').forEach(button => button.setAttribute('aria-pressed', button.dataset.situation === demo.situation));
+    }
+
+    function showCost() {
+        const bees = Number(byId('bees').value);
+        const before = bees * 3320 * 10;
+        const now = bees * BOX.length / ((MIN_WAIT + MAX_WAIT) / 2);
+        const longest = 200 * 3320 * 10;
+        setText('bee-count', String(bees));
+        setText('old-reads', format(before));
+        setText('new-reads', format(now));
+        byId('old-bar').style.width = `${before / longest * 100}%`;
+        byId('new-bar').style.width = `${now / longest * 100}%`;
+    }
+
+    document.querySelectorAll('[data-situation]').forEach(button => button.addEventListener('click', () => demo.load(button.dataset.situation)));
+    byId('replay').addEventListener('click', () => demo.restart());
+    byId('bees').addEventListener('input', showCost);
+
+    let last = performance.now();
+
+    function frame(now) {
+        // A tab left in the background must not jump ahead when it comes back
+        demo.update(Math.min(.05, (now - last) / 1000));
+        last = now;
+        render();
+        requestAnimationFrame(frame);
+    }
+
+    showCost();
+    requestAnimationFrame(frame);
 </script>
 </body>
 </html>
