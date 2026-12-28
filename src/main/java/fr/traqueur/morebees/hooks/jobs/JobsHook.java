@@ -2,6 +2,7 @@ package fr.traqueur.morebees.hooks.jobs;
 
 import com.gamingmesh.jobs.Jobs;
 import com.gamingmesh.jobs.actions.BlockCollectInfo;
+import com.gamingmesh.jobs.container.ActionInfo;
 import com.gamingmesh.jobs.container.ActionType;
 import com.gamingmesh.jobs.container.JobsPlayer;
 import fr.traqueur.morebees.api.BeePlugin;
@@ -17,11 +18,17 @@ public class JobsHook implements Hook {
         plugin.getSLF4JLogger().info("Jobs hook enabled successfully!");
     }
 
+    /**
+     * Counts one Jobs action per collected comb: {@code <type>_honeycomb} for a custom bee,
+     * {@code HONEYCOMB} for a vanilla one.
+     */
     public void collectHoneycomb(Player player, Block beehive, BeeType type, int amount) {
         JobsPlayer jobsPlayer = Jobs.getPlayerManager().getJobsPlayer(player);
+        ActionInfo action = type.equals(BeeType.NORMAL)
+                ? new BlockCollectInfo(CMIMaterial.HONEYCOMB, ActionType.COLLECT)
+                : new MoreBeesActionInfo(type);
         for (int i = 0; i < amount; i++) {
-            Jobs.action(jobsPlayer, new MoreBeesActionInfo(type), beehive);
-            Jobs.action(jobsPlayer, new BlockCollectInfo(CMIMaterial.HONEYCOMB, ActionType.COLLECT), beehive);
+            Jobs.action(jobsPlayer, action, beehive);
         }
     }
 

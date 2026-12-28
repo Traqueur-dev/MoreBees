@@ -9,6 +9,7 @@ Documentation for integrating MoreBees with custom item plugins and ModelEngine.
 - [ItemsAdder Integration](#itemsadder-integration)
 - [Oraxen Integration](#oraxen-integration)
 - [Nexo Integration](#nexo-integration)
+- [Jobs Integration](#jobs-integration)
 - [Creating Custom Hooks](#creating-custom-hooks)
 - [Troubleshooting](#troubleshooting)
 
@@ -24,6 +25,7 @@ MoreBees supports integration with popular custom item and model plugins through
 | **ItemsAdder**  | Custom items/blocks | Yes           |
 | **Oraxen**      | Custom items/blocks | Yes           |
 | **Nexo**        | Custom items/blocks | Yes           |
+| **Jobs**        | Harvest payments    | Yes           |
 
 In recipe files (`recipes/` folder), custom items need a prefix: `itemsadder:namespace:item_id` or `oraxen:item_id`. There is no Nexo prefix. `itemsadder:` works for ingredients only, not for the result.
 
@@ -427,6 +429,27 @@ bees:
 - Items are auto-detected, no prefix needed
 - Verify item exists in Nexo configs
 - Restart after Nexo config changes
+
+## Jobs Integration
+
+With [Jobs](https://www.spigotmc.org/resources/4216/), a player who harvests a hive with shears gets one `Collect` action per honeycomb (a honeycomb block counts as 4). Bottles and dispensers give nothing.
+
+| Bee | Name to declare in the job |
+|-----|----------------------------|
+| Custom bee | `<type>_honeycomb`, for example `redstone-bee_honeycomb` |
+| Vanilla bee | `honeycomb` |
+
+```yaml
+Collect:
+  redstone-bee_honeycomb:
+    income: 2.0
+    experience: 2.0
+  honeycomb:
+    income: 1.0
+    experience: 1.0
+```
+
+**Limit of Jobs:** it only accepts such a name when the part before the first `-` is a material name. `redstone-bee`, `emerald-bee` and `diamond-bee` work. `gold-bee`, `iron-bee` or `ruby-bee` are refused (`invalid Collect type property`), so their honeycombs cannot be paid. Checked with Jobs 5.2.6.2.
 
 ## Creating Custom Hooks
 

@@ -65,7 +65,7 @@ In some place, custom internal placeholders will provide dynamic values.
 ### Main Configuration (`config.yml`)
 
 ```yaml
-debug: true
+debug: false
 fly-animation: flying # For ModelEngine, set this model in ModelEngine bees
 
 bees:
@@ -168,7 +168,7 @@ upgrades:
 2. **Feed bees** with their preferred foods to breed them
 3. **Place beehives** and let bees populate them
 4. **Upgrade beehives** by right-clicking their front face with an upgrade item
-5. **Harvest honey** with shears when beehives are full (bottles do not collect the custom honey)
+5. **Harvest honey** with shears when beehives are full (a bottle gives a honey bottle and loses the stored honeycombs)
 
 ### Bee Management
 - **Capture bees**: Right-click with a Bee Jar or Bee Box

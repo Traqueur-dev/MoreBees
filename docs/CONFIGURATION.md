@@ -515,7 +515,7 @@ production-multiplier: 1.5
 - **Type**: Double (required)
 - **Without upgrade**: 1.0
 - **Range**: 0.1 to 10.0 (recommended)
-- **Description**: Multiplies the honey dropped when the hive is harvested with shears. It does not change the speed
+- **Description**: Multiplies the honey dropped when the hive is harvested with shears, by a player or a dispenser. It does not change the speed
 - **Examples**:
   - `1.0` = Same amount
   - `1.5` = 50% more (rounded down)

@@ -31,8 +31,8 @@ import java.util.stream.Stream;
 
 public class UpgradesManagerImpl implements UpgradesManager {
 
-    private static final float DISPLAY_SIZE = 0.3f; // Taille de l'item display (petit)
-    private static final float OFFSET_FROM_FACE = 0.02f; // Distance de la face
+    private static final float DISPLAY_SIZE = 0.3f; // Size of the item display (small)
+    private static final float OFFSET_FROM_FACE = 0.02f; // Distance from the face
     private static final float CORNER_OFFSET = 0.15f;
 
     private static final double SAME_POSITION = 0.0001;
@@ -104,20 +104,20 @@ public class UpgradesManagerImpl implements UpgradesManager {
 
         ItemDisplay itemDisplay = displayLocation.getWorld().spawn(displayLocation, ItemDisplay.class);
 
-        // Configuration de l'ItemDisplay
+        // Set up the item display
         ItemStack upgradeItem = upgrade.build();
         itemDisplay.setItemStack(upgradeItem);
 
-        // Transformation pour la taille et la position
+        // Transformation for size and position
         Transformation transformation = new Transformation(
                 new Vector3f(0, 0, 0), // Translation
-                new AxisAngle4f(0, 0, 0, 1), // Rotation gauche
+                new AxisAngle4f(0, 0, 0, 1), // Left rotation
                 new Vector3f(DISPLAY_SIZE, DISPLAY_SIZE, DISPLAY_SIZE), // Scale
-                new AxisAngle4f(0, 0, 0, 1) // Rotation droite
+                new AxisAngle4f(0, 0, 0, 1) // Right rotation
         );
         itemDisplay.setTransformation(transformation);
 
-        // Configuration additionnelle
+        // Other settings
         itemDisplay.setBillboard(ItemDisplay.Billboard.FIXED);
         itemDisplay.setViewRange(32.0f);
         itemDisplay.setPersistent(true);
@@ -213,7 +213,7 @@ public class UpgradesManagerImpl implements UpgradesManager {
         // The client shows item displays turned by half a turn: look into the hive so that the icon faces outwards
         blockLocation.setDirection(beehiveData.getFacing().getOppositeFace().getDirection());
 
-        // Calculer la position selon la direction de la ruche
+        // Position depending on the facing of the hive
         return switch (beehiveData.getFacing()) {
             case NORTH -> blockLocation.add(-CORNER_OFFSET, CORNER_OFFSET, -0.5 - OFFSET_FROM_FACE);
             case SOUTH -> blockLocation.add(CORNER_OFFSET, CORNER_OFFSET, 0.5 + OFFSET_FROM_FACE);

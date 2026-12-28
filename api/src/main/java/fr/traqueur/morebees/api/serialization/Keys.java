@@ -25,7 +25,6 @@ public enum Keys {
     INTERNAL_BEEHIVE_DISPLAY_ID,
 
     TOOL_ID,
-    MAX_BEES,
     BEES,
 
     INTERNAL_BEE_DATA_BEE_TYPE,

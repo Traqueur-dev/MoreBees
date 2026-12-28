@@ -189,6 +189,8 @@ Capture and transport bees while preserving their data:
 - **Right-click a block or air** to release one bee
 - **Sneak + Right-click** to release all bees
 
+A tool is never used as the item it is made of: a Bee Jar does not fill with water or honey, in your hand or in a dispenser.
+
 ### 5. Beehive Upgrades
 
 Enhance beehives with upgrade items:
@@ -268,8 +270,9 @@ MoreBees automatically generates recipes for all bee types:
 
 **Honey Tracking:**
 - Each bee type's honey is tracked separately
-- Harvest a full hive with **shears** (a bottle does not collect the custom honey)
+- Harvest a full hive with **shears**, held by a player or placed in a dispenser
 - One harvest drops the honey of every bee type in the hive
+- A **glass bottle** (player or dispenser) gives a honey bottle as usual: the stored honeycombs are lost
 
 ### Capturing Bees
 

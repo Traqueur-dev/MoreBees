@@ -24,7 +24,7 @@ Declare MoreBees as a dependency:
 name: YourPlugin
 version: 1.0.0
 depend: [MoreBees]
-api-version: '1.21'
+api-version: '1.21.4'
 ```
 
 Compile against the API jar and do not shade it: MoreBees provides these classes at runtime. `./gradlew build` creates it in `target-api/`.
@@ -692,6 +692,8 @@ public interface Beehive {
     int getHoneyCombCount(BeeType beeType);
     void addHoney(BeeType beeType, int amount);
     void removeHoney(BeeType beeType, int amount);
+    // Empties the combs of known types and returns them, as a harvest does (drops nothing)
+    Map<BeeType, Integer> takeKnownHoney();
 
     // Item patching: returns a patched copy
     ItemStack patch(ItemStack beehiveItem);
