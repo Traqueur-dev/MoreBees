@@ -3,6 +3,7 @@ package fr.traqueur.morebees.hooks;
 import fr.traqueur.morebees.api.BeePlugin;
 import fr.traqueur.morebees.api.Logger;
 import fr.traqueur.morebees.api.hooks.Hook;
+import fr.traqueur.morebees.hooks.jobs.JobsHook;
 import fr.traqueur.morebees.hooks.modelengine.ModelEngineHook;
 import org.bukkit.Bukkit;
 
@@ -17,6 +18,7 @@ public enum Hooks {
     ITEMS_ADDER("ItemsAdder", () -> new ItemsAdderHook()),
     ORAXEN("Oraxen", () -> new OraxenHook()),
     NEXO("Nexo", () -> new NexoHook()),
+    JOBS("Jobs", () -> new JobsHook())
     ;
 
     private final String pluginName;

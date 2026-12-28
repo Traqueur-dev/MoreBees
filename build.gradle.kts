@@ -57,6 +57,7 @@ repositories {
     maven("https://maven.devs.beer/")
     maven("https://repo.oraxen.com/releases")
     maven("https://repo.nexomc.com/releases")
+    maven("https://jitpack.io")
 }
 
 dependencies {
@@ -70,6 +71,10 @@ dependencies {
     compileOnly("dev.lone:api-itemsadder:4.0.10")
     compileOnly("io.th0rgal:oraxen:1.191.0")
     compileOnly("com.nexomc:nexo:1.9.0")
+    compileOnly("com.github.Zrips:Jobs:v5.2.6.2") {
+        isTransitive = false
+    }
+    compileOnly("com.github.Zrips:CMILib:1.5.9.6")
 }
 
 tasks {
