@@ -99,7 +99,11 @@ public class ToolsManagerImpl implements ToolsManager {
         List<Component> newLore = toolType.lore(bees);
         tool.editMeta(meta -> {
             PersistentDataContainer dataContainer = meta.getPersistentDataContainer();
-            Keys.BEES.set(dataContainer, PersistentDataType.LIST.listTypeFrom(BeeDataDataType.INSTANCE), bees);
+            if (bees.isEmpty()) {
+                Keys.BEES.remove(dataContainer); // Same data as a new tool, so they stack together
+            } else {
+                Keys.BEES.set(dataContainer, PersistentDataType.LIST.listTypeFrom(BeeDataDataType.INSTANCE), bees);
+            }
             meta.lore(newLore);
         });
         return releasedBees;
