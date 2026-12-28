@@ -137,17 +137,17 @@ ItemsAdder integration allows you to use custom items and blocks from ItemsAdder
 
 #### Using ItemsAdder Items
 
-**Format:** `namespace:item_id`
+**Format:** `namespace:item_id` (the namespace is required, use the one from your ItemsAdder pack)
 
 **Example - Custom Food:**
 ```yaml
 bees:
   - type: "ruby-bee"
     foods:
-      - "ruby"
-      - "ruby_block"
+      - "namespace:ruby"
+      - "namespace:ruby_block"
     flowers:
-      - "ruby_ore"
+      - "namespace:ruby_ore"
 ```
 
 **Example - Custom Product:**
@@ -156,10 +156,10 @@ bees:
   - type: "ruby-bee"
     product:
       honey:
-        material: "ruby_honey"
+        material: "namespace:ruby_honey"
         name: "<red>Ruby Honey"
       additional:
-        material: "ruby"
+        material: "namespace:ruby"
 ```
 
 ### ItemsAdder Item IDs
@@ -179,11 +179,11 @@ bees:
     display-name: "<dark_red>Ruby Bee"
     model-id: 5001
     foods:
-      - "ruby"
+      - "namespace:ruby"
       - "REDSTONE"
     flowers:
-      - "ruby_ore"
-      - "ruby_block"
+      - "namespace:ruby_ore"
+      - "namespace:ruby_block"
     product:
       honey:
         material: "HONEYCOMB"
@@ -194,7 +194,7 @@ bees:
         name: "<dark_red>Ruby Honeycomb Block"
         model-id: 5002
       additional:
-        material: "ruby"
+        material: "namespace:ruby"
 ```
 
 #### Amethyst Bee
@@ -204,13 +204,13 @@ bees:
   - type: "amethyst-bee"
     display-name: "<light_purple>Amethyst Bee"
     foods:
-      - "amethyst_shard"
+      - "namespace:amethyst_shard"
     flowers:
       - "AMETHYST_CLUSTER"
-      - "amethyst_flower"
+      - "namespace:amethyst_flower"
     product:
       honey:
-        material: "amethyst_honey"
+        material: "namespace:amethyst_honey"
       additional:
         material: "AMETHYST_SHARD"
 ```
@@ -567,23 +567,23 @@ bees:
     display-name: "<rainbow>Ultimate Bee"
     model: "ultimate_bee"  # ModelEngine
     foods:
-      - "ruby"           # ItemsAdder
+      - "namespace:ruby" # ItemsAdder
       - "sapphire"       # Oraxen
       - "mythril"        # Nexo
       - DIAMOND          # Vanilla
     flowers:
-      - "ruby_ore"       # ItemsAdder
+      - "namespace:ruby_ore" # ItemsAdder
       - "sapphire_ore"   # Oraxen
       - "mythril_ore"    # Nexo
     product:
       honey:
-        material: "ultimate_honey"  # ItemsAdder
+        material: "namespace:ultimate_honey"  # ItemsAdder
         name: "<rainbow>Ultimate Honey"
       additional:
         material: NETHER_STAR  # Vanilla
 ```
 
-**Note:** Items are automatically detected by their plugin hooks - no prefixes needed!
+**Note:** Items are automatically detected by their plugin hooks - no plugin prefix needed. ItemsAdder IDs must include their namespace (`namespace:item_id`).
 
 ### Resource Pack Example
 
@@ -650,7 +650,7 @@ debug: true
 
 Check console for:
 ```
-[MoreBees] [DEBUG] Loading item: itemsadder:ruby
+[MoreBees] [DEBUG] Loading item: namespace:ruby
 [MoreBees] [DEBUG] Hook resolved: ruby_item
 [MoreBees] [DEBUG] Creating recipe: ruby-bee_honey
 ```
@@ -664,7 +664,7 @@ material: "DIAMOND"  # This will use vanilla diamond, not custom
 
 ✅ **Use the custom item ID:**
 ```yaml
-material: "ruby"  # ItemsAdder/Oraxen/Nexo will auto-detect
+material: "ruby"  # Oraxen/Nexo (ItemsAdder: "namespace:ruby")
 ```
 
 ❌ **Typo in item ID:**
@@ -678,7 +678,7 @@ material: "ruby"  # Exact match from plugin config
 ```
 
 **Important Notes:**
-- **ItemsAdder**: Items are auto-detected, just use the item ID
+- **ItemsAdder**: Items are auto-detected, use the full ID with its namespace (`namespace:item_id`)
 - **Oraxen**: Items are auto-detected, no `oraxen:` prefix needed
 - **Nexo**: Items are auto-detected, no `nexo:` prefix needed
 - Vanilla items use uppercase Material names (e.g., `DIAMOND`, `EMERALD`)

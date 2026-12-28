@@ -153,7 +153,7 @@ foods:
 - **Usage**: Right-click bee with food to breed/grow
 - **Notes**:
   - Supports custom items from ItemsAdder, Oraxen, Nexo
-  - Format: `namespace:item_id` for custom items
+  - Format: `namespace:item_id` for ItemsAdder, `item_id` (no prefix) for Oraxen and Nexo
 
 ##### flowers
 ```yaml
@@ -167,7 +167,7 @@ flowers:
 - **Usage**: Bee seeks these blocks and collects nectar
 - **Notes**:
   - Supports custom blocks from ItemsAdder, Oraxen, Nexo
-  - Format: `namespace:block_id` for custom blocks
+  - Format: `namespace:block_id` for ItemsAdder, `block_id` (no prefix) for Oraxen and Nexo
 
 ##### product
 ```yaml
@@ -629,7 +629,7 @@ material: HONEYCOMB
 - **Type**: String (required)
 - **Values**:
   - Bukkit Material name (e.g., `DIAMOND`, `STONE`)
-  - Custom item ID (e.g., `itemsadder:ruby`, `oraxen:emerald_sword`)
+  - Custom item ID (e.g., `namespace:ruby` for ItemsAdder, `emerald_sword` for Oraxen or Nexo)
 - **Validation**: Material/item must exist
 
 #### name
@@ -685,7 +685,7 @@ model-id: 5001
 
 **Custom Plugin Item:**
 ```yaml
-material: itemsadder:ruby
+material: namespace:ruby
 name: "<red>Ruby Gem"
 lore:
   - "<gray>A precious red gem"
@@ -746,17 +746,17 @@ Commonly used formatting tags:
 
 #### ItemsAdder
 ```yaml
-material: "itemsadder:namespace:item_id"
+material: "namespace:item_id"
 ```
 
 #### Oraxen
 ```yaml
-material: "oraxen:item_id"
+material: "item_id"
 ```
 
 #### Nexo
 ```yaml
-material: "nexo:item_id"
+material: "item_id"
 ```
 
 **Note:** Custom items require the respective plugin installed.
