@@ -3,6 +3,7 @@ package fr.traqueur.morebees.managers;
 import fr.traqueur.morebees.api.managers.BeehiveManager;
 import fr.traqueur.morebees.api.managers.UpgradesManager;
 import fr.traqueur.morebees.api.models.Upgrade;
+import fr.traqueur.morebees.api.models.UpgradeDisplay;
 import fr.traqueur.morebees.api.serialization.Keys;
 import fr.traqueur.morebees.api.serialization.datas.UpgradeDataType;
 import fr.traqueur.morebees.listeners.UpgradesListener;
@@ -20,7 +21,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.util.Transformation;
-import org.joml.AxisAngle4f;
+import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 import java.util.List;
@@ -31,8 +32,9 @@ import java.util.stream.Stream;
 
 public class UpgradesManagerImpl implements UpgradesManager {
 
-    private static final float DISPLAY_SIZE = 0.3f; // Size of the item display (small)
     private static final float OFFSET_FROM_FACE = 0.02f; // Distance from the face
+    // Where the entity is, whatever the settings are: this is how the icon of a hive is found again.
+    // The offsets of the settings only move what the client draws.
     private static final float CORNER_OFFSET = 0.15f;
 
     private static final double SAME_POSITION = 0.0001;
@@ -108,14 +110,7 @@ public class UpgradesManagerImpl implements UpgradesManager {
         ItemStack upgradeItem = upgrade.build();
         itemDisplay.setItemStack(upgradeItem);
 
-        // Transformation for size and position
-        Transformation transformation = new Transformation(
-                new Vector3f(0, 0, 0), // Translation
-                new AxisAngle4f(0, 0, 0, 1), // Left rotation
-                new Vector3f(DISPLAY_SIZE, DISPLAY_SIZE, DISPLAY_SIZE), // Scale
-                new AxisAngle4f(0, 0, 0, 1) // Right rotation
-        );
-        itemDisplay.setTransformation(transformation);
+        itemDisplay.setTransformation(this.transformation(upgrade.display()));
 
         // Other settings
         itemDisplay.setBillboard(ItemDisplay.Billboard.FIXED);
@@ -183,18 +178,40 @@ public class UpgradesManagerImpl implements UpgradesManager {
     }
 
     /**
-     * Fixes an icon left by an older version: wrong orientation, or the item of a previous upgrade.
+     * Makes an icon follow the current settings, and fixes the ones left by an older version: wrong orientation, or the
+     * item of a previous upgrade.
      */
     private void refreshDisplay(ItemDisplay icon, Upgrade upgrade, float yaw) {
         if (Math.abs(Math.IEEEremainder(icon.getLocation().getYaw() - yaw, 360)) > SAME_ANGLE) {
             icon.setRotation(yaw, 0);
         }
-        boolean showsUpgrade = this.getUpgradeFromItem(icon.getItemStack())
-                .filter(shown -> shown.id().equals(upgrade.id()))
-                .isPresent();
-        if (!showsUpgrade) {
-            icon.setItemStack(upgrade.build());
+        Transformation transformation = this.transformation(upgrade.display());
+        if (!icon.getTransformation().equals(transformation)) {
+            icon.setTransformation(transformation);
         }
+
+        ItemStack item;
+        try {
+            item = upgrade.build();
+        } catch (IllegalArgumentException e) {
+            // At startup, the plugin of a custom item may still be loading it: the saved icon is kept until then
+            this.getPlugin().getSLF4JLogger().debug("The icon of the upgrade {} is not refreshed: {}", upgrade.id(), e.getMessage());
+            return;
+        }
+        if (!item.isSimilar(icon.getItemStack())) {
+            icon.setItemStack(item);
+        }
+    }
+
+    private Transformation transformation(UpgradeDisplay display) {
+        float scale = (float) display.scale();
+        // The entity looks into the hive: its right is the left of the player who looks at the front
+        Vector3f translation = new Vector3f(
+                CORNER_OFFSET - (float) display.offsetX(),
+                (float) display.offsetY() - CORNER_OFFSET,
+                0
+        );
+        return new Transformation(translation, new Quaternionf(), new Vector3f(scale), new Quaternionf());
     }
 
     private boolean areEntitiesLoaded(Location location) {

@@ -4,6 +4,7 @@ import fr.traqueur.morebees.api.Messages;
 import fr.traqueur.morebees.api.models.BeeType;
 import fr.traqueur.morebees.api.models.Tool;
 import fr.traqueur.morebees.api.models.Upgrade;
+import fr.traqueur.morebees.api.models.UpgradeDisplay;
 import fr.traqueur.morebees.api.settings.GlobalSettings;
 import fr.traqueur.morebees.api.settings.ItemStackWrapper;
 import fr.traqueur.morebees.api.settings.UpgradeSettings;
@@ -98,6 +99,30 @@ class BundledConfigurationTest {
 
         assertTrue(globalSettings().bees().stream().noneMatch(BeeType::isUnknown));
         assertTrue(upgradeSettings().upgrades().stream().noneMatch(Upgrade::isUnknown));
+    }
+
+    @Test
+    void theDisplayOfAnUpgradeIsOptionalAndSoIsEachOfItsValues() {
+        assertTrue(upgradeSettings().upgrades().stream().allMatch(upgrade -> upgrade.display().equals(UpgradeDisplay.DEFAULT)));
+
+        assertEquals(new UpgradeDisplay(1, UpgradeDisplay.DEFAULT.offsetX(), UpgradeDisplay.DEFAULT.offsetY()),
+                upgradeWithDisplay("{scale: 1.0}").display());
+        assertEquals(new UpgradeDisplay(1.5, 0, -0.25),
+                upgradeWithDisplay("{scale: 1.5, offset-x: 0, offset-y: -0.25}").display());
+        assertThrows(StructuraException.class, () -> upgradeWithDisplay("{scale: 0}"));
+        assertThrows(StructuraException.class, () -> upgradeWithDisplay("{offset-x: .nan}"));
+    }
+
+    private static Upgrade upgradeWithDisplay(String display) {
+        return Structura.parse("""
+                id: level-1
+                max-bees: 3
+                production-multiplier: 1.5
+                produce-blocks: false
+                item:
+                  material: COPPER_INGOT
+                display: %s
+                """.formatted(display), Upgrade.class);
     }
 
     @Test

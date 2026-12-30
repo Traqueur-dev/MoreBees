@@ -25,6 +25,7 @@ The changes of MoreBees that matter to a server or to a plugin that uses the API
 - Oraxen string, chorus and shaped blocks and furniture, and ItemsAdder furniture, can be flowers and mutation blocks.
 - A mistake in a config file is reported with its line and its field.
 - A wrong item or block name in `foods`, `flowers` or `blocks` is reported in the console, with the closest name.
+- Upgrades can have a `display`: the size and the place of their item on the hive. With the [example resource pack](https://github.com/Traqueur-dev/MoreBees/blob/main/docs/beehive-upgrades.md#change-how-it-looks-on-the-hive), an upgrade becomes a frame on the front of the hive.
 
 ### Changed
 
@@ -68,3 +69,4 @@ The changes of MoreBees that matter to a server or to a plugin that uses the API
 - `BeeManager#spawnBee` returns whether the bee was spawned, and `BeeManager#computeChildType` needs a location.
 - `BeeData` has a `name`, and `BeeManager#spawnBee` takes a `BeeData` to spawn a bee with it.
 - `Breed` and `Mutation` have `conditions`, and `Mutation` has a `chance`.
+- `Upgrade` has a `display`. The constructor without it still works.
