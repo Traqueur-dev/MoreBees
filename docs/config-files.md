@@ -86,6 +86,9 @@ If several breeds have the same parents, the first one whose conditions are met 
 | `production-multiplier` | yes | Multiplies the harvest with shears, rounded down |
 | `produce-blocks` | yes | `true` gives honey blocks instead of honeycombs |
 | `item` | yes | The [item](#items) of the upgrade. Its lore can use `%max-bees%`, `%production-multiplier%` and `%produce-blocks%` |
+| `display.scale` | no | The size of the item on the hive. `1.0` is as large as the hive. Without it, `0.3` |
+| `display.offset-x` | no | How far to the right of the centre of the front, in blocks. Negative goes left. Without it, `0.15` |
+| `display.offset-y` | no | How far above the centre of the front, in blocks. Negative goes down. Without it, `0.15` |
 
 If you remove an upgrade that hives still have, it has no effect and players cannot take it off until you put it back. If the hive is destroyed, it drops a paper with the id of the upgrade. This paper works as the upgrade once you put it back.
 

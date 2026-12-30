@@ -49,5 +49,33 @@ upgrades:
 | `production-multiplier` | How many honeycombs you get with shears. The hive does not fill faster. The result is rounded down |
 | `produce-blocks` | `true` gives a honey block in place of each honeycomb. A block crafts back into 4 honeycombs, so this is 4 times the honey |
 | `item` | The item of the upgrade, see [items](config-files.md#items) |
+| `display` | Optional: the size and the place of the item on the hive, see [below](#change-how-it-looks-on-the-hive) |
 
 If you remove `level-1`, `level-2` or `level-3`, also delete its file in the `recipes/` folder. To let players craft yours, [add a recipe](recipes.md).
+
+## Change how it looks on the hive
+
+With a resource pack, an upgrade can cover the front of the hive instead of showing a small icon. The [example pack](../examples/upgrade-resource-pack) has a copper, an iron and a gold frame for the three upgrades of the plugin. The players need Minecraft 1.21.4 or newer.
+
+1. Zip what is inside the folder `upgrade-resource-pack`, with `pack.mcmeta` at the root of the zip, and give it to the players.
+2. In `upgrades.yml`, add `model-id` to the item and `display` to the upgrade:
+
+   ```yaml
+   - id: level-1
+     item:
+       material: COPPER_INGOT
+       model-id: 1001
+       # keep the name and the lore
+     display:
+       scale: 1.0
+       offset-x: 0.0
+       offset-y: 0.0
+     # keep the other lines
+   ```
+
+   Use `1002` for `level-2` and `1003` for `level-3`.
+3. Run `/morebees reload`. The hives already placed change too.
+
+Without the pack, players see a large ingot on the hive: keep the default `display` if the pack is not required on your server.
+
+It is one item with two models. The files in `assets/minecraft/items/` choose the model from `display_context`: `none` is the item on the hive, and everything else is the icon. In your own model, the south side is the front, and the front of the hive is at `z = 7.7` with a scale of `1.0`.

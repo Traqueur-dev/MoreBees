@@ -7,6 +7,7 @@ import fr.traqueur.morebees.api.serialization.Keys;
 import fr.traqueur.morebees.api.serialization.datas.UpgradeDataType;
 import fr.traqueur.morebees.api.settings.ItemStackWrapper;
 import fr.traqueur.morebees.api.util.Formatter;
+import fr.traqueur.structura.annotations.Options;
 import fr.traqueur.structura.api.Loadable;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataContainer;
@@ -23,11 +24,37 @@ import java.math.RoundingMode;
  * @param maxBees              how many bees the hive takes
  * @param productionMultiplier what multiplies the harvest with shears
  * @param produceBlocks        whether the harvest gives honey blocks
+ * @param display              how the item is shown on the hive, {@link UpgradeDisplay#DEFAULT} if it is not given
  */
-public record Upgrade(String id, ItemStackWrapper item, int maxBees, double productionMultiplier, boolean produceBlocks) implements Loadable {
+public record Upgrade(String id,
+                      ItemStackWrapper item,
+                      int maxBees,
+                      double productionMultiplier,
+                      boolean produceBlocks,
+                      @Options(optional = true) UpgradeDisplay display) implements Loadable {
 
     /** A hive without upgrade. */
     public static final Upgrade NONE = new Upgrade("none", ItemStackWrapper.EMPTY, 3, 1.0, false);
+
+    /**
+     * Uses the default display when there is none.
+     */
+    public Upgrade {
+        display = display == null ? UpgradeDisplay.DEFAULT : display;
+    }
+
+    /**
+     * Creates an upgrade shown as a small icon.
+     *
+     * @param id                   the id
+     * @param item                 the item, or null for an unknown upgrade
+     * @param maxBees              how many bees the hive takes
+     * @param productionMultiplier what multiplies the harvest with shears
+     * @param produceBlocks        whether the harvest gives honey blocks
+     */
+    public Upgrade(String id, ItemStackWrapper item, int maxBees, double productionMultiplier, boolean produceBlocks) {
+        this(id, item, maxBees, productionMultiplier, produceBlocks, UpgradeDisplay.DEFAULT);
+    }
 
     /**
      * Creates the upgrade read for an id that is not in {@code upgrades.yml}.
