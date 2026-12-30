@@ -30,12 +30,18 @@ The order of the parents does not matter. You can put the same bee twice.
 
 ## Mutations
 
-A bee mutates when it carries nectar and flies **right above** one of the `blocks`. Then:
+A bee mutates when it carries nectar and flies **just above** one of the `blocks`, with at most one block of air between them. Then:
 
 - the block is destroyed,
 - the bee drops an egg of the new type, and loses its nectar.
 
-The bee itself does not change. It does not look for these blocks: put them between its flower and its hive, so that it flies over them.
+The bee itself does not change. It does not look for these blocks: guide it with its food, or put them between its flower and its hive.
+
+To guide a bee:
+
+1. Wait until it carries nectar: its back is covered with white dots. Keep the food out of your hands until then, or the bee leaves its flower to follow you.
+2. Hold one of the `foods` of its type. For a `normal` bee, hold a flower.
+3. Walk over the block and a few steps further. The bee stops before it reaches you, so do not wait on the block.
 
 A chest or another block with items inside is never destroyed.
 
