@@ -8,17 +8,18 @@ import fr.traqueur.morebees.api.managers.BeeManager;
 import fr.traqueur.morebees.api.models.BeeType;
 import fr.traqueur.morebees.api.settings.BreedSettings;
 import org.bukkit.Bukkit;
-import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Bee;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.EnumSet;
+import java.util.Optional;
 
 /**
- * Looks at the block right under a bee with nectar, each time the server runs the goals of the bee (every 2 ticks).
- * It never becomes active, so it takes nothing from the other goals.
+ * Looks at the block under a bee with nectar, each time the server runs the goals of the bee (every 2 ticks).
+ * It never becomes active, so it takes nothing from the other goals: a player can guide the bee with its food.
  */
 public class BeeMutateGoal implements Goal<@NotNull Bee> {
 
@@ -42,21 +43,29 @@ public class BeeMutateGoal implements Goal<@NotNull Bee> {
             return false;
         }
 
-        Location below = this.bee.getLocation().subtract(0, 1, 0);
-        Block block = below.getBlock();
-        if (block.isEmpty()) {
+        Block block = blockUnder(this.bee.getLocation().getBlock()).orElse(null);
+        if (block == null) {
             return false;
         }
         this.plugin.getSettings(BreedSettings.class).getMutation(this.beeType, block).ifPresent(mutation -> {
             this.nextTryTick = Bukkit.getCurrentTick() + RETRY_TICKS;
             if (Math.random() < mutation.chance()) {
-                this.plugin.getManager(BeeManager.class).mutate(this.bee, mutation, below);
+                this.plugin.getManager(BeeManager.class).mutate(this.bee, mutation, block.getLocation().toCenterLocation());
             } else {
                 // Without this the bee would try again at once: any chance would end up as a success
                 this.bee.setHasNectar(false);
             }
         });
         return false;
+    }
+
+    // A bee that follows a player does not fly at an exact height: one block of air under it is accepted.
+    static Optional<Block> blockUnder(Block origin) {
+        Block below = origin.getRelative(BlockFace.DOWN);
+        if (below.isEmpty()) {
+            below = below.getRelative(BlockFace.DOWN);
+        }
+        return below.isEmpty() ? Optional.empty() : Optional.of(below);
     }
 
     @Override

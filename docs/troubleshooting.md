@@ -37,7 +37,7 @@ Use **shears** on the full hive. A bottle gives normal honey and empties the hiv
 ## My bee does not mutate
 
 - It carries nectar: its back is covered with white dots.
-- It flies right above the block. One block of air between them is too much.
+- It flies just above the block, with at most one block of air between them. It does not look for the block: [guide it with its food](breeding-and-mutations.md#mutations).
 - The `conditions` are met, and the `chance` did not fail. After a failure, it needs a new flower.
 - The block is not a chest or another block with items inside.
 - No plugin protects the region. In WorldGuard, look at the flag `bee-mutation`.
