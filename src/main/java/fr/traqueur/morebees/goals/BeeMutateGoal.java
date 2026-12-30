@@ -43,7 +43,7 @@ public class BeeMutateGoal implements Goal<@NotNull Bee> {
             return false;
         }
 
-        Block block = blockUnder(this.bee.getLocation().getBlock()).orElse(null);
+        Block block = this.findBlockUnderBee().orElse(null);
         if (block == null) {
             return false;
         }
@@ -60,8 +60,8 @@ public class BeeMutateGoal implements Goal<@NotNull Bee> {
     }
 
     // A bee that follows a player does not fly at an exact height: one block of air under it is accepted.
-    static Optional<Block> blockUnder(Block origin) {
-        Block below = origin.getRelative(BlockFace.DOWN);
+    Optional<Block> findBlockUnderBee() {
+        Block below = this.bee.getLocation().getBlock().getRelative(BlockFace.DOWN);
         if (below.isEmpty()) {
             below = below.getRelative(BlockFace.DOWN);
         }

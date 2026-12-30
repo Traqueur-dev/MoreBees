@@ -1,7 +1,9 @@
 package fr.traqueur.morebees.goals;
 
+import org.bukkit.Location;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
+import org.bukkit.entity.Bee;
 import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Proxy;
@@ -25,8 +27,22 @@ class BeeMutateGoalTest {
                 });
     }
 
+    private static Bee bee(Set<Integer> solid) {
+        Location location = new Location(null, 0, BEE_Y, 0) {
+            @Override
+            public Block getBlock() {
+                return block(BEE_Y, solid);
+            }
+        };
+        return (Bee) Proxy.newProxyInstance(Bee.class.getClassLoader(), new Class<?>[]{Bee.class},
+                (proxy, method, args) -> switch (method.getName()) {
+                    case "getLocation" -> location;
+                    default -> throw new UnsupportedOperationException(method.getName());
+                });
+    }
+
     private static Optional<Integer> heightUnderBee(Integer... solid) {
-        return BeeMutateGoal.blockUnder(block(BEE_Y, Set.of(solid))).map(Block::getY);
+        return new BeeMutateGoal(null, bee(Set.of(solid)), null).findBlockUnderBee().map(Block::getY);
     }
 
     @Test
