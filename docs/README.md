@@ -1,5 +1,7 @@
 # MoreBees documentation
 
+MoreBees brings the idea of the mod [Resourceful Bees](https://www.curseforge.com/minecraft/mc-mods/resourceful-bees) to Paper servers: bees that give resources.
+
 New here? Install the plugin with the [README](https://github.com/Traqueur-dev/MoreBees#install), then follow the [quick start](quick-start.md).
 
 ## Guides
