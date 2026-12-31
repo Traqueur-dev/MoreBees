@@ -24,18 +24,28 @@ The bee takes nectar from the redstone block and brings it to the hive. It takes
 
 When honey drips from the hive, use **shears** on it. You get redstone honeycombs. A bottle gives normal honey, and the redstone honeycombs are lost.
 
-## 5. Craft
+## 5. Get the resource
+
+Get a centrifuge, place it and click it:
+
+```
+/morebees machine <player> centrifuge
+```
+
+Put the redstone honeycombs on the left and coal in the fuel slot. Each one gives 1 redstone ore after 10 seconds, and sometimes a normal honeycomb.
+
+You can also store the honeycombs as blocks:
 
 | In a crafting grid | You get |
 |--------------------|---------|
-| 1 redstone honeycomb | 1 redstone ore |
 | 4 redstone honeycombs, in a square | 1 redstone honey block |
 | 1 redstone honey block | 4 redstone honeycombs |
 
-Every bee has these three recipes, with its own items.
+Every bee has these recipes, with its own items.
 
 ## Next
 
 - [Create a bee](create-a-bee.md)
 - [Get new bees without commands](breeding-and-mutations.md)
+- [Craft a centrifuge, and build a faster one](centrifuges.md)
 - [Harvest more](beehive-upgrades.md)

@@ -1,0 +1,22 @@
+# What the honeycombs give in a centrifuge.
+# The speed, the menu and the blocks of each centrifuge are in the machines folder.
+
+# true: a honeycomb also becomes its item in a crafting grid, without a centrifuge
+comb-crafting: false
+
+# Every honeycomb gives the "additional" item of its bee, and can give these too
+by-products:
+  - item:
+      material: HONEYCOMB
+    chance: 0.2
+  - item:
+      material: HONEY_BOTTLE
+    chance: 0.25
+    consumes: bottle # one item of this slot of the machine
+
+# The bees that are different. For example, half of the diamonds, in twice the time:
+# bees:
+#   - bee: diamond-bee
+#     chance: 0.5
+#     time: 2.0
+bees: []

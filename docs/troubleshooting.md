@@ -42,6 +42,17 @@ Use **shears** on the full hive. A bottle gives normal honey and empties the hiv
 - The block is not a chest or another block with items inside.
 - No plugin protects the region. In WorldGuard, look at the flag `bee-mutation`.
 
+## I cannot craft the resource from a honeycomb
+
+It comes from a [centrifuge](centrifuges.md). To have the craft too, set `comb-crafting: true` in `centrifuge.yml`.
+
+## My centrifuge does not work
+
+- It has fuel, and room for the results.
+- A large one is complete: click it to see the missing blocks.
+- Its honeycomb comes from a bee of MoreBees. A normal honeycomb gives nothing.
+- The console does not say `Machine not loaded`. With a custom block, this line can appear once at startup, before the other plugin has loaded its items.
+
 ## The upgrade does not go on the hive
 
 Click the **front**, the side with the hole. The item has to come from the command or from a recipe of the plugin: a normal ingot does nothing.

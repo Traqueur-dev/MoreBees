@@ -1,6 +1,6 @@
 # Create a bee
 
-In this guide you add an amethyst bee. It feeds on amethyst shards, looks for amethyst blocks, and gives honeycombs that you craft into shards.
+In this guide you add an amethyst bee. It feeds on amethyst shards, looks for amethyst blocks, and gives honeycombs that a centrifuge turns into shards.
 
 You need MoreBees on your server, and to be an operator.
 
@@ -36,7 +36,7 @@ Every line of this example is required, except the two `name` lines.
 | `flowers` | The blocks where it takes its nectar |
 | `honey` | The honeycomb you harvest |
 | `honey-block` | What four honeycombs become |
-| `additional` | What one honeycomb becomes in a crafting grid |
+| `additional` | What one honeycomb gives in a [centrifuge](centrifuges.md) |
 
 Items and blocks use the [names of Bukkit](https://jd.papermc.io/paper/1.21.4/org/bukkit/Material.html), in capitals. Items of Nexo, Oraxen and ItemsAdder [work too](custom-items.md).
 
@@ -56,7 +56,7 @@ Use the egg on the ground, near a hive and an amethyst block. The bee sees flowe
 
 The bee takes nectar from the amethyst block and brings it to the hive. With one bee, the hive takes about 10 minutes to fill up. When honey drips from it, use **shears** on the hive. A bottle gives normal honey, and the amethyst honeycombs are lost.
 
-Put one amethyst honeycomb in a crafting grid to get a shard.
+Put one amethyst honeycomb in a [centrifuge](centrifuges.md) to get a shard.
 
 ## Next
 

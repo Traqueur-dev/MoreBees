@@ -1,0 +1,20 @@
+type: shaped
+
+group: centrifuge
+
+category: misc
+
+pattern:
+  - "#H#"
+  - "#G#"
+  - "#R#"
+
+result:
+  item: "morebees:centrifuge"
+  amount: 1
+
+ingredients:
+  "#": "iron_ingot"
+  H: "honeycomb"
+  G: "grindstone"
+  R: "redstone"

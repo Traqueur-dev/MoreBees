@@ -2,13 +2,13 @@
 
 Write the id of the item where you would write the name of a Minecraft item. MoreBees finds the plugin on its own.
 
-| Plugin | In the config files | In a recipe file |
+| Plugin | In the config files | In a recipe or a machine file |
 |--------|---------------------|------------------|
 | Nexo | `mythril` | `nexo:mythril` |
 | Oraxen | `mythril` | `oraxen:mythril` |
 | ItemsAdder | `my_pack:mythril` | `itemsadder:my_pack:mythril` |
 
-Only the recipe files need the name of the plugin.
+Only the files of `recipes/` and `machines/` need the name of the plugin.
 
 ## A complete bee
 

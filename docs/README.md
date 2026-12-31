@@ -8,6 +8,7 @@ New here? Install the plugin with the [README](https://github.com/Traqueur-dev/M
 - [Create a bee](create-a-bee.md)
 - [Breeding and mutations](breeding-and-mutations.md)
 - [Beehive upgrades](beehive-upgrades.md)
+- [Centrifuges](centrifuges.md)
 - [Catch and move bees](catch-bees.md)
 - [Recipes](recipes.md)
 - [Use Nexo, Oraxen or ItemsAdder items](custom-items.md)

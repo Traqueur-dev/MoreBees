@@ -2,15 +2,16 @@
 
 ## Honey
 
-Each bee gets its three recipes on its own, from its `product`. You have nothing to write:
+Each bee gets its recipes on its own, from its `product`. You have nothing to write:
 
-- 1 honeycomb gives 1 `additional`
 - 4 honeycombs in a square give 1 honey block
 - 1 honey block gives 4 honeycombs
 
-## Tools and upgrades
+The `additional` item comes from a [centrifuge](centrifuges.md). To also craft it from 1 honeycomb, set `comb-crafting: true` in `centrifuge.yml`.
 
-The recipes of the jar, the box and the upgrades are in `plugins/MoreBees/recipes/`, one file each. Change them or add your own. For example, this makes the bee jar cheaper:
+## Tools, upgrades and centrifuges
+
+The recipes of the jar, the box, the upgrades and the centrifuges are in `plugins/MoreBees/recipes/`, one file each. Change them or add your own. For example, this makes the bee jar cheaper:
 
 ```yaml
 type: shapeless
@@ -47,6 +48,7 @@ Run `/morebees reload` to read the files again. A file with a mistake is skipped
 | Any item of a tag, as an ingredient | `"#planks"` |
 | A tool | `"morebees:BEE_JAR"` or `"morebees:BEE_BOX"` |
 | An upgrade | `"morebees:level-1"`, with its id |
+| A centrifuge | `"morebees:centrifuge"`, with the name of its file |
 | Of Nexo | `"nexo:my_item"` |
 | Of Oraxen | `"oraxen:my_item"` |
 | Of ItemsAdder | `"itemsadder:my_pack:my_item"` |

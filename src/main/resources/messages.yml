@@ -22,6 +22,9 @@ bee-box-content: "%beetype% x%amount%"
 
 tool-full: "<red>Your %tool% is already full!"
 
+machine-command-desc: "<gray>Gives a machine to a player."
+machine-command-success: "<green>Successfully given %machine% to %player%!"
+
 tool-command-desc: "<gray>Gives a tool to a player."
 tool-command-success: "<green>Successfully given %tool% to %player%!"
 

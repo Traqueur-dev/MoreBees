@@ -49,6 +49,10 @@ allprojects {
 }
 
 repositories {
+    // Until Ingenia 0.1.0 is on Maven Central: run "./gradlew publishToMavenLocal" in its repository first
+    mavenLocal {
+        content { includeGroup("dev.traqueur.ingenia") }
+    }
     maven("https://mvn.lumine.io/repository/maven-public/")
     maven("https://repo.oraxen.com/releases")
     maven("https://repo.nexomc.com/releases")
@@ -64,6 +68,7 @@ dependencies {
 
     // Shaded into the jar and relocated to avoid clashes.
     implementation(libs.bstats)
+    implementation(libs.ingenia)
 
     // Provided by the server, used to turn debug messages on.
     compileOnly(libs.log4j.core)
@@ -92,6 +97,7 @@ tasks {
         archiveClassifier.set("")
         destinationDirectory.set(targetFolder)
         relocate("org.bstats", "fr.traqueur.morebees.libs.bstats")
+        relocate("fr.traqueur.ingenia", "fr.traqueur.morebees.libs.ingenia")
     }
 
     runServer {

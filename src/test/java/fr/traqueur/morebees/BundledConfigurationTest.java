@@ -5,6 +5,7 @@ import fr.traqueur.morebees.api.models.BeeType;
 import fr.traqueur.morebees.api.models.Tool;
 import fr.traqueur.morebees.api.models.Upgrade;
 import fr.traqueur.morebees.api.models.UpgradeDisplay;
+import fr.traqueur.morebees.api.settings.CentrifugeSettings;
 import fr.traqueur.morebees.api.settings.GlobalSettings;
 import fr.traqueur.morebees.api.settings.ItemStackWrapper;
 import fr.traqueur.morebees.api.settings.UpgradeSettings;
@@ -36,7 +37,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class BundledConfigurationTest {
 
-    private static final List<String> RECIPES = List.of("beebox", "beejar", "upgrade-1", "upgrade-2", "upgrade-3");
+    private static final List<String> RECIPES = List.of("beebox", "beejar", "upgrade-1", "upgrade-2", "upgrade-3",
+            "centrifuge", "large-centrifuge", "elite-centrifuge");
+    private static final List<String> MACHINES = List.of("centrifuge", "large-centrifuge", "elite-centrifuge");
 
     @Test
     void configLoadsWithUniqueBeeTypesAndExistingMaterials() {
@@ -181,13 +184,43 @@ class BundledConfigurationTest {
             for (String item : items) {
                 if (item.startsWith("morebees:")) {
                     String id = item.substring("morebees:".length());
-                    assertTrue(tools.contains(id.toUpperCase(Locale.ROOT)) || upgrades.getUpgrade(id).isPresent(),
+                    assertTrue(tools.contains(id.toUpperCase(Locale.ROOT)) || upgrades.getUpgrade(id).isPresent() || MACHINES.contains(id),
                             recipe + " refers to an unknown item: " + item);
                 } else if (!item.startsWith("#")) {
                     assertMaterial(item.toUpperCase(Locale.ROOT));
                 }
             }
         }
+    }
+
+    @Test
+    void centrifugeLoadsAndItsByProductsUseSlotsOfTheMachines() throws IOException {
+        CentrifugeSettings settings = Structura.loadFromResource("/centrifuge.yml", CentrifugeSettings.class);
+
+        assertFalse(settings.combCrafting());
+        assertTrue(settings.bees().isEmpty());
+        for (String machine : MACHINES) {
+            Map<String, Object> file = yaml("/machines/" + machine + ".yml");
+            assertEquals("combs", file.get("processor"), machine);
+            String slots = ((Map<?, ?>) file.get("menu")).get("slots").toString();
+            for (CentrifugeSettings.ByProduct product : settings.byProducts()) {
+                assertMaterial(product.item().material());
+                assertTrue(product.consumes() == null || slots.contains("name=" + product.consumes()), machine);
+            }
+        }
+    }
+
+    @Test
+    void theValuesOfACentrifugeRuleAreOptionalAndChecked() {
+        assertEquals(new CentrifugeSettings.BeeRule("iron-bee", 1, 1), rule("bee: iron-bee"));
+        assertEquals(new CentrifugeSettings.BeeRule("iron-bee", 0.5, 2), rule("{bee: iron-bee, chance: 0.5, time: 2.0}"));
+        assertThrows(StructuraException.class, () -> rule("{bee: iron-bee, chance: 20}"));
+        assertThrows(StructuraException.class, () -> rule("{bee: iron-bee, chance: .nan}"));
+        assertThrows(StructuraException.class, () -> rule("{bee: iron-bee, time: 0}"));
+    }
+
+    private static CentrifugeSettings.BeeRule rule(String yaml) {
+        return Structura.parse(yaml, CentrifugeSettings.BeeRule.class);
     }
 
     private static GlobalSettings globalSettings() {

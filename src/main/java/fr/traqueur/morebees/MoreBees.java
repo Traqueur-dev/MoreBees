@@ -3,6 +3,7 @@ package fr.traqueur.morebees;
 import fr.traqueur.commands.CommandManager;
 import fr.traqueur.commands.brigadier.Brigadier;
 import fr.traqueur.commands.bukkit.BukkitCommands;
+import fr.traqueur.ingenia.api.MachineType;
 import fr.traqueur.morebees.api.BeePlugin;
 import fr.traqueur.morebees.api.hooks.Hook;
 import fr.traqueur.morebees.api.hooks.ItemProviderHook;
@@ -13,12 +14,14 @@ import fr.traqueur.morebees.api.managers.UpgradesManager;
 import fr.traqueur.morebees.api.models.BeeType;
 import fr.traqueur.morebees.api.models.Upgrade;
 import fr.traqueur.morebees.api.settings.BreedSettings;
+import fr.traqueur.morebees.api.settings.CentrifugeSettings;
 import fr.traqueur.morebees.api.settings.GlobalSettings;
 import fr.traqueur.morebees.api.settings.Settings;
 import fr.traqueur.morebees.api.settings.UpgradeSettings;
 import fr.traqueur.morebees.api.util.Util;
 import fr.traqueur.morebees.commands.MoreBeesRootCommand;
 import fr.traqueur.morebees.commands.arguments.BeeTypeArgument;
+import fr.traqueur.morebees.commands.arguments.MachineArgument;
 import fr.traqueur.morebees.commands.arguments.UpgradeArgument;
 import fr.traqueur.morebees.hooks.Hooks;
 import fr.traqueur.morebees.listeners.CraftingListener;
@@ -26,6 +29,7 @@ import fr.traqueur.morebees.managers.BeeManagerImpl;
 import fr.traqueur.morebees.managers.BeehiveManagerImpl;
 import fr.traqueur.morebees.managers.ToolsManagerImpl;
 import fr.traqueur.morebees.managers.UpgradesManagerImpl;
+import fr.traqueur.morebees.machines.BeeMachines;
 import fr.traqueur.morebees.recipes.MoreBeesHook;
 import fr.traqueur.morebees.serialization.*;
 import fr.traqueur.morebees.settings.MessagesFile;
@@ -54,6 +58,7 @@ public final class MoreBees extends BeePlugin {
 
     private RecipesAPI recipesAPI;
     private RecipeLoader recipeLoader;
+    private BeeMachines machines;
     private CommandManager<CommandSender> commandManager;
 
     @Override
@@ -84,13 +89,17 @@ public final class MoreBees extends BeePlugin {
         this.registerManager(BeehiveManager.class, new BeehiveManagerImpl());
         this.registerManager(ToolsManager.class, new ToolsManagerImpl());
 
+        this.machines = new BeeMachines(this);
         this.recipesAPI = new RecipesAPI(this, settings.debug());
-        this.recipesAPI.registerHook(new MoreBeesHook(this));
+        this.recipesAPI.registerHook(new MoreBeesHook(this, this.machines));
         // After RecipesAPI, which has to choose its recipe first
-        this.registerListener(new CraftingListener(this));
+        this.registerListener(new CraftingListener(this, this.machines));
 
-        // The item plugins give their items to RecipesAPI, so it must exist before them
-        Hooks.initAll(this);
+        // The item plugins give their items to RecipesAPI and to the machines, so they must exist before them
+        Hooks.initAll(this, this.machines);
+
+        // Before the recipes, which give the machines
+        this.machines.load();
 
         this.recipeLoader = this.recipesAPI.createLoader().addFolder("recipes");
         this.recipeLoader.load();
@@ -110,6 +119,9 @@ public final class MoreBees extends BeePlugin {
         // Null when the startup failed before the commands
         if (this.commandManager != null) {
             this.commandManager.unregisterAll();
+        }
+        if (this.machines != null) {
+            this.machines.close();
         }
 
         this.getSLF4JLogger().info("MoreBees has been disabled in {}ms", (System.currentTimeMillis() - startTime));
@@ -132,6 +144,7 @@ public final class MoreBees extends BeePlugin {
 
     @Override
     public void reloadRecipes() {
+        this.machines.load();
         this.recipesAPI.unregisterAll();
         this.recipeLoader.load();
         this.getManager(BeeManager.class).registerRecipes();
@@ -145,6 +158,7 @@ public final class MoreBees extends BeePlugin {
         this.saveDefault("messages.yml");
         this.saveDefault("breeds.yml");
         this.saveDefault("upgrades.yml");
+        this.saveDefault("centrifuge.yml");
     }
 
     @Override
@@ -156,8 +170,10 @@ public final class MoreBees extends BeePlugin {
         try {
             BreedSettings breeds = this.loadSettings("breeds.yml", BreedSettings.class);
             UpgradeSettings upgrades = this.loadSettings("upgrades.yml", UpgradeSettings.class);
+            CentrifugeSettings centrifuge = this.loadSettings("centrifuge.yml", CentrifugeSettings.class);
             Settings.register(BreedSettings.class, breeds);
             Settings.register(UpgradeSettings.class, upgrades);
+            Settings.register(CentrifugeSettings.class, centrifuge);
         } catch (IllegalStateException e) {
             // At startup there is nothing to go back to, and the plugin stops
             if (previous != null) {
@@ -217,6 +233,7 @@ public final class MoreBees extends BeePlugin {
                 .install(Brigadier.addon())
                 .argumentType(BeeType.class, new BeeTypeArgument(this))
                 .argumentType(Upgrade.class, new UpgradeArgument(this))
+                .argumentType(MachineType.class, new MachineArgument(this.machines))
                 .build();
         this.commandManager.register(new MoreBeesRootCommand(this));
     }

@@ -3,6 +3,7 @@ minecraft = "1.21.4"
 paper = "1.21.4-R0.1-SNAPSHOT"
 
 commands = "6.0.0"
+ingenia = "0.1.0"
 recipes = "4.0.0"
 structura = "3.0.1"
 
@@ -29,6 +30,8 @@ commands-bukkit = { module = "dev.traqueur.commands:platform-bukkit", version.re
 commands-brigadier = { module = "dev.traqueur.commands:addon-brigadier", version.ref = "commands" }
 recipes = { module = "dev.traqueur.recipes:core", version.ref = "recipes" }
 structura = { module = "dev.traqueur.structura:structura-core", version.ref = "structura" }
+
+ingenia = { module = "dev.traqueur.ingenia:core", version.ref = "ingenia" }
 
 bstats = { module = "org.bstats:bstats-bukkit", version.ref = "bstats" }
 junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }

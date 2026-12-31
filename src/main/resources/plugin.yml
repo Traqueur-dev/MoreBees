@@ -29,6 +29,11 @@ permissions:
     default: op
     children:
       morebees.command.help: true
+  morebees.command.machine:
+    description: Give machines
+    default: op
+    children:
+      morebees.command.help: true
   morebees.command.reload:
     description: Reload the configuration
     default: op
