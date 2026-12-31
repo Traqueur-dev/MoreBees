@@ -1,4 +1,4 @@
-package fr.traqueur.morebees.hooks.modelengine;
+package fr.traqueur.morebees.hooks.models;
 
 import org.bukkit.entity.Bee;
 
@@ -7,10 +7,10 @@ import java.util.Set;
 
 public class BeeGrowWatcher implements Runnable {
 
-    private final ModelEngineHook hook;
+    private final ModelHook hook;
     private final Set<Bee> trackedBees;
 
-    public BeeGrowWatcher(ModelEngineHook hook) {
+    public BeeGrowWatcher(ModelHook hook) {
         this.hook = hook;
         this.trackedBees = new HashSet<>();
     }

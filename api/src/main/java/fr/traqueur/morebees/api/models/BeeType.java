@@ -31,7 +31,7 @@ import java.util.Set;
  * @param foods       the names of the items it eats
  * @param flowers     the names of the blocks where it takes nectar
  * @param product     what its honey gives, or null for {@link #NORMAL} and unknown types
- * @param model       the id of its ModelEngine model, or null
+ * @param model       the id of its 3D model in ModelEngine or BetterModel, or null
  */
 public record BeeType(String type,
                       @Options(optional = true) Integer modelId,

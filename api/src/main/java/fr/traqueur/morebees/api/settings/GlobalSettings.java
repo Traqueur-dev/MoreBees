@@ -14,7 +14,7 @@ import java.util.Optional;
  * {@link #bees()} always holds the built-in {@link BeeType#NORMAL} type: it replaces any type declared with its id.
  *
  * @param debug        whether the details are written in the log file
- * @param flyAnimation the ModelEngine animation of the bees
+ * @param flyAnimation the animation of the 3D models of the bees
  * @param bees         the bee types
  * @param beeBox       the item of the bee box
  * @param beeBoxSize   how many bees a bee box takes

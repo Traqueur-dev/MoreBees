@@ -21,6 +21,8 @@ public enum Keys {
     BEE_NAME,
     /** Set on a bee that is invisible because of its 3D model. */
     BEE_HIDDEN_BY_MODEL,
+    /** The model of BetterModel given to a bee. */
+    BEE_MODEL,
 
     /** The upgrade and the honeycombs of a hive, on the block or on its item. */
     BEEHIVE,

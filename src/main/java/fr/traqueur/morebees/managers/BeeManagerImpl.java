@@ -20,7 +20,7 @@ import fr.traqueur.morebees.goals.BeeMutateGoal;
 import fr.traqueur.morebees.goals.BeePollinateGoal;
 import fr.traqueur.morebees.goals.BeeTemptGoal;
 import fr.traqueur.morebees.hooks.Hooks;
-import fr.traqueur.morebees.hooks.modelengine.ModelEngineHook;
+import fr.traqueur.morebees.hooks.models.ModelHook;
 import fr.traqueur.morebees.listeners.BeeListener;
 import fr.traqueur.morebees.models.BeeDataImpl;
 import fr.traqueur.recipes.api.Ingredient;
@@ -187,9 +187,12 @@ public class BeeManagerImpl implements BeeManager {
 
         if(!beeType.isUnknown()) {
             boolean normal = beeType.equals(BeeType.NORMAL);
-            Optional<ModelEngineHook> hookOptional = Hooks.MODEL_ENGINE.get();
-            boolean textured = !normal && hookOptional.map(hook -> hook.overrideModel(bee, beeType)).orElse(false);
-            this.updateVisibility(bee, textured);
+            Optional<ModelHook> models = Hooks.models();
+            boolean textured = !normal && models.map(hook -> hook.overrideModel(bee, beeType)).orElse(false);
+            if (!textured) {
+                models.ifPresent(hook -> hook.removeModel(bee));
+            }
+            this.updateVisibility(bee, textured && models.get().needsInvisibleBee());
             // A normal bee and a model have no name from the plugin
             this.updateName(bee, previous, normal || textured ? null : MiniMessageHelper.parse(beeType.displayName()));
         }
@@ -214,9 +217,9 @@ public class BeeManagerImpl implements BeeManager {
     }
 
     // Being invisible is saved with the bee. It is only undone when we did it: a potion or another plugin can hide a bee too.
-    private void updateVisibility(Bee bee, boolean textured) {
+    private void updateVisibility(Bee bee, boolean hidden) {
         PersistentDataContainer data = bee.getPersistentDataContainer();
-        if (textured) {
+        if (hidden) {
             if (!bee.isInvisible() || bee.hasPotionEffect(PotionEffectType.INVISIBILITY)) {
                 Keys.BEE_HIDDEN_BY_MODEL.set(data, PersistentDataType.BOOLEAN, true);
             }
@@ -224,7 +227,6 @@ public class BeeManagerImpl implements BeeManager {
         } else if (Keys.BEE_HIDDEN_BY_MODEL.get(data, PersistentDataType.BOOLEAN).isPresent()) {
             Keys.BEE_HIDDEN_BY_MODEL.remove(data);
             bee.setInvisible(false);
-            Hooks.MODEL_ENGINE.<ModelEngineHook>get().ifPresent(hook -> hook.removeModel(bee));
         }
     }
 

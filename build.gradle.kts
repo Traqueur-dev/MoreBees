@@ -82,6 +82,9 @@ dependencies {
     compileOnly(libs.nexo) {
         isTransitive = false
     }
+    compileOnly(libs.bundles.bettermodel) {
+        isTransitive = false
+    }
     compileOnly(libs.bundles.craftengine) {
         isTransitive = false
     }
