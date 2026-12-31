@@ -1,0 +1,19 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
+      {
+        "when": "none",
+        "model": {
+          "type": "minecraft:model",
+          "model": "morebees:item/upgrade_1_overlay"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "morebees:item/upgrade_1_icon"
+    }
+  }
+}

@@ -1,0 +1,115 @@
+centrifuge:
+  itemname: "<gold>Centrifuge"
+  material: PAPER
+  Pack:
+    parent_model: block/cube_column
+    textures:
+      side: morebees:block/centrifuge_side
+      end: morebees:block/centrifuge_top
+  Mechanics:
+    custom_block:
+      type: NOTEBLOCK
+      hardness: 3
+      drop:
+        best_tool: PICKAXE
+
+large_centrifuge:
+  itemname: "<gold>Large Centrifuge"
+  material: PAPER
+  Pack:
+    parent_model: block/cube_column
+    textures:
+      side: morebees:block/large_centrifuge_side
+      end: morebees:block/large_centrifuge_top
+  Mechanics:
+    custom_block:
+      type: NOTEBLOCK
+      hardness: 3
+      drop:
+        best_tool: PICKAXE
+
+elite_centrifuge:
+  itemname: "<gold>Elite Centrifuge"
+  material: PAPER
+  Pack:
+    parent_model: block/cube_column
+    textures:
+      side: morebees:block/elite_centrifuge_side
+      end: morebees:block/elite_centrifuge_top
+  Mechanics:
+    custom_block:
+      type: NOTEBLOCK
+      hardness: 3
+      drop:
+        best_tool: PICKAXE
+
+iron_casing:
+  itemname: "<white>Iron Casing"
+  material: PAPER
+  Pack:
+    parent_model: block/cube_all
+    texture: morebees:block/iron_casing
+  Mechanics:
+    custom_block:
+      type: NOTEBLOCK
+      hardness: 3
+      drop:
+        best_tool: PICKAXE
+
+gold_casing:
+  itemname: "<yellow>Gold Casing"
+  material: PAPER
+  Pack:
+    parent_model: block/cube_all
+    texture: morebees:block/gold_casing
+  Mechanics:
+    custom_block:
+      type: NOTEBLOCK
+      hardness: 3
+      drop:
+        best_tool: PICKAXE
+
+upgrade_1:
+  itemname: "Level 1 Upgrade"
+  material: PAPER
+  ItemModel: # the frame on the hive, and the icon everywhere else
+    type: select
+    property: display_context
+    cases:
+      - when: none
+        model:
+          type: model
+          model: morebees:item/upgrade_1_overlay
+    fallback:
+      type: model
+      model: morebees:item/upgrade_1_icon
+
+upgrade_2:
+  itemname: "Level 2 Upgrade"
+  material: PAPER
+  ItemModel: # the frame on the hive, and the icon everywhere else
+    type: select
+    property: display_context
+    cases:
+      - when: none
+        model:
+          type: model
+          model: morebees:item/upgrade_2_overlay
+    fallback:
+      type: model
+      model: morebees:item/upgrade_2_icon
+
+upgrade_3:
+  itemname: "Level 3 Upgrade"
+  material: PAPER
+  ItemModel: # the frame on the hive, and the icon everywhere else
+    type: select
+    property: display_context
+    cases:
+      - when: none
+        model:
+          type: model
+          model: morebees:item/upgrade_3_overlay
+    fallback:
+      type: model
+      model: morebees:item/upgrade_3_icon

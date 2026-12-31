@@ -1,0 +1,83 @@
+info:
+  namespace: morebees
+
+items:
+  centrifuge:
+    name: "&6Centrifuge"
+    graphics:
+      textures:
+        north: block/centrifuge_side
+        south: block/centrifuge_side
+        east: block/centrifuge_side
+        west: block/centrifuge_side
+        up: block/centrifuge_top
+        down: block/centrifuge_top
+    behaviours:
+      block:
+        placed_model:
+          type: REAL_NOTE
+        hardness: 3
+
+  large_centrifuge:
+    name: "&6Large Centrifuge"
+    graphics:
+      textures:
+        north: block/large_centrifuge_side
+        south: block/large_centrifuge_side
+        east: block/large_centrifuge_side
+        west: block/large_centrifuge_side
+        up: block/large_centrifuge_top
+        down: block/large_centrifuge_top
+    behaviours:
+      block:
+        placed_model:
+          type: REAL_NOTE
+        hardness: 3
+
+  elite_centrifuge:
+    name: "&6Elite Centrifuge"
+    graphics:
+      textures:
+        north: block/elite_centrifuge_side
+        south: block/elite_centrifuge_side
+        east: block/elite_centrifuge_side
+        west: block/elite_centrifuge_side
+        up: block/elite_centrifuge_top
+        down: block/elite_centrifuge_top
+    behaviours:
+      block:
+        placed_model:
+          type: REAL_NOTE
+        hardness: 3
+
+  iron_casing:
+    name: "&fIron Casing"
+    graphics:
+      texture: block/iron_casing
+    behaviours:
+      block:
+        placed_model:
+          type: REAL_NOTE
+        hardness: 3
+
+  gold_casing:
+    name: "&eGold Casing"
+    graphics:
+      texture: block/gold_casing
+    behaviours:
+      block:
+        placed_model:
+          type: REAL_NOTE
+        hardness: 3
+
+  upgrade_1:
+    name: "Level 1 Upgrade"
+    item_model: morebees:upgrade_1
+
+  upgrade_2:
+    name: "Level 2 Upgrade"
+    item_model: morebees:upgrade_2
+
+  upgrade_3:
+    name: "Level 3 Upgrade"
+    item_model: morebees:upgrade_3

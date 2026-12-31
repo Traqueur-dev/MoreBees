@@ -213,18 +213,20 @@ class BundledConfigurationTest {
         }
     }
 
-    // Only the blocks can differ between the machines of the jar and the ones of the example packs.
     @Test
-    void theExamplePacksOnlyChangeTheBlocksOfTheMachines() throws IOException {
+    void theExamplePacksOnlyChangeTheLookOfTheMachinesAndOfTheUpgrades() throws IOException {
         Map<String, String> packs = Map.of("nexo", "nexo:", "itemsadder", "itemsadder:morebees:", "craftengine", "craftengine:morebees:");
         for (Map.Entry<String, String> pack : packs.entrySet()) {
             for (String machine : MACHINES) {
                 String expected = resource("/machines/" + machine + ".yml")
                         .replaceFirst("block: \\w+", "block: " + pack.getValue() + machine.replace('-', '_'))
                         .replaceFirst("C: (iron|gold)_block", "C: " + pack.getValue() + "$1_casing");
-                Path file = Path.of("examples/centrifuge-blocks", pack.getKey(), "plugins/MoreBees/machines", machine + ".yml");
+                Path file = Path.of("examples/item-plugins", pack.getKey(), "plugins/MoreBees/machines", machine + ".yml");
                 assertEquals(expected, Files.readString(file), file.toString());
             }
+            String upgrades = Files.readString(Path.of("examples/item-plugins", pack.getKey(), "plugins/MoreBees/upgrades.yml"));
+            assertEquals(resource("/upgrades.yml").replaceAll("material: \\w+", ""),
+                    upgrades.replaceAll("material: [\\w:]+", "").replaceAll("  display:\\n(    .*\\n)+", ""), pack.getKey());
         }
     }
 
