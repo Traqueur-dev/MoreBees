@@ -62,5 +62,5 @@ Put one amethyst honeycomb in a [centrifuge](centrifuges.md) to get a shard.
 
 - Get this bee without a command: [breeding and mutations](breeding-and-mutations.md)
 - Harvest more: [beehive upgrades](beehive-upgrades.md)
-- Give it a 3D model: [ModelEngine](3d-models.md)
+- Give it a 3D model: [ModelEngine or BetterModel](3d-models.md)
 - See every option of a bee: [configuration files](config-files.md#bees)

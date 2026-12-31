@@ -23,7 +23,7 @@ Names and lore use [MiniMessage](https://docs.papermc.io/adventure/minimessage/f
 | Key | Required | What it does |
 |-----|----------|--------------|
 | `debug` | yes | `true` writes more details in `logs/latest.log`, not in the console |
-| `fly-animation` | yes | The animation of the [3D models](3d-models.md). Without ModelEngine, leave it as it is |
+| `fly-animation` | yes | The animation of the [3D models](3d-models.md). Without a plugin for the models, leave it as it is |
 | `bees` | yes | The list of [bees](#bees) |
 | `bee-jar` | yes | The [item](#items) of the bee jar. `%bee%` in the lore is the bee inside |
 | `bee-box` | yes | The [item](#items) of the bee box. `%bees%` in the lore is the list of bees inside |
@@ -44,7 +44,7 @@ Names and lore use [MiniMessage](https://docs.papermc.io/adventure/minimessage/f
 | `product.honey-block` | yes | The [item](#items) of the honey block |
 | `product.additional` | yes | The [item](#items) that a honeycomb gives in a [centrifuge](centrifuges.md) |
 | `model-id` | no | The custom model data of the spawn egg, for a resource pack |
-| `model` | no | The id of a [ModelEngine model](3d-models.md) |
+| `model` | no | The id of its [3D model](3d-models.md) |
 
 ### Rename or remove a bee
 

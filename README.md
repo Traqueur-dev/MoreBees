@@ -8,7 +8,7 @@ It is inspired by the mod [Resourceful Bees](https://www.curseforge.com/minecraf
 - Centrifuges turn the honeycombs into resources, up to large ones of several blocks.
 - Beehive upgrades give more honey or room for more bees.
 - A jar and a box catch bees and move them.
-- Items and blocks of Nexo, Oraxen, ItemsAdder and CraftEngine work, and ModelEngine gives bees a 3D model.
+- Items and blocks of Nexo, Oraxen, ItemsAdder and CraftEngine work, and ModelEngine or BetterModel gives bees a 3D model.
 - An API with events is there for other plugins.
 
 ## Requirements

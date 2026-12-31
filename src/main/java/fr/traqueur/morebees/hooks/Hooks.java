@@ -4,7 +4,9 @@ import fr.traqueur.morebees.api.BeePlugin;
 import fr.traqueur.morebees.api.hooks.Hook;
 import fr.traqueur.morebees.api.hooks.ItemProviderHook;
 import fr.traqueur.morebees.hooks.jobs.JobsHook;
-import fr.traqueur.morebees.hooks.modelengine.ModelEngineHook;
+import fr.traqueur.morebees.hooks.models.BetterModelHook;
+import fr.traqueur.morebees.hooks.models.ModelEngineHook;
+import fr.traqueur.morebees.hooks.models.ModelHook;
 import fr.traqueur.morebees.hooks.worldguard.WorldGuardHook;
 import fr.traqueur.morebees.machines.BeeMachines;
 import fr.traqueur.morebees.recipes.ItemProviderRecipeHook;
@@ -18,6 +20,8 @@ import java.util.function.Supplier;
 public enum Hooks {
 
     MODEL_ENGINE("ModelEngine", () -> new ModelEngineHook()),
+    // After ModelEngine, which is used when both are there
+    BETTER_MODEL("BetterModel", () -> new BetterModelHook()),
     ITEMS_ADDER("ItemsAdder", () -> new ItemsAdderHook()),
     ORAXEN("Oraxen", () -> new OraxenHook()),
     NEXO("Nexo", () -> new NexoHook()),
@@ -66,6 +70,12 @@ public enum Hooks {
             if (hook == null) {
                 hook = hookSupplier.get();
             }
+            if (hook instanceof ModelHook && models().isPresent()) {
+                hook = null;
+                plugin.getSLF4JLogger().warn("The bees use the models of {}, those of {} are ignored: only one of the two can be used",
+                        models().get().name(), pluginName);
+                return true;
+            }
             Hook.register(hook);
             if (hook instanceof ItemProviderHook provider) {
                 plugin.getRecipesAPI().registerHook(new ItemProviderRecipeHook(pluginName, provider));
@@ -79,6 +89,13 @@ public enum Hooks {
             plugin.getSLF4JLogger().error("Could not enable the {} hook, check the version of this plugin: {}", pluginName, e.toString());
         }
         return true;
+    }
+
+    /**
+     * The plugin that gives their models to the bees: ModelEngine or BetterModel, never both.
+     */
+    public static Optional<ModelHook> models() {
+        return Hook.getByClass(ModelHook.class).stream().findFirst();
     }
 
     /**

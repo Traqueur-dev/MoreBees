@@ -63,8 +63,9 @@ See [how to write the ids](custom-items.md). The config files use the id alone, 
 
 ## The 3D model does not show
 
-- The `model` of the bee is the id of the model in ModelEngine.
-- Players have the resource pack of ModelEngine.
+- The `model` of the bee is the id of the model in ModelEngine or BetterModel.
+- Players have the resource pack of this plugin.
+- The server does not have both ModelEngine and BetterModel: only ModelEngine is used.
 - The console names the models and animations that do not exist.
 
 ## My crafting recipe is missing

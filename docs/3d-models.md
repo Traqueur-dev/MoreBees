@@ -1,9 +1,11 @@
-# 3D models with ModelEngine
+# 3D models with ModelEngine or BetterModel
 
-[ModelEngine](https://mythiccraft.io/index.php?resources/) can replace a bee with your own model. MoreBees is built with ModelEngine R4.2.0.
+[ModelEngine](https://mythiccraft.io/index.php?resources/) or [BetterModel](https://modrinth.com/plugin/bettermodel) can replace a bee with your own model. MoreBees is built with ModelEngine R4.2.0, and tested with BetterModel 2.2.0 and 3.9.0. BetterModel 3 needs Java 25.
 
-1. Import your model in ModelEngine, and give its resource pack to the players.
-2. In `config.yml`, add the id of the model to the bee, written as in ModelEngine:
+Use one or the other. If the server has both, MoreBees uses ModelEngine, and the console says that BetterModel is ignored.
+
+1. Import your model in the plugin, and give its resource pack to the players. BetterModel reads the `.bbmodel` files of `plugins/BetterModel/models/`.
+2. In `config.yml`, add the id of the model to the bee, written as in the plugin. With BetterModel, it is the name of the file without `.bbmodel`:
 
    ```yaml
    model: redstone_bee
