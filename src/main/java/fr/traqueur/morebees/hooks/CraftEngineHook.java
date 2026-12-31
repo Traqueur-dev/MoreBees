@@ -15,7 +15,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
-public class CraftEngineHook implements ItemProviderHook {
+public class CraftEngineHook implements ItemProviderHook, LateItems {
     @Override
     public @Nullable String getItemName(ItemStack item) {
         Key id = CraftEngineItems.getCustomItemId(item);
@@ -38,6 +38,11 @@ public class CraftEngineHook implements ItemProviderHook {
         // Without a namespace, CraftEngine would look for the id in all of them: DIAMOND has to stay the one of Minecraft
         BukkitItemDefinition item = product.contains(":") ? CraftEngineItems.byId(Key.of(product)) : null;
         return item == null ? null : item.buildBukkitItem();
+    }
+
+    @Override
+    public boolean areItemsLoaded() {
+        return !CraftEngineItems.loadedItems().isEmpty();
     }
 
     @Override

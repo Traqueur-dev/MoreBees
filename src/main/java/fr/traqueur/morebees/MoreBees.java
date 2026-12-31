@@ -55,9 +55,11 @@ import java.util.stream.Collectors;
 public final class MoreBees extends BeePlugin {
 
     private static final int BSTATS_PLUGIN_ID = 28733;
+    private static final long ITEMS_TIMEOUT = 600;
 
     private RecipesAPI recipesAPI;
     private RecipeLoader recipeLoader;
+    private boolean filesLoaded;
     private BeeMachines machines;
     private CommandManager<CommandSender> commandManager;
 
@@ -98,11 +100,17 @@ public final class MoreBees extends BeePlugin {
         // The item plugins give their items to RecipesAPI and to the machines, so they must exist before them
         Hooks.initAll(this, this.machines);
 
-        // Before the recipes, which give the machines
-        this.machines.load();
-
         this.recipeLoader = this.recipesAPI.createLoader().addFolder("recipes");
-        this.recipeLoader.load();
+        if (Hooks.areItemsLoaded()) {
+            this.loadFiles();
+        } else {
+            // The hooks call reloadRecipes() once the items are there. If they never come, the console has to say what is missing
+            Bukkit.getScheduler().runTaskLater(this, () -> {
+                if (!this.filesLoaded) {
+                    this.reloadRecipes();
+                }
+            }, ITEMS_TIMEOUT);
+        }
 
         this.registerCommands();
 
@@ -144,12 +152,18 @@ public final class MoreBees extends BeePlugin {
 
     @Override
     public void reloadRecipes() {
-        this.machines.load();
         this.recipesAPI.unregisterAll();
-        this.recipeLoader.load();
+        this.loadFiles();
         this.getManager(BeeManager.class).registerRecipes();
         // Called by the reload command, and by the item plugins once their items are loaded
         this.checkNames(true);
+    }
+
+    private void loadFiles() {
+        this.filesLoaded = true;
+        // Before the recipes, which give the machines
+        this.machines.load();
+        this.recipeLoader.load();
     }
 
     @Override

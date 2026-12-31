@@ -64,7 +64,10 @@ public class BeeManagerImpl implements BeeManager {
 
         Bukkit.getScheduler().runTask(this.getPlugin(), () -> {
 
-            this.registerRecipes();
+            // Otherwise they are registered with the other recipes, once the items are there
+            if (Hooks.areItemsLoaded()) {
+                this.registerRecipes();
+            }
             this.patchBees();
         });
     }

@@ -81,6 +81,14 @@ public enum Hooks {
         return true;
     }
 
+    /**
+     * Tells whether the files can be read: before that, the items of the other plugins would look like mistakes.
+     */
+    public static boolean areItemsLoaded() {
+        return Hook.getByClass(ItemProviderHook.class).stream()
+                .allMatch(hook -> !(hook instanceof LateItems late) || late.areItemsLoaded());
+    }
+
     public static void initAll(BeePlugin plugin, BeeMachines machines) {
         for (Hooks hooks : Hooks.values()) {
             if (!hooks.init(plugin, machines)) {

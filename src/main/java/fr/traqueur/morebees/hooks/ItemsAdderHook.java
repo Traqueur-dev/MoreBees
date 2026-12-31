@@ -4,6 +4,7 @@ import dev.lone.itemsadder.api.CustomBlock;
 import dev.lone.itemsadder.api.CustomFurniture;
 import dev.lone.itemsadder.api.CustomStack;
 import dev.lone.itemsadder.api.Events.ItemsAdderLoadDataEvent;
+import dev.lone.itemsadder.api.ItemsAdder;
 import fr.traqueur.morebees.api.BeePlugin;
 import fr.traqueur.morebees.api.hooks.ItemProviderHook;
 import org.bukkit.Bukkit;
@@ -14,7 +15,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
-public class ItemsAdderHook implements ItemProviderHook {
+public class ItemsAdderHook implements ItemProviderHook, LateItems {
     @Override
     public @Nullable String getItemName(ItemStack item) {
         CustomStack stack = CustomStack.byItemStack(item);
@@ -56,6 +57,11 @@ public class ItemsAdderHook implements ItemProviderHook {
             return null;
         }
         return stack.getItemStack();
+    }
+
+    @Override
+    public boolean areItemsLoaded() {
+        return ItemsAdder.areItemsLoaded();
     }
 
     @Override

@@ -51,7 +51,7 @@ It comes from a [centrifuge](centrifuges.md). To have the craft too, set `comb-c
 - It has fuel, and room for the results.
 - A large one is complete: click it to see the missing blocks.
 - Its honeycomb comes from a bee of MoreBees. A normal honeycomb gives nothing.
-- The console does not say `Machine not loaded`. With a custom block, this line can appear once at startup, before the other plugin has loaded its items.
+- The console does not say `Machine not loaded`.
 
 ## The upgrade does not go on the hive
 

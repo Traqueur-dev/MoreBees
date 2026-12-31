@@ -16,7 +16,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
-public class NexoHook implements ItemProviderHook {
+public class NexoHook implements ItemProviderHook, LateItems {
     @Override
     public @Nullable String getItemName(ItemStack item) {
         return NexoItems.idFromItem(item);
@@ -43,6 +43,11 @@ public class NexoHook implements ItemProviderHook {
             return null;
         }
         return builder.build();
+    }
+
+    @Override
+    public boolean areItemsLoaded() {
+        return !NexoItems.itemNames().isEmpty();
     }
 
     @Override
