@@ -21,6 +21,7 @@ public enum Hooks {
     ITEMS_ADDER("ItemsAdder", () -> new ItemsAdderHook()),
     ORAXEN("Oraxen", () -> new OraxenHook()),
     NEXO("Nexo", () -> new NexoHook()),
+    CRAFT_ENGINE("CraftEngine", () -> new CraftEngineHook()),
     JOBS("Jobs", () -> new JobsHook()),
     WORLD_GUARD("WorldGuard", () -> new WorldGuardHook())
     ;

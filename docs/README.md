@@ -11,7 +11,7 @@ New here? Install the plugin with the [README](https://github.com/Traqueur-dev/M
 - [Centrifuges](centrifuges.md)
 - [Catch and move bees](catch-bees.md)
 - [Recipes](recipes.md)
-- [Use Nexo, Oraxen or ItemsAdder items](custom-items.md)
+- [Use Nexo, Oraxen, ItemsAdder or CraftEngine items](custom-items.md)
 - [3D models with ModelEngine](3d-models.md)
 - [Pay players with Jobs](jobs.md)
 

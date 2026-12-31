@@ -18,7 +18,8 @@ The changes of MoreBees that matter to a server or to a plugin that uses the API
 
 ### Added
 
-- Centrifuges: three machines that turn honeycombs into the resource of their bee, with a chance to also get wax and honey. The two largest are built with several blocks. Their block, menu, fuel, speed and chances are in the config.
+- Centrifuges: three machines that turn honeycombs into the resource of their bee, with a chance to also get wax and honey. The two largest are built with several blocks. Their block, menu, fuel, speed and chances are in the config. [Example packs](https://github.com/Traqueur-dev/MoreBees/blob/main/docs/centrifuges.md#give-them-their-own-look) for Nexo, ItemsAdder and CraftEngine give them their own textures.
+- CraftEngine hook: its items and blocks work everywhere the ones of Nexo do.
 - Jobs hook: players are paid when they harvest honeycombs.
 - Mutations can have a `chance`. Breeds and mutations can have `conditions`: biomes, weather and time.
 - Players can get their first custom bee without a command: a wild bee with nectar gives a redstone bee above redstone ore. For an existing server, add this [mutation](https://github.com/Traqueur-dev/MoreBees/blob/main/docs/breeding-and-mutations.md) to `breeds.yml`.

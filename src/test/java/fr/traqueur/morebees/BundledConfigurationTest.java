@@ -17,6 +17,9 @@ import org.yaml.snakeyaml.Yaml;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -210,6 +213,21 @@ class BundledConfigurationTest {
         }
     }
 
+    // Only the blocks can differ between the machines of the jar and the ones of the example packs.
+    @Test
+    void theExamplePacksOnlyChangeTheBlocksOfTheMachines() throws IOException {
+        Map<String, String> packs = Map.of("nexo", "nexo:", "itemsadder", "itemsadder:morebees:", "craftengine", "craftengine:morebees:");
+        for (Map.Entry<String, String> pack : packs.entrySet()) {
+            for (String machine : MACHINES) {
+                String expected = resource("/machines/" + machine + ".yml")
+                        .replaceFirst("block: \\w+", "block: " + pack.getValue() + machine.replace('-', '_'))
+                        .replaceFirst("C: (iron|gold)_block", "C: " + pack.getValue() + "$1_casing");
+                Path file = Path.of("examples/centrifuge-blocks", pack.getKey(), "plugins/MoreBees/machines", machine + ".yml");
+                assertEquals(expected, Files.readString(file), file.toString());
+            }
+        }
+    }
+
     @Test
     void theValuesOfACentrifugeRuleAreOptionalAndChecked() {
         assertEquals(new CentrifugeSettings.BeeRule("iron-bee", 1, 1), rule("bee: iron-bee"));
@@ -233,6 +251,13 @@ class BundledConfigurationTest {
 
     private static void assertMaterial(String name) {
         assertNotNull(Material.getMaterial(name), "unknown material: " + name);
+    }
+
+    private static String resource(String name) throws IOException {
+        try (InputStream stream = BundledConfigurationTest.class.getResourceAsStream(name)) {
+            assertNotNull(stream, "missing resource: " + name);
+            return new String(stream.readAllBytes(), StandardCharsets.UTF_8);
+        }
     }
 
     private static Map<String, Object> yaml(String resource) throws IOException {

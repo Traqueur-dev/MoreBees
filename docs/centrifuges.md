@@ -40,6 +40,18 @@ Place the machine and click it: it shows you the blocks that are missing. Once i
 
 If a block is broken, the machine waits and keeps what is inside. Two machines side by side can share a wall. A click on this wall opens the nearest one.
 
+## Give them their own look
+
+The [example packs](../examples/centrifuge-blocks) have a texture for the three machines, and an iron and a gold casing to build the large ones. There is one for Nexo, one for ItemsAdder and one for CraftEngine. A resource pack alone cannot do it: it would change every iron block of the world.
+
+![The centrifuge, the two casings and the two large centrifuges](../examples/centrifuge-blocks/preview.png)
+
+1. Start the server once with MoreBees and the other plugin, so that they create their files, then stop it.
+2. Copy the folder `plugins` of the pack over the one of your server. It replaces the three files of `MoreBees/machines/`: if you changed them, only copy the lines `block:` and `C:`.
+3. Start the server. If the players do not see the textures, look at how the other plugin sends its resource pack.
+
+The machines already placed on the old blocks stop: take them back before. 4 iron or gold blocks in a square give 4 casings.
+
 ## Change what the honeycombs give
 
 This is in `plugins/MoreBees/centrifuge.yml`:

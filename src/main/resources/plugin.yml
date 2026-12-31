@@ -4,6 +4,7 @@ main: fr.traqueur.morebees.MoreBees
 api-version: '${minecraft}'
 authors: [Traqueur_]
 softdepend:
+  - CraftEngine
   - ItemsAdder
   - ModelEngine
   - Oraxen

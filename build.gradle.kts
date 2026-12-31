@@ -56,6 +56,7 @@ repositories {
     maven("https://mvn.lumine.io/repository/maven-public/")
     maven("https://repo.oraxen.com/releases")
     maven("https://repo.nexomc.com/releases")
+    maven("https://repo.momirealms.net/releases/")
     maven("https://jitpack.io")
     maven("https://maven.enginehub.org/repo/")
 }
@@ -79,6 +80,9 @@ dependencies {
     compileOnly(libs.oraxen)
     // Its own dependencies clash with the ones of Paper
     compileOnly(libs.nexo) {
+        isTransitive = false
+    }
+    compileOnly(libs.bundles.craftengine) {
         isTransitive = false
     }
     compileOnly(libs.jobs) {
@@ -105,8 +109,9 @@ tasks {
     }
 
     test {
-        // DocumentationTest reads these files
+        // The tests read these files
         inputs.dir("docs")
+        inputs.dir("examples")
         inputs.file("README.md")
     }
 

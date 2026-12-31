@@ -1,0 +1,188 @@
+items:
+  morebees:centrifuge:
+    data:
+      item_name: "<!i><gold>Centrifuge"
+    model: morebees:block/centrifuge
+    behavior:
+      type: block_item
+      block:
+        loot:
+          pools:
+            - rolls: 1
+              conditions:
+                - type: survives_explosion
+              entries:
+                - type: item
+                  item: morebees:centrifuge
+        settings:
+          hardness: 3
+          resistance: 6
+          is_suffocating: true
+          is_redstone_conductor: true
+          push_reaction: push
+          tags: ["minecraft:mineable/pickaxe"]
+          sounds:
+            break: minecraft:block.metal.break
+            fall: minecraft:block.metal.fall
+            hit: minecraft:block.metal.hit
+            place: minecraft:block.metal.place
+            step: minecraft:block.metal.step
+        state:
+          auto_state: solid
+          model:
+            path: morebees:block/centrifuge
+            generation:
+              parent: minecraft:block/cube_column
+              textures:
+                side: morebees:block/centrifuge_side
+                end: morebees:block/centrifuge_top
+
+  morebees:large_centrifuge:
+    data:
+      item_name: "<!i><gold>Large Centrifuge"
+    model: morebees:block/large_centrifuge
+    behavior:
+      type: block_item
+      block:
+        loot:
+          pools:
+            - rolls: 1
+              conditions:
+                - type: survives_explosion
+              entries:
+                - type: item
+                  item: morebees:large_centrifuge
+        settings:
+          hardness: 3
+          resistance: 6
+          is_suffocating: true
+          is_redstone_conductor: true
+          push_reaction: push
+          tags: ["minecraft:mineable/pickaxe"]
+          sounds:
+            break: minecraft:block.metal.break
+            fall: minecraft:block.metal.fall
+            hit: minecraft:block.metal.hit
+            place: minecraft:block.metal.place
+            step: minecraft:block.metal.step
+        state:
+          auto_state: solid
+          model:
+            path: morebees:block/large_centrifuge
+            generation:
+              parent: minecraft:block/cube_column
+              textures:
+                side: morebees:block/large_centrifuge_side
+                end: morebees:block/large_centrifuge_top
+
+  morebees:elite_centrifuge:
+    data:
+      item_name: "<!i><gold>Elite Centrifuge"
+    model: morebees:block/elite_centrifuge
+    behavior:
+      type: block_item
+      block:
+        loot:
+          pools:
+            - rolls: 1
+              conditions:
+                - type: survives_explosion
+              entries:
+                - type: item
+                  item: morebees:elite_centrifuge
+        settings:
+          hardness: 3
+          resistance: 6
+          is_suffocating: true
+          is_redstone_conductor: true
+          push_reaction: push
+          tags: ["minecraft:mineable/pickaxe"]
+          sounds:
+            break: minecraft:block.metal.break
+            fall: minecraft:block.metal.fall
+            hit: minecraft:block.metal.hit
+            place: minecraft:block.metal.place
+            step: minecraft:block.metal.step
+        state:
+          auto_state: solid
+          model:
+            path: morebees:block/elite_centrifuge
+            generation:
+              parent: minecraft:block/cube_column
+              textures:
+                side: morebees:block/elite_centrifuge_side
+                end: morebees:block/elite_centrifuge_top
+
+  morebees:iron_casing:
+    data:
+      item_name: "<!i><white>Iron Casing"
+    model: morebees:block/iron_casing
+    behavior:
+      type: block_item
+      block:
+        loot:
+          pools:
+            - rolls: 1
+              conditions:
+                - type: survives_explosion
+              entries:
+                - type: item
+                  item: morebees:iron_casing
+        settings:
+          hardness: 3
+          resistance: 6
+          is_suffocating: true
+          is_redstone_conductor: true
+          push_reaction: push
+          tags: ["minecraft:mineable/pickaxe"]
+          sounds:
+            break: minecraft:block.metal.break
+            fall: minecraft:block.metal.fall
+            hit: minecraft:block.metal.hit
+            place: minecraft:block.metal.place
+            step: minecraft:block.metal.step
+        state:
+          auto_state: solid
+          model:
+            path: morebees:block/iron_casing
+            generation:
+              parent: minecraft:block/cube_all
+              textures:
+                all: morebees:block/iron_casing
+
+  morebees:gold_casing:
+    data:
+      item_name: "<!i><yellow>Gold Casing"
+    model: morebees:block/gold_casing
+    behavior:
+      type: block_item
+      block:
+        loot:
+          pools:
+            - rolls: 1
+              conditions:
+                - type: survives_explosion
+              entries:
+                - type: item
+                  item: morebees:gold_casing
+        settings:
+          hardness: 3
+          resistance: 6
+          is_suffocating: true
+          is_redstone_conductor: true
+          push_reaction: push
+          tags: ["minecraft:mineable/pickaxe"]
+          sounds:
+            break: minecraft:block.metal.break
+            fall: minecraft:block.metal.fall
+            hit: minecraft:block.metal.hit
+            place: minecraft:block.metal.place
+            step: minecraft:block.metal.step
+        state:
+          auto_state: solid
+          model:
+            path: morebees:block/gold_casing
+            generation:
+              parent: minecraft:block/cube_all
+              textures:
+                all: morebees:block/gold_casing

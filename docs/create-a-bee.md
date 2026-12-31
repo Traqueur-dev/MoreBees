@@ -38,7 +38,7 @@ Every line of this example is required, except the two `name` lines.
 | `honey-block` | What four honeycombs become |
 | `additional` | What one honeycomb gives in a [centrifuge](centrifuges.md) |
 
-Items and blocks use the [names of Bukkit](https://jd.papermc.io/paper/1.21.4/org/bukkit/Material.html), in capitals. Items of Nexo, Oraxen and ItemsAdder [work too](custom-items.md).
+Items and blocks use the [names of Bukkit](https://jd.papermc.io/paper/1.21.4/org/bukkit/Material.html), in capitals. Items of Nexo, Oraxen, ItemsAdder and CraftEngine [work too](custom-items.md).
 
 ## 2. Load it
 

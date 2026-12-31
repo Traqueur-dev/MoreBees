@@ -52,6 +52,7 @@ Run `/morebees reload` to read the files again. A file with a mistake is skipped
 | Of Nexo | `"nexo:my_item"` |
 | Of Oraxen | `"oraxen:my_item"` |
 | Of ItemsAdder | `"itemsadder:my_pack:my_item"` |
+| Of CraftEngine | `"craftengine:my_pack:my_item"` |
 
 The [RecipesAPI documentation](https://github.com/Traqueur-Dev/RecipesAPI/blob/main/docs/files.md) has the other types of recipes, such as furnaces and stonecutters, and the optional keys, such as `group` and `category`, which sort the recipe book.
 
