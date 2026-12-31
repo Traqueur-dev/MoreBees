@@ -2,10 +2,13 @@
 
 A Paper plugin that adds your own bees. Each type has its food, its flowers, its honey and its crafts, and you write it in a config file.
 
+It is inspired by the mod [Resourceful Bees](https://www.curseforge.com/minecraft/mc-mods/resourceful-bees): bees that give resources, honeycombs to put in a centrifuge, and types to breed. Here everything runs on the server, so players join with a normal Minecraft client.
+
 - Bees breed and mutate into other types, with a chance, a biome, a weather or a time of day.
+- Centrifuges turn the honeycombs into resources, up to large ones of several blocks.
 - Beehive upgrades give more honey or room for more bees.
 - A jar and a box catch bees and move them.
-- Items and blocks of Nexo, Oraxen and ItemsAdder work, and ModelEngine gives bees a 3D model.
+- Items and blocks of Nexo, Oraxen, ItemsAdder and CraftEngine work, and ModelEngine gives bees a 3D model.
 - An API with events is there for other plugins.
 
 ## Requirements
@@ -36,6 +39,10 @@ If you update from 1.3.0 or older, read the [changelog](CHANGELOG.md) first.
 ```
 
 The jar is in the `target/` folder.
+
+## Credits
+
+The idea and much of the gameplay come from [Resourceful Bees](https://www.curseforge.com/minecraft/mc-mods/resourceful-bees). MoreBees is an independent project, not made or supported by its team: please report problems [here](https://github.com/Traqueur-dev/MoreBees/issues), not to them.
 
 ## Help
 

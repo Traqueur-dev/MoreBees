@@ -80,6 +80,7 @@ public class BeeInfoPlugin extends JavaPlugin implements Listener {
 | `getSettings(GlobalSettings.class)` | The bees and tools of `config.yml` |
 | `getSettings(BreedSettings.class)` | The breeds and mutations |
 | `getSettings(UpgradeSettings.class)` | The upgrades |
+| `getSettings(CentrifugeSettings.class)` | What the honeycombs give in a centrifuge |
 
 The methods are explained in the Javadoc, which your IDE downloads with the API.
 

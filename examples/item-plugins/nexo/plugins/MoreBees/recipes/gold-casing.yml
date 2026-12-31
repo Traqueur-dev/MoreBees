@@ -1,0 +1,14 @@
+type: shaped
+
+category: building
+
+pattern:
+  - "##"
+  - "##"
+
+result:
+  item: "nexo:gold_casing"
+  amount: 4
+
+ingredients:
+  "#": "gold_block"

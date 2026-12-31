@@ -3,6 +3,7 @@ package fr.traqueur.morebees.listeners;
 import fr.traqueur.morebees.api.BeePlugin;
 import fr.traqueur.morebees.api.managers.ToolsManager;
 import fr.traqueur.morebees.api.managers.UpgradesManager;
+import fr.traqueur.morebees.machines.BeeMachines;
 import org.bukkit.Keyed;
 import org.bukkit.NamespacedKey;
 import org.bukkit.block.Crafter;
@@ -18,14 +19,16 @@ import org.bukkit.inventory.Recipe;
 import java.util.Arrays;
 
 /**
- * Keeps the tools and the upgrades from being used in a recipe of Minecraft as the item they are made of.
+ * Keeps the tools, the upgrades and the machines from being used in a recipe of Minecraft as the item they are made of.
  */
 public class CraftingListener implements Listener {
 
     private final BeePlugin plugin;
+    private final BeeMachines machines;
 
-    public CraftingListener(BeePlugin plugin) {
+    public CraftingListener(BeePlugin plugin, BeeMachines machines) {
         this.plugin = plugin;
+        this.machines = machines;
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)
@@ -55,6 +58,8 @@ public class CraftingListener implements Listener {
     private boolean hasOwnItem(ItemStack[] grid) {
         ToolsManager tools = this.plugin.getManager(ToolsManager.class);
         UpgradesManager upgrades = this.plugin.getManager(UpgradesManager.class);
-        return Arrays.stream(grid).anyMatch(item -> tools.getTool(item).isPresent() || upgrades.getUpgradeFromItem(item).isPresent());
+        return Arrays.stream(grid).anyMatch(item -> tools.getTool(item).isPresent()
+                || upgrades.getUpgradeFromItem(item).isPresent()
+                || this.machines.isMachine(item));
     }
 }

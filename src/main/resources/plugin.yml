@@ -4,6 +4,7 @@ main: fr.traqueur.morebees.MoreBees
 api-version: '${minecraft}'
 authors: [Traqueur_]
 softdepend:
+  - CraftEngine
   - ItemsAdder
   - ModelEngine
   - Oraxen
@@ -26,6 +27,11 @@ permissions:
       morebees.command.help: true
   morebees.command.honey:
     description: Give honey items
+    default: op
+    children:
+      morebees.command.help: true
+  morebees.command.machine:
+    description: Give machines
     default: op
     children:
       morebees.command.help: true

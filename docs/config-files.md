@@ -7,10 +7,12 @@ Everything is in `plugins/MoreBees/`:
 | [config.yml](#configyml) | The bees, the jar and the box |
 | [breeds.yml](#breedsyml) | Breeding and mutations |
 | [upgrades.yml](#upgradesyml) | Beehive upgrades |
+| [centrifuge.yml](centrifuges.md#change-what-the-honeycombs-give) | What the honeycombs give in a centrifuge |
+| [machines/](centrifuges.md#change-a-machine-or-add-one) | The centrifuges, one file each |
 | [messages.yml](messages.md) | The texts of the plugin |
-| [recipes/](recipes.md) | The recipes of the tools and upgrades |
+| [recipes/](recipes.md) | The recipes of the tools, upgrades and centrifuges |
 
-`/morebees reload` reads all of them again. If `config.yml`, `breeds.yml` or `upgrades.yml` has a mistake, nothing changes and the message gives the file and the line. At startup, the same mistake stops the plugin.
+`/morebees reload` reads all of them again. If `config.yml`, `breeds.yml`, `upgrades.yml` or `centrifuge.yml` has a mistake, nothing changes and the message gives the file and the line. At startup, the same mistake stops the plugin.
 
 An update never changes your files. New options are in the [changelog](https://github.com/Traqueur-dev/MoreBees/blob/main/CHANGELOG.md).
 
@@ -40,7 +42,7 @@ Names and lore use [MiniMessage](https://docs.papermc.io/adventure/minimessage/f
 | `flowers` | yes | Blocks where it takes nectar |
 | `product.honey` | yes | The [item](#items) of the honeycomb |
 | `product.honey-block` | yes | The [item](#items) of the honey block |
-| `product.additional` | yes | The [item](#items) crafted from a honeycomb |
+| `product.additional` | yes | The [item](#items) that a honeycomb gives in a [centrifuge](centrifuges.md) |
 | `model-id` | no | The custom model data of the spawn egg, for a resource pack |
 | `model` | no | The id of a [ModelEngine model](3d-models.md) |
 

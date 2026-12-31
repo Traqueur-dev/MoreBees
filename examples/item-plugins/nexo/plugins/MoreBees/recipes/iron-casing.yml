@@ -1,0 +1,14 @@
+type: shaped
+
+category: building
+
+pattern:
+  - "##"
+  - "##"
+
+result:
+  item: "nexo:iron_casing"
+  amount: 4
+
+ingredients:
+  "#": "iron_block"

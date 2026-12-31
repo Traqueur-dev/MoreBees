@@ -13,6 +13,7 @@ import fr.traqueur.morebees.api.models.Mutation;
 import fr.traqueur.morebees.api.serialization.Keys;
 import fr.traqueur.morebees.api.serialization.datas.BeeTypeDataType;
 import fr.traqueur.morebees.api.settings.BreedSettings;
+import fr.traqueur.morebees.api.settings.CentrifugeSettings;
 import fr.traqueur.morebees.api.settings.GlobalSettings;
 import fr.traqueur.morebees.api.util.MiniMessageHelper;
 import fr.traqueur.morebees.goals.BeeMutateGoal;
@@ -63,7 +64,10 @@ public class BeeManagerImpl implements BeeManager {
 
         Bukkit.getScheduler().runTask(this.getPlugin(), () -> {
 
-            this.registerRecipes();
+            // Otherwise they are registered with the other recipes, once the items are there
+            if (Hooks.areItemsLoaded()) {
+                this.registerRecipes();
+            }
             this.patchBees();
         });
     }
@@ -87,17 +91,18 @@ public class BeeManagerImpl implements BeeManager {
         String type = bee.type();
         ItemStack honey = item("product.honey", () -> bee.honey(1, false));
         ItemStack honeyBlock = item("product.honey-block", () -> bee.honey(1, true));
-        ItemStack resource = item("product.additional", bee::productItem);
 
         // Compared by bee type: the combs already harvested still work when their name or their lore changes
         Ingredient honeyIngredient = Ingredient.byKey(honey, Keys.BEE_TYPE.key());
         Ingredient honeyBlockIngredient = Ingredient.byKey(honeyBlock, Keys.BEE_TYPE.key());
 
         RecipesAPI recipes = this.getPlugin().getRecipesAPI();
-        recipes.shapeless(type + "_honey_to_resource")
-                .ingredient(honeyIngredient)
-                .result(resource)
-                .register();
+        if (this.getPlugin().getSettings(CentrifugeSettings.class).combCrafting()) {
+            recipes.shapeless(type + "_honey_to_resource")
+                    .ingredient(honeyIngredient)
+                    .result(item("product.additional", bee::productItem))
+                    .register();
+        }
         recipes.shapeless(type + "_block_to_honey")
                 .ingredient(honeyBlockIngredient)
                 .result(honey)

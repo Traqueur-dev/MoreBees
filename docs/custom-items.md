@@ -1,14 +1,15 @@
-# Use Nexo, Oraxen or ItemsAdder items
+# Use Nexo, Oraxen, ItemsAdder or CraftEngine items
 
 Write the id of the item where you would write the name of a Minecraft item. MoreBees finds the plugin on its own.
 
-| Plugin | In the config files | In a recipe file |
+| Plugin | In the config files | In a recipe or a machine file |
 |--------|---------------------|------------------|
 | Nexo | `mythril` | `nexo:mythril` |
 | Oraxen | `mythril` | `oraxen:mythril` |
 | ItemsAdder | `my_pack:mythril` | `itemsadder:my_pack:mythril` |
+| CraftEngine | `my_pack:mythril` | `craftengine:my_pack:mythril` |
 
-Only the recipe files need the name of the plugin.
+Only the files of `recipes/` and `machines/` need the name of the plugin.
 
 ## A complete bee
 
@@ -30,7 +31,7 @@ bees:
         material: mythril
 ```
 
-With ItemsAdder, only the ids change: `my_pack:mythril`, `my_pack:mythril_ore` and `my_pack:mythril_comb`.
+With ItemsAdder or CraftEngine, only the ids change: `my_pack:mythril`, `my_pack:mythril_ore` and `my_pack:mythril_comb`.
 
 You can mix Minecraft items and custom items. If two plugins have an item with the same id, MoreBees takes one of them: use different ids. If you leave out `name` and `lore`, the item keeps the ones of its plugin.
 
@@ -43,6 +44,7 @@ Write the id of the item that places the block. Bees only see blocks. A piece of
 | Nexo | Note, string and chorus blocks | Furniture |
 | Oraxen | Note, string, chorus and shaped blocks, furniture with a barrier | Mushroom blocks, which only old versions of Oraxen have |
 | ItemsAdder | Blocks, solid furniture | Furniture that you can walk through |
+| CraftEngine | Blocks | Furniture |
 
 A mutation removes the block and does not drop its item. Oraxen furniture that stores items stays in place.
 

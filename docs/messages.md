@@ -17,6 +17,8 @@ If you remove a line, its default text is used and the console says which one is
 | `spawn-command-success` | After `spawn` | `%beetype%` |
 | `honey-command-desc` | Description of `honey` | |
 | `honey-command-success` | After `honey` | `%amount%`, `%beetype%`, `%player%` |
+| `machine-command-desc` | Description of `machine` | |
+| `machine-command-success` | After `machine` | `%machine%`, `%player%` |
 | `tool-command-desc` | Description of `tool` | |
 | `tool-command-success` | After `tool` | `%tool%`, `%player%` |
 | `upgrade-command-desc` | Description of `upgrade` | |

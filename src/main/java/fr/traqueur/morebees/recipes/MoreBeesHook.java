@@ -1,5 +1,6 @@
 package fr.traqueur.morebees.recipes;
 
+import fr.traqueur.ingenia.api.MachineType;
 import fr.traqueur.morebees.api.BeePlugin;
 import fr.traqueur.morebees.api.models.Tool;
 import fr.traqueur.morebees.api.models.Upgrade;
@@ -7,6 +8,7 @@ import fr.traqueur.morebees.api.serialization.Keys;
 import fr.traqueur.morebees.api.serialization.datas.ToolDataType;
 import fr.traqueur.morebees.api.serialization.datas.UpgradeDataType;
 import fr.traqueur.morebees.api.settings.UpgradeSettings;
+import fr.traqueur.morebees.machines.BeeMachines;
 import fr.traqueur.recipes.api.Hook;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -19,9 +21,9 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Gives the tools and the upgrades to the recipe files, as {@code morebees:<id>}.
+ * Gives the tools, the upgrades and the machines to the recipe files, as {@code morebees:<id>}.
  */
-public record MoreBeesHook(BeePlugin plugin) implements Hook {
+public record MoreBeesHook(BeePlugin plugin, BeeMachines machines) implements Hook {
 
     @Override
     public @NotNull String name() {
@@ -33,6 +35,7 @@ public record MoreBeesHook(BeePlugin plugin) implements Hook {
         return this.getTool(id)
                 .map(tool -> tool.itemStack(List.of()))
                 .or(() -> this.plugin.getSettings(UpgradeSettings.class).getUpgrade(id).map(Upgrade::build))
+                .or(() -> this.machines.get(id).map(MachineType::item))
                 .orElse(null);
     }
 
@@ -45,7 +48,8 @@ public record MoreBeesHook(BeePlugin plugin) implements Hook {
         }
         return Keys.UPGRADE_ID.get(container, UpgradeDataType.INSTANCE)
                 .filter(upgrade -> upgrade.id().equalsIgnoreCase(id))
-                .isPresent();
+                .isPresent()
+                || this.machines.get(id).filter(machine -> machine.item().isSimilar(item)).isPresent();
     }
 
     private Optional<Tool> getTool(String id) {

@@ -1,0 +1,33 @@
+# The name of the file is the name of the machine
+item:
+  block: gilded_blackstone
+  name: "<gold>Elite Centrifuge"
+  lore: "<gray>Place it, then click it to see the blocks to build around it"
+
+structure:
+  layers: # from bottom to top. @ is the machine, and the last row is the front
+    - ["CCC", "CCC", "CCC"]
+    - ["CCC", "CCC", "C@C"]
+    - ["CCC", "CCC", "CCC"]
+    - ["CCC", "CCC", "CCC"]
+  parts:
+    C: gold_block
+
+menu:
+  title: "Elite Centrifuge"
+  layout: # I: honeycombs, A: progress, F: fuel, O: results, B: bottles
+    - "IIIIIIAFB"
+    - "OOOOOOOOO"
+    - "OOOOOOOOO"
+    - "OOOOOOOOO"
+    - "OOOOOOOOO"
+  slots:
+    B: { name: bottle, item: glass_bottle }
+  decor: { "#": gray_stained_glass_pane }
+
+fuel: { coal: 1600, charcoal: 1600 } # each honeycomb being spun burns its share
+
+processor: combs
+options:
+  ticks: 25         # for one honeycomb
+  bonus-chance: 0.0 # to get the resource twice

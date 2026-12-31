@@ -1,0 +1,108 @@
+# Centrifuges
+
+A centrifuge turns honeycombs into the resource of their bee. The plugin comes with three:
+
+| Machine | Honeycombs at once | Time for one | Honeycombs per coal |
+|---------|--------------------|--------------|---------------------|
+| `centrifuge` | 1 | 10 seconds | 8 |
+| `large-centrifuge` | 3 | 2.5 seconds | 32 |
+| `elite-centrifuge` | 6 | 1.25 seconds | 64 |
+
+## Get one
+
+- `centrifuge`: a grindstone in the middle of a crafting table, a honeycomb above, redstone below, and 6 iron ingots on the left and right.
+- `large-centrifuge`: a centrifuge with an iron block on each of its four sides.
+- `elite-centrifuge`: a large centrifuge with a gold block on each of its four sides.
+
+Or use the command:
+
+```
+/morebees machine <player> centrifuge
+```
+
+## Use it
+
+1. Place it and click it.
+2. Put honeycombs or honey blocks on the left, and coal or charcoal in the fuel slot. A shift-click finds the right slot.
+3. Take the results on the right.
+
+Each honeycomb gives the `additional` item of its bee. It can also give a normal honeycomb, 20% of the time, and a honey bottle, 25% of the time. The honey bottle needs a glass bottle in the bottle slot, which is only used when the honey comes out.
+
+A honey block counts as 4 honeycombs: it takes 4 times longer and gives 4 times as much.
+
+Hoppers put honeycombs, coal and bottles in their slots, and a hopper below takes the results. When the results are full, the machine waits.
+
+## Build a large one
+
+The large and the elite centrifuges need blocks around them: 3 wide, 3 deep and 4 high, with the machine in the middle of the front, on the second row. It is full: 35 blocks of iron, or of gold for the elite.
+
+Place the machine and click it: it shows you the blocks that are missing. Once it is complete, you can click any of its blocks to open it, and put hoppers on any of them.
+
+If a block is broken, the machine waits and keeps what is inside. Two machines side by side can share a wall. A click on this wall opens the nearest one.
+
+## Give them their own look
+
+The [example packs](../examples/item-plugins) have a texture for the three machines, and an iron and a gold casing to build the large ones. They also have the frames of the [beehive upgrades](beehive-upgrades.md#change-how-it-looks-on-the-hive). There is one for Nexo, one for ItemsAdder and one for CraftEngine. A resource pack alone cannot do it: it would change every iron block of the world.
+
+![The centrifuge, the two casings and the two large centrifuges](../examples/item-plugins/preview.png)
+
+1. Start the server once with MoreBees and the other plugin, so that they create their files, then stop it.
+2. Copy the folder `plugins` of the pack over the one of your server. It replaces `MoreBees/upgrades.yml` and the three files of `MoreBees/machines/`: if you changed them, only copy the lines `block:` and `C:` of the machines, and `material:` and `display:` of the upgrades.
+3. Start the server. If the players do not see the textures, look at how the other plugin sends its resource pack.
+
+The machines already placed on the old blocks stop: take them back before. 4 iron or gold blocks in a square give 4 casings.
+
+## Change what the honeycombs give
+
+This is in `plugins/MoreBees/centrifuge.yml`:
+
+```yaml
+comb-crafting: false
+
+by-products:
+  - item:
+      material: HONEYCOMB
+    chance: 0.2
+  - item:
+      material: HONEY_BOTTLE
+    chance: 0.25
+    consumes: bottle
+
+bees:
+  - bee: diamond-bee
+    chance: 0.5
+    time: 2.0
+```
+
+Here a diamond honeycomb gives its diamond ore half of the time, and takes twice as long.
+
+| Key | Required | What it does |
+|-----|----------|--------------|
+| `comb-crafting` | yes | `true`: a honeycomb also becomes its item in a crafting grid, without a centrifuge |
+| `by-products` | yes | What any honeycomb can also give. It can be empty: `[]` |
+| `by-products.item` | yes | The [item](config-files.md#items) |
+| `by-products.chance` | no | From `0.0` to `1.0`. Without it, always |
+| `by-products.consumes` | no | The name of a slot of the machine that gives one item in exchange. Without this slot or this item, nothing comes out |
+| `bees` | no | The bees that are different |
+| `bees.bee` | yes | The type of the bee |
+| `bees.chance` | no | The chance to get its item, from `0.0` to `1.0`. Without it, always |
+| `bees.time` | no | `2.0` takes twice as long. Without it, `1.0` |
+
+## Change a machine, or add one
+
+Each file of `plugins/MoreBees/machines/` is a machine, and its name is the name of the file. Change its block, its menu, its fuel or the blocks around it, then run `/morebees reload`. The machines already placed follow, and keep what is inside.
+
+Two options are for the centrifuges:
+
+```yaml
+processor: combs
+options:
+  ticks: 200        # for one honeycomb, 20 ticks are 1 second
+  bonus-chance: 0.1 # 10% of the time, the item of the bee comes twice
+```
+
+The block can be almost any block, or a [custom one](custom-items.md), such as `nexo:my_centrifuge`. A block that has its own content, such as a furnace, or that falls, such as sand, is refused, and the console says why. An ordinary block of the same kind stays ordinary: only the one of the plugin is a machine.
+
+The [Ingenia documentation](https://github.com/Traqueur-dev/Ingenia/blob/main/docs/files.md) explains every key, with the title that shows the progress and the machines with your own recipes.
+
+If you remove the file of a machine, those already placed stop and keep what is inside until you put it back. Also delete its file in the `recipes/` folder. To let players craft yours, [add a recipe](recipes.md) with the result `"morebees:<name of the file>"`.

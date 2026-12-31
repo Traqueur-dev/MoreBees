@@ -8,6 +8,7 @@ The changes of MoreBees that matter to a server or to a plugin that uses the API
 
 - **Minecraft 1.21.4 or newer is required.** Older servers refuse to load the plugin.
 - **Recipe files have a new format.** Old files are refused, with a message that names the file. If you never changed them, delete the `recipes/` folder and restart: MoreBees creates it again. If you did, rewrite them with the [recipe documentation](https://github.com/Traqueur-dev/MoreBees/blob/main/docs/recipes.md#files-from-morebees-13-or-older).
+- **Honeycombs no longer become their resource in a crafting grid.** They go in a [centrifuge](https://github.com/Traqueur-dev/MoreBees/blob/main/docs/centrifuges.md). To keep the craft, set `comb-crafting: true` in the new `centrifuge.yml`.
 - The first harvest of an old hive can be big: it gives once all the honeycombs that were never removed from it.
 - Players have to unlock the recipes again in the recipe book.
 - Bee type and upgrade ids used in commands can only contain letters, digits and `_ - . +`.
@@ -17,6 +18,8 @@ The changes of MoreBees that matter to a server or to a plugin that uses the API
 
 ### Added
 
+- Centrifuges: three machines that turn honeycombs into the resource of their bee, with a chance to also get wax and honey. The two largest are built with several blocks. Their block, menu, fuel, speed and chances are in the config. [Example packs](https://github.com/Traqueur-dev/MoreBees/blob/main/docs/centrifuges.md#give-them-their-own-look) for Nexo, ItemsAdder and CraftEngine give them their own textures, and also have the frames of the upgrades.
+- CraftEngine hook: its items and blocks work everywhere the ones of Nexo do.
 - Jobs hook: players are paid when they harvest honeycombs.
 - Mutations can have a `chance`. Breeds and mutations can have `conditions`: biomes, weather and time.
 - Players can get their first custom bee without a command: a wild bee with nectar gives a redstone bee above redstone ore. For an existing server, add this [mutation](https://github.com/Traqueur-dev/MoreBees/blob/main/docs/breeding-and-mutations.md) to `breeds.yml`.

@@ -39,6 +39,11 @@ public enum Messages implements Loadable {
     /** After the honey command. */
     HONEY_COMMAND_SUCCESS("<green>Successfully given %amount% honey from %beetype% to %player%!"),
 
+    /** Description of the machine command. */
+    MACHINE_COMMAND_DESC("<gray>Gives a machine to a player."),
+    /** After the machine command. */
+    MACHINE_COMMAND_SUCCESS("<green>Successfully given %machine% to %player%!"),
+
     /** Content of a jar without a bee. */
     EMPTY_BEE_JAR("<red>Empty"),
     /** Content of a box without a bee. */

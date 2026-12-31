@@ -3,6 +3,7 @@ minecraft = "1.21.4"
 paper = "1.21.4-R0.1-SNAPSHOT"
 
 commands = "6.0.0"
+ingenia = "0.1.0"
 recipes = "4.0.0"
 structura = "3.0.1"
 
@@ -11,6 +12,7 @@ junit = "6.1.3"
 log4j = "2.24.1"
 
 cmilib = "1.6.0.4"
+craftengine = "26.12.2"
 itemsadder = "4.0.17"
 jobs = "v5.2.6.3"
 modelengine = "R4.2.0"
@@ -30,6 +32,8 @@ commands-brigadier = { module = "dev.traqueur.commands:addon-brigadier", version
 recipes = { module = "dev.traqueur.recipes:core", version.ref = "recipes" }
 structura = { module = "dev.traqueur.structura:structura-core", version.ref = "structura" }
 
+ingenia = { module = "dev.traqueur.ingenia:core", version.ref = "ingenia" }
+
 bstats = { module = "org.bstats:bstats-bukkit", version.ref = "bstats" }
 junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
@@ -37,6 +41,8 @@ junit-launcher = { module = "org.junit.platform:junit-platform-launcher" }
 log4j-core = { module = "org.apache.logging.log4j:log4j-core", version.ref = "log4j" }
 
 cmilib = { module = "com.github.Zrips:CMILib", version.ref = "cmilib" }
+craftengine-bukkit = { module = "net.momirealms:craft-engine-bukkit", version.ref = "craftengine" }
+craftengine-core = { module = "net.momirealms:craft-engine-core", version.ref = "craftengine" }
 itemsadder = { module = "beer.devs:itemsadder-api", version.ref = "itemsadder" }
 jobs = { module = "com.github.Zrips:Jobs", version.ref = "jobs" }
 modelengine = { module = "com.ticxo.modelengine:ModelEngine", version.ref = "modelengine" }
@@ -45,6 +51,7 @@ oraxen = { module = "io.th0rgal:oraxen", version.ref = "oraxen" }
 worldguard = { module = "com.sk89q.worldguard:worldguard-bukkit", version.ref = "worldguard" }
 
 [bundles]
+craftengine = ["craftengine-bukkit", "craftengine-core"]
 # Downloaded by the server at startup: the build writes this list in plugin.yml
 downloaded = ["commands-bukkit", "commands-brigadier", "recipes", "structura"]
 

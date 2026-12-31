@@ -6,6 +6,7 @@ import fr.traqueur.morebees.api.hooks.ItemProviderHook;
 import fr.traqueur.morebees.hooks.jobs.JobsHook;
 import fr.traqueur.morebees.hooks.modelengine.ModelEngineHook;
 import fr.traqueur.morebees.hooks.worldguard.WorldGuardHook;
+import fr.traqueur.morebees.machines.BeeMachines;
 import fr.traqueur.morebees.recipes.ItemProviderRecipeHook;
 import org.bukkit.Bukkit;
 
@@ -20,6 +21,7 @@ public enum Hooks {
     ITEMS_ADDER("ItemsAdder", () -> new ItemsAdderHook()),
     ORAXEN("Oraxen", () -> new OraxenHook()),
     NEXO("Nexo", () -> new NexoHook()),
+    CRAFT_ENGINE("CraftEngine", () -> new CraftEngineHook()),
     JOBS("Jobs", () -> new JobsHook()),
     WORLD_GUARD("WorldGuard", () -> new WorldGuardHook())
     ;
@@ -56,7 +58,7 @@ public enum Hooks {
         }
     }
 
-    private boolean init(BeePlugin plugin) {
+    private boolean init(BeePlugin plugin, BeeMachines machines) {
         if (enabled || Bukkit.getPluginManager().getPlugin(pluginName) == null) {
             return false;
         }
@@ -67,6 +69,7 @@ public enum Hooks {
             Hook.register(hook);
             if (hook instanceof ItemProviderHook provider) {
                 plugin.getRecipesAPI().registerHook(new ItemProviderRecipeHook(pluginName, provider));
+                machines.registerHook(pluginName, provider);
             }
             enabled = true;
         } catch (Exception | LinkageError e) {
@@ -78,15 +81,23 @@ public enum Hooks {
         return true;
     }
 
-    public static void initAll(BeePlugin plugin) {
+    /**
+     * Tells whether the files can be read: before that, the items of the other plugins would look like mistakes.
+     */
+    public static boolean areItemsLoaded() {
+        return Hook.getByClass(ItemProviderHook.class).stream()
+                .allMatch(hook -> !(hook instanceof LateItems late) || late.areItemsLoaded());
+    }
+
+    public static void initAll(BeePlugin plugin, BeeMachines machines) {
         for (Hooks hooks : Hooks.values()) {
-            if (!hooks.init(plugin)) {
+            if (!hooks.init(plugin, machines)) {
                 TO_RETRY.add(hooks);
             }
         }
         Bukkit.getScheduler().runTask(plugin, () -> {
             for (Hooks hooks : TO_RETRY) {
-                if (!hooks.init(plugin)) {
+                if (!hooks.init(plugin, machines)) {
                     plugin.getSLF4JLogger().debug("{} hook failed to initialize...", hooks.pluginName);
                 }
             }

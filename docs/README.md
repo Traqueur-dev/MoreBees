@@ -1,5 +1,7 @@
 # MoreBees documentation
 
+MoreBees brings the idea of the mod [Resourceful Bees](https://www.curseforge.com/minecraft/mc-mods/resourceful-bees) to Paper servers: bees that give resources.
+
 New here? Install the plugin with the [README](https://github.com/Traqueur-dev/MoreBees#install), then follow the [quick start](quick-start.md).
 
 ## Guides
@@ -8,9 +10,10 @@ New here? Install the plugin with the [README](https://github.com/Traqueur-dev/M
 - [Create a bee](create-a-bee.md)
 - [Breeding and mutations](breeding-and-mutations.md)
 - [Beehive upgrades](beehive-upgrades.md)
+- [Centrifuges](centrifuges.md)
 - [Catch and move bees](catch-bees.md)
 - [Recipes](recipes.md)
-- [Use Nexo, Oraxen or ItemsAdder items](custom-items.md)
+- [Use Nexo, Oraxen, ItemsAdder or CraftEngine items](custom-items.md)
 - [3D models with ModelEngine](3d-models.md)
 - [Pay players with Jobs](jobs.md)
 

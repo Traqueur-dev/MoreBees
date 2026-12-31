@@ -22,6 +22,7 @@ public class MoreBeesRootCommand extends CommandDefinition<CommandSender> {
         this.permission("morebees.command.help");
         this.subcommand(new EggCommand());
         this.subcommand(new HoneyCommand());
+        this.subcommand(new MachineCommand());
         this.subcommand(new ReloadCommand(plugin));
         this.subcommand(new SpawnCommand(plugin));
         this.subcommand(new ToolCommand());
