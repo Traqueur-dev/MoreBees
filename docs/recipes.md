@@ -7,6 +7,8 @@ Each bee gets its recipes on its own, from its `product`. You have nothing to wr
 - 4 honeycombs in a square give 1 honey block
 - 1 honey block gives 4 honeycombs
 
+With Nexo items, [allow them in the recipes](custom-items.md#let-nexo-items-be-crafted) first.
+
 The `additional` item comes from a [centrifuge](centrifuges.md). To also craft it from 1 honeycomb, set `comb-crafting: true` in `centrifuge.yml`.
 
 ## Tools, upgrades and centrifuges

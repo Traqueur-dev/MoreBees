@@ -42,6 +42,12 @@ Use **shears** on the full hive. A bottle gives normal honey and empties the hiv
 - The block is not a chest or another block with items inside.
 - No plugin protects the region. In WorldGuard, look at the flag `bee-mutation`.
 
+## My honeycombs do not craft into a block
+
+- They come from a hive or from `/morebees honey`. The same item taken from the menu of Nexo or of another plugin is not the honeycomb of a bee.
+- They are all from the same type of bee.
+- If they are Nexo items, [allow them in the recipes](custom-items.md#let-nexo-items-be-crafted).
+
 ## I cannot craft the resource from a honeycomb
 
 It comes from a [centrifuge](centrifuges.md). To have the craft too, set `comb-crafting: true` in `centrifuge.yml`.
