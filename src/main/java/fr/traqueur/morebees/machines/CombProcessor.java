@@ -64,7 +64,7 @@ record CombProcessor(Combs combs, int ticks, double bonusChance) implements Proc
                     results.add(content.resource().clone());
                 }
             }
-            for (Combs.Extra extra : this.combs.extras()) {
+            for (Combs.Extra extra : content.extras()) {
                 if (happens(extra.chance()) && (extra.consumes() == null || take(machine, extra.consumes()))) {
                     results.add(extra.item().clone());
                 }

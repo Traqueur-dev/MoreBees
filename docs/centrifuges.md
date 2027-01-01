@@ -72,9 +72,18 @@ bees:
   - bee: diamond-bee
     chance: 0.5
     time: 2.0
+    by-products:
+      - item:
+          material: COAL
+        chance: 0.1
+      - item:
+          material: DIAMOND
+        chance: 0.05
 ```
 
-Here a diamond honeycomb gives its diamond ore half of the time, and takes twice as long.
+Here a diamond honeycomb gives its diamond ore half of the time, and takes twice as long. It can also give coal and a diamond, which the other honeycombs do not.
+
+A bee can give as many items as you want: its `additional` item, its own `by-products`, and the `by-products` of every honeycomb. Each one has its own chance. [Custom items](custom-items.md) work too.
 
 | Key | Required | What it does |
 |-----|----------|--------------|
@@ -87,6 +96,7 @@ Here a diamond honeycomb gives its diamond ore half of the time, and takes twice
 | `bees.bee` | yes | The type of the bee |
 | `bees.chance` | no | The chance to get its item, from `0.0` to `1.0`. Without it, always |
 | `bees.time` | no | `2.0` takes twice as long. Without it, `1.0` |
+| `bees.by-products` | no | What its honeycombs can also give, written like `by-products` |
 
 ## Change a machine, or add one
 
