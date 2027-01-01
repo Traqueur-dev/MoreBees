@@ -38,16 +38,18 @@ The large and the elite centrifuges need blocks around them: 3 wide, 3 deep and 
 
 Place the machine and click it: it shows you the blocks that are missing. Once it is complete, you can click any of its blocks to open it, and put hoppers on any of them.
 
+When the last block is placed, particles and a sound show that the machine is complete. To turn them off, add `effect: false` under `structure:` in the file of the machine.
+
 If a block is broken, the machine waits and keeps what is inside. Two machines side by side can share a wall. A click on this wall opens the nearest one.
 
 ## Give them their own look
 
-The [example packs](../examples/item-plugins) have a texture for the three machines, their [menus](#give-them-a-menu-like-minecraft), and an iron and a gold casing to build the large ones. They also have the frames of the [beehive upgrades](beehive-upgrades.md#change-how-it-looks-on-the-hive), and a [bee jar and a bee box](catch-bees.md#give-them-their-own-look) that show the bees inside. There is one for Nexo, one for ItemsAdder and one for CraftEngine. A resource pack alone cannot do it: it would change every iron block of the world.
+The [example packs](../examples/item-plugins) have a texture for the three machines, their [menus](#give-them-a-menu-like-minecraft), and an iron and a gold casing to build the large ones. Once a large one is complete, it looks like a single big machine. They also have the frames of the [beehive upgrades](beehive-upgrades.md#change-how-it-looks-on-the-hive), and a [bee jar and a bee box](catch-bees.md#give-them-their-own-look) that show the bees inside. There is one for Nexo, one for ItemsAdder and one for CraftEngine. A resource pack alone cannot do it: it would change every iron block of the world.
 
-![The centrifuge, the two casings and the two large centrifuges](../examples/item-plugins/preview.png)
+![The centrifuge, the two casings and the two large centrifuges once they are complete](../examples/item-plugins/preview.png)
 
 1. Start the server once with MoreBees and the other plugin, so that they create their files, then stop it.
-2. Download `MoreBees-<plugin>-pack-<version>.zip` from the [release](https://github.com/Traqueur-dev/MoreBees/releases) of your version, and copy its folder `plugins` over the one of your server. It replaces `MoreBees/upgrades.yml` and the three files of `MoreBees/machines/`: if you changed them, only copy the lines `block:` and `C:` and the part `menu:` of the machines, and `material:` and `display:` of the upgrades.
+2. Download `MoreBees-<plugin>-pack-<version>.zip` from the [release](https://github.com/Traqueur-dev/MoreBees/releases) of your version, and copy its folder `plugins` over the one of your server. It replaces `MoreBees/upgrades.yml` and the three files of `MoreBees/machines/`: if you changed them, only copy the lines `block:`, `model:` and `C:` and the part `menu:` of the machines, and `material:` and `display:` of the upgrades.
 3. For the bee jar and the bee box, change two lines of `MoreBees/config.yml`. The pack does not have this file, because it also holds your bees:
 
    ```yaml
@@ -61,6 +63,8 @@ The [example packs](../examples/item-plugins) have a texture for the three machi
 4. Start the server. With CraftEngine, then run `/ce reload all`: it does not update its resource pack on its own. If the players do not see the textures, look at how the other plugin sends its resource pack.
 
 The machines already placed on the old blocks stop: take them back before. 4 iron or gold blocks in a square give 4 casings.
+
+The line `model:` under `structure:` shows the big machine over the blocks. Remove it to keep the look of the blocks, or if the players can refuse the resource pack: without it, they see a pink and black cube. The [Ingenia documentation](https://github.com/Traqueur-dev/Ingenia/blob/main/docs/machines.md#one-model-for-the-whole-structure) explains how to draw your own model.
 
 ## Give them a menu like Minecraft
 
