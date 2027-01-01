@@ -1,0 +1,285 @@
+centrifuge:
+  itemname: "<gold>Centrifuge"
+  material: PAPER
+  Pack:
+    parent_model: block/cube_column
+    textures:
+      side: morebees:block/centrifuge_side
+      end: morebees:block/centrifuge_top
+  Mechanics:
+    custom_block:
+      type: NOTEBLOCK
+      hardness: 3
+      drop:
+        best_tool: PICKAXE
+
+large_centrifuge:
+  itemname: "<gold>Large Centrifuge"
+  material: PAPER
+  Pack:
+    parent_model: block/cube_column
+    textures:
+      side: morebees:block/large_centrifuge_side
+      end: morebees:block/large_centrifuge_top
+  Mechanics:
+    custom_block:
+      type: NOTEBLOCK
+      hardness: 3
+      drop:
+        best_tool: PICKAXE
+
+elite_centrifuge:
+  itemname: "<gold>Elite Centrifuge"
+  material: PAPER
+  Pack:
+    parent_model: block/cube_column
+    textures:
+      side: morebees:block/elite_centrifuge_side
+      end: morebees:block/elite_centrifuge_top
+  Mechanics:
+    custom_block:
+      type: NOTEBLOCK
+      hardness: 3
+      drop:
+        best_tool: PICKAXE
+
+iron_casing:
+  itemname: "<white>Iron Casing"
+  material: PAPER
+  Pack:
+    parent_model: block/cube_all
+    texture: morebees:block/iron_casing
+  Mechanics:
+    custom_block:
+      type: NOTEBLOCK
+      hardness: 3
+      drop:
+        best_tool: PICKAXE
+
+gold_casing:
+  itemname: "<yellow>Gold Casing"
+  material: PAPER
+  Pack:
+    parent_model: block/cube_all
+    texture: morebees:block/gold_casing
+  Mechanics:
+    custom_block:
+      type: NOTEBLOCK
+      hardness: 3
+      drop:
+        best_tool: PICKAXE
+
+upgrade_1:
+  itemname: "Level 1 Upgrade"
+  material: PAPER
+  ItemModel: # the frame on the hive, and the icon everywhere else
+    type: select
+    property: display_context
+    cases:
+      - when: none
+        model:
+          type: model
+          model: morebees:item/upgrade_1_overlay
+    fallback:
+      type: model
+      model: morebees:item/upgrade_1_icon
+
+upgrade_2:
+  itemname: "Level 2 Upgrade"
+  material: PAPER
+  ItemModel: # the frame on the hive, and the icon everywhere else
+    type: select
+    property: display_context
+    cases:
+      - when: none
+        model:
+          type: model
+          model: morebees:item/upgrade_2_overlay
+    fallback:
+      type: model
+      model: morebees:item/upgrade_2_icon
+
+upgrade_3:
+  itemname: "Level 3 Upgrade"
+  material: PAPER
+  ItemModel: # the frame on the hive, and the icon everywhere else
+    type: select
+    property: display_context
+    cases:
+      - when: none
+        model:
+          type: model
+          model: morebees:item/upgrade_3_overlay
+    fallback:
+      type: model
+      model: morebees:item/upgrade_3_icon
+
+bee_jar:
+  itemname: "Bee jar"
+  material: PAPER
+  no_auto_update: true # MoreBees changes this item, Nexo must not write it again
+  Components:
+    item_model: morebees:bee_jar
+
+bee_box:
+  itemname: "Bee box"
+  material: PAPER
+  no_auto_update: true # MoreBees changes this item, Nexo must not write it again
+  Components:
+    item_model: morebees:bee_box
+
+# The type of the bee makes them the items of MoreBees: a honey block that was placed still works
+redstone_honeycomb:
+  itemname: "Redstone Honeycomb"
+  material: HONEYCOMB
+  PersistentData:
+    - type: STRING
+      key: morebees:bee_type
+      value: redstone-bee
+  Pack:
+    parent_model: item/generated
+    texture: morebees:item/redstone_honeycomb
+  Mechanics:
+    misc:
+      allow_in_vanilla_recipes: true # without it, Nexo refuses the recipes of MoreBees
+
+redstone_honey_block:
+  itemname: "Redstone Honey Block"
+  material: PAPER
+  PersistentData:
+    - type: STRING
+      key: morebees:bee_type
+      value: redstone-bee
+  Pack:
+    parent_model: block/cube_all
+    texture: morebees:block/redstone_honey_block
+  Mechanics:
+    custom_block:
+      type: NOTEBLOCK
+      hardness: 0.6
+    misc:
+      allow_in_vanilla_recipes: true
+
+emerald_honeycomb:
+  itemname: "Emerald Honeycomb"
+  material: HONEYCOMB
+  PersistentData:
+    - type: STRING
+      key: morebees:bee_type
+      value: emerald-bee
+  Pack:
+    parent_model: item/generated
+    texture: morebees:item/emerald_honeycomb
+  Mechanics:
+    misc:
+      allow_in_vanilla_recipes: true # without it, Nexo refuses the recipes of MoreBees
+
+emerald_honey_block:
+  itemname: "Emerald Honey Block"
+  material: PAPER
+  PersistentData:
+    - type: STRING
+      key: morebees:bee_type
+      value: emerald-bee
+  Pack:
+    parent_model: block/cube_all
+    texture: morebees:block/emerald_honey_block
+  Mechanics:
+    custom_block:
+      type: NOTEBLOCK
+      hardness: 0.6
+    misc:
+      allow_in_vanilla_recipes: true
+
+diamond_honeycomb:
+  itemname: "Diamond Honeycomb"
+  material: HONEYCOMB
+  PersistentData:
+    - type: STRING
+      key: morebees:bee_type
+      value: diamond-bee
+  Pack:
+    parent_model: item/generated
+    texture: morebees:item/diamond_honeycomb
+  Mechanics:
+    misc:
+      allow_in_vanilla_recipes: true # without it, Nexo refuses the recipes of MoreBees
+
+diamond_honey_block:
+  itemname: "Diamond Honey Block"
+  material: PAPER
+  PersistentData:
+    - type: STRING
+      key: morebees:bee_type
+      value: diamond-bee
+  Pack:
+    parent_model: block/cube_all
+    texture: morebees:block/diamond_honey_block
+  Mechanics:
+    custom_block:
+      type: NOTEBLOCK
+      hardness: 0.6
+    misc:
+      allow_in_vanilla_recipes: true
+
+gold_honeycomb:
+  itemname: "Gold Honeycomb"
+  material: HONEYCOMB
+  PersistentData:
+    - type: STRING
+      key: morebees:bee_type
+      value: gold-bee
+  Pack:
+    parent_model: item/generated
+    texture: morebees:item/gold_honeycomb
+  Mechanics:
+    misc:
+      allow_in_vanilla_recipes: true # without it, Nexo refuses the recipes of MoreBees
+
+gold_honey_block:
+  itemname: "Gold Honey Block"
+  material: PAPER
+  PersistentData:
+    - type: STRING
+      key: morebees:bee_type
+      value: gold-bee
+  Pack:
+    parent_model: block/cube_all
+    texture: morebees:block/gold_honey_block
+  Mechanics:
+    custom_block:
+      type: NOTEBLOCK
+      hardness: 0.6
+    misc:
+      allow_in_vanilla_recipes: true
+
+iron_honeycomb:
+  itemname: "Iron Honeycomb"
+  material: HONEYCOMB
+  PersistentData:
+    - type: STRING
+      key: morebees:bee_type
+      value: iron-bee
+  Pack:
+    parent_model: item/generated
+    texture: morebees:item/iron_honeycomb
+  Mechanics:
+    misc:
+      allow_in_vanilla_recipes: true # without it, Nexo refuses the recipes of MoreBees
+
+iron_honey_block:
+  itemname: "Iron Honey Block"
+  material: PAPER
+  PersistentData:
+    - type: STRING
+      key: morebees:bee_type
+      value: iron-bee
+  Pack:
+    parent_model: block/cube_all
+    texture: morebees:block/iron_honey_block
+  Mechanics:
+    custom_block:
+      type: NOTEBLOCK
+      hardness: 0.6
+    misc:
+      allow_in_vanilla_recipes: true

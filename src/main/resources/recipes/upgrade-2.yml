@@ -1,8 +1,8 @@
-type: CRAFTING_SHAPED
+type: shaped
 
 group: beeupgrade
 
-category: MISC
+category: misc
 
 pattern:
   - "###"
@@ -14,7 +14,5 @@ result:
   amount: 1
 
 ingredients:
-  - item: "material:IRON_INGOT"
-    sign: '#'
-  - item: "morebees:level-1"
-    sign: 'H'
+  "#": "iron_ingot"
+  H: "morebees:level-1"

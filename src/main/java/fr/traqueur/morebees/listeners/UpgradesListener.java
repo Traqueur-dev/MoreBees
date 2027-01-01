@@ -1,26 +1,31 @@
 package fr.traqueur.morebees.listeners;
 
 import fr.traqueur.morebees.api.BeePlugin;
-import fr.traqueur.morebees.api.Logger;
 import fr.traqueur.morebees.api.managers.BeehiveManager;
 import fr.traqueur.morebees.api.managers.UpgradesManager;
 import fr.traqueur.morebees.api.models.Beehive;
 import fr.traqueur.morebees.api.models.Upgrade;
 import fr.traqueur.morebees.api.util.Util;
+import org.bukkit.ExplosionResult;
 import org.bukkit.GameMode;
 import org.bukkit.block.Block;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
+import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockBurnEvent;
+import org.bukkit.event.block.BlockExplodeEvent;
+import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
-import org.bukkit.event.world.ChunkLoadEvent;
+import org.bukkit.event.world.EntitiesLoadEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.Arrays;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -32,8 +37,9 @@ public class UpgradesListener implements Listener {
         this.plugin = plugin;
     }
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.HIGHEST)
     public void onInteract(PlayerInteractEvent event) {
+        if (event.useInteractedBlock() == Event.Result.DENY) return;
         UpgradesManager upgradesManager = this.plugin.getManager(UpgradesManager.class);
         BeehiveManager beehiveManager = this.plugin.getManager(BeehiveManager.class);
         if(event.getHand() != EquipmentSlot.HAND) return;
@@ -63,6 +69,10 @@ public class UpgradesListener implements Listener {
 
         if(player.isSneaking() && !upgrade.equals(Upgrade.NONE)) {
             event.setCancelled(true);
+            if (upgrade.isUnknown()) {
+                this.warnLocked(upgrade, clickedBlock);
+                return;
+            }
             //only remove upgrade if player is sneaking
             ItemStack toGive = upgrade.build();
             Util.giveItem(player, toGive);
@@ -73,14 +83,20 @@ public class UpgradesListener implements Listener {
 
             upgradesManager.removeUpgradeDisplay(currentDisplayUUID);
 
-            Logger.debug("Removed upgrade {} from beehive at {}", upgrade.id(), clickedBlock.getLocation());
+            this.plugin.getSLF4JLogger().debug("Removed upgrade {} from beehive at {}", upgrade.id(), clickedBlock.getLocation());
             return;
         }
+
+        if (event.useItemInHand() == Event.Result.DENY) return;
 
         ItemStack upgradeItem = event.getItem();
         upgradesManager.getUpgradeFromItem(upgradeItem).ifPresent(toAdd -> {
             event.setCancelled(true);
-            if(toAdd.id().equals(upgrade.id())) {
+            if(toAdd.id().equals(upgrade.id()) || toAdd.isUnknown()) {
+                return;
+            }
+            if (upgrade.isUnknown()) {
+                this.warnLocked(upgrade, clickedBlock);
                 return;
             }
 
@@ -102,11 +118,16 @@ public class UpgradesListener implements Listener {
             });
 
             upgradesManager.removeUpgradeDisplay(currentDisplayUUID);
-            Logger.debug("Added upgrade {} to beehive at {}", toAdd.id(), clickedBlock.getLocation());
+            this.plugin.getSLF4JLogger().debug("Added upgrade {} to beehive at {}", toAdd.id(), clickedBlock.getLocation());
         });
     }
 
-    @EventHandler
+    private void warnLocked(Upgrade upgrade, Block block) {
+        this.plugin.getSLF4JLogger().warn("The upgrade '{}' of the beehive at {} {} {} in {} cannot be removed or replaced: it is not in upgrades.yml",
+                upgrade.id(), block.getX(), block.getY(), block.getZ(), block.getWorld().getName());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onBreak(BlockBreakEvent event) {
         UpgradesManager upgradesManager = this.plugin.getManager(UpgradesManager.class);
         BeehiveManager beehiveManager = this.plugin.getManager(BeehiveManager.class);
@@ -118,16 +139,53 @@ public class UpgradesListener implements Listener {
         });
     }
 
-    @EventHandler
-    public void onChunkLoad(ChunkLoadEvent event) {
-        UpgradesManager upgradesManager = this.plugin.getManager(UpgradesManager.class);
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onEntityExplode(EntityExplodeEvent event) {
+        this.dropUpgrades(event.getExplosionResult(), event.blockList());
+    }
 
-        Arrays.stream(event.getChunk().getTileEntities()).forEach(blockState -> {
-            if (!(blockState instanceof org.bukkit.block.Beehive beehiveState)) {
-                return;
-            }
-            upgradesManager.loadBeehive(beehiveState, Arrays.stream(event.getChunk().getEntities()));
-        });
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onBlockExplode(BlockExplodeEvent event) {
+        this.dropUpgrades(event.getExplosionResult(), event.blockList());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onBurn(BlockBurnEvent event) {
+        this.dropUpgrade(event.getBlock());
+    }
+
+    // Paper calls this right after ChunkLoadEvent, and also for chunks without any entity
+    @EventHandler
+    public void onEntitiesLoad(EntitiesLoadEvent event) {
+        this.plugin.getManager(UpgradesManager.class).loadBeehives(event.getChunk());
+    }
+
+    private void dropUpgrades(ExplosionResult result, List<Block> blocks) {
+        // The other results, like the one of wind charges, keep the listed blocks
+        if (result != ExplosionResult.DESTROY && result != ExplosionResult.DESTROY_WITH_DECAY) {
+            return;
+        }
+        blocks.forEach(this::dropUpgrade);
+    }
+
+    /**
+     * Drops the upgrade of a beehive about to be destroyed: nothing the server drops for it keeps the upgrade.
+     */
+    private void dropUpgrade(Block block) {
+        BeehiveManager beehiveManager = this.plugin.getManager(BeehiveManager.class);
+        beehiveManager.getBeehiveFromBlock(block.getState())
+                .filter(beehive -> !beehive.getUpgrade().equals(Upgrade.NONE))
+                .ifPresent(beehive -> {
+                    ItemStack upgradeItem = beehive.getUpgrade().build();
+                    this.plugin.getManager(UpgradesManager.class).removeUpgradeDisplay(beehive.getUpgradeId());
+                    // Removed from the hive first, so that it cannot be given a second time
+                    beehiveManager.editBeehive(block, beehiveToEdit -> {
+                        beehiveToEdit.setUpgrade(Upgrade.NONE);
+                        beehiveToEdit.setUpgradeId(null);
+                    });
+                    // Fire would otherwise burn the item right away
+                    block.getWorld().dropItemNaturally(block.getLocation(), upgradeItem, item -> item.setInvulnerable(true));
+                });
     }
 
 }

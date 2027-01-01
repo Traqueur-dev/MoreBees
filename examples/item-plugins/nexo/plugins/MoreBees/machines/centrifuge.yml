@@ -1,0 +1,22 @@
+# The name of the file is the name of the machine
+item:
+  block: nexo:centrifuge
+  name: "<gold>Centrifuge"
+  lore: "<gray>Turns honeycombs into their resource"
+
+menu:
+  title: "<white><font:morebees:menu>(1)</font></white>Centrifuge" # (1): the image behind the slots
+  layout: # I: honeycombs, A: progress, F: fuel, O: results, B: bottles
+    - "  I   OO "
+    - "    A OO "
+    - "  F B OO "
+  slots:
+    B: { name: bottle, item: glass_bottle }
+  arrow: { model: "morebees:progress_arrow", custom-model-data: 0 } # from 0 to 100
+
+fuel: { coal: 1600, charcoal: 1600 }
+
+processor: combs
+options:
+  ticks: 200        # for one honeycomb
+  bonus-chance: 0.0 # to get the resource twice

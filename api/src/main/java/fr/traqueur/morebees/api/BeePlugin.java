@@ -1,15 +1,15 @@
 package fr.traqueur.morebees.api;
 
-import fr.traqueur.commands.spigot.CommandManager;
+import fr.traqueur.commands.CommandManager;
 import fr.traqueur.morebees.api.settings.Settings;
 import fr.traqueur.morebees.api.settings.SettingsProvider;
 import fr.traqueur.recipes.api.RecipeLoader;
 import fr.traqueur.recipes.api.RecipesAPI;
+import org.bukkit.command.CommandSender;
 import org.bukkit.event.Listener;
 import org.bukkit.plugin.RegisteredServiceProvider;
 import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.NoSuchElementException;
 
@@ -28,7 +28,7 @@ public abstract class BeePlugin extends JavaPlugin implements ManagerProvider, S
      *
      * @return the command manager
      */
-    public abstract CommandManager<@NotNull BeePlugin> getCommandManager();
+    public abstract CommandManager<CommandSender> getCommandManager();
 
     /**
      * Retrieves the {@link RecipesAPI} instance for this plugin.
@@ -39,11 +39,27 @@ public abstract class BeePlugin extends JavaPlugin implements ManagerProvider, S
 
     /**
      * Retrieves the {@link RecipeLoader} that loads the recipe files shipped with the plugin.
-     * Calling {@link RecipeLoader#reload()} unregisters all recipes and reloads them from disk.
+     * Calling {@link RecipeLoader#reload()} only reads these files again, see {@link #reloadRecipes()} for every recipe.
      *
      * @return the recipe loader
      */
     public abstract RecipeLoader getRecipeLoader();
+
+    /**
+     * Reads config.yml, breeds.yml, upgrades.yml and messages.yml again.
+     * The first three are applied together, or not at all when one of them is wrong.
+     * A wrong messages.yml only leaves some messages to their default.
+     *
+     * @throws IllegalStateException if config.yml, breeds.yml or upgrades.yml cannot be loaded, with the file and the
+     *                               reason as message
+     */
+    @Override
+    public abstract void reloadConfig();
+
+    /**
+     * Registers every recipe again, both from the recipe files and from the bee types.
+     */
+    public abstract void reloadRecipes();
 
     @Override
     public <T extends Manager> T getManager(Class<T> clazz) {
@@ -57,7 +73,7 @@ public abstract class BeePlugin extends JavaPlugin implements ManagerProvider, S
     @Override
     public <I extends Manager, T extends I> void registerManager(Class<I> clazz, T instance) {
         getServer().getServicesManager().register(clazz, instance, this, ServicePriority.Normal);
-        Logger.debug("<green>Registered manager for {} successfully", clazz.getSimpleName());
+        this.getSLF4JLogger().debug("Registered manager for {} successfully", clazz.getSimpleName());
     }
 
     @Override
@@ -76,6 +92,6 @@ public abstract class BeePlugin extends JavaPlugin implements ManagerProvider, S
      */
     public void registerListener(Listener listener) {
         getServer().getPluginManager().registerEvents(listener, this);
-        Logger.debug("<green>Registered listener {} successfully", listener.getClass().getSimpleName());
+        this.getSLF4JLogger().debug("Registered listener {} successfully", listener.getClass().getSimpleName());
     }
 }

@@ -1,49 +1,50 @@
 package fr.traqueur.morebees.commands;
 
-import fr.traqueur.commands.api.arguments.Arguments;
-import fr.traqueur.commands.spigot.Command;
+import fr.traqueur.commands.command.CommandContext;
+import fr.traqueur.commands.command.CommandDefinition;
+import fr.traqueur.commands.description.CommandDescription;
 import fr.traqueur.morebees.api.BeePlugin;
 import fr.traqueur.morebees.api.Messages;
 import fr.traqueur.morebees.api.util.MiniMessageHelper;
+import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.command.CommandSender;
-import org.jetbrains.annotations.NotNull;
 
-public class MoreBeesRootCommand extends Command<@NotNull BeePlugin> {
+public class MoreBeesRootCommand extends CommandDefinition<CommandSender> {
+
+    private final BeePlugin plugin;
 
     public MoreBeesRootCommand(BeePlugin plugin) {
-        super(plugin, "morebees");
+        super("morebees");
+        this.plugin = plugin;
 
-        this.addAlias("bees", "mb", "bee");
-        this.setPermission("morebees.command.help");
-        this.addSubCommand(
-                new EggCommand(plugin),
-                new HoneyCommand(plugin),
-                new ReloadCommand(plugin),
-                new SpawnCommand(plugin),
-                new ToolCommand(plugin),
-                new UpgradeCommand(plugin)
-        );
+        this.aliases("bees", "mb", "bee");
+        // Also checked for the subcommands: plugin.yml gives it with each of their permissions
+        this.permission("morebees.command.help");
+        this.subcommand(new EggCommand());
+        this.subcommand(new HoneyCommand());
+        this.subcommand(new MachineCommand());
+        this.subcommand(new ReloadCommand(plugin));
+        this.subcommand(new SpawnCommand(plugin));
+        this.subcommand(new ToolCommand());
+        this.subcommand(new UpgradeCommand());
     }
 
     @Override
-    public void execute(CommandSender sender, Arguments arguments) {
+    protected void execute(CommandContext<CommandSender> context) {
+        CommandSender sender = context.sender();
         StringBuilder message = new StringBuilder();
         message.append(Messages.COMMAND_HELP_TITLE.raw()
-                .replace("%plugin%", this.getPlugin().getPluginMeta().getName())
-                .replace("%authors%", String.join(", ", this.getPlugin().getPluginMeta().getAuthors()))
-                .replace("%version%", this.getPlugin().getPluginMeta().getVersion())
-        ).append("\n");
-        for (fr.traqueur.commands.api.models.Command<@NotNull BeePlugin, CommandSender> subcommand : this.getSubcommands()) {
-            if(subcommand.getPermission().isEmpty() || sender.hasPermission(subcommand.getPermission())) {
-                String usage = subcommand.getUsage();
-                if (usage.isEmpty()) {
-                    usage = subcommand.generateDefaultUsage(sender, this.getName());
-                }
-                String formattedSyntax = Messages.COMMAND_SYNTAX.raw().replace("%usage%", usage).replace("%description%", subcommand.getDescription());
-                message.append(formattedSyntax).append("\n");
+                .replace("%plugin%", this.plugin.getPluginMeta().getName())
+                .replace("%authors%", String.join(", ", this.plugin.getPluginMeta().getAuthors()))
+                .replace("%version%", this.plugin.getPluginMeta().getVersion())
+        );
+        for (CommandDescription subcommand : CommandDescription.of(context.command()).children()) {
+            if (subcommand.permission().map(sender::hasPermission).orElse(true)) {
+                message.append("\n").append(Messages.COMMAND_SYNTAX.raw()
+                        .replace("%usage%", MiniMessage.miniMessage().escapeTags(subcommand.usage()))
+                        .replace("%description%", subcommand.description()));
             }
         }
-        String formattedMessage = message.toString().trim();
-        sender.sendMessage(MiniMessageHelper.parse(formattedMessage));
+        sender.sendMessage(MiniMessageHelper.parse(message.toString()));
     }
 }

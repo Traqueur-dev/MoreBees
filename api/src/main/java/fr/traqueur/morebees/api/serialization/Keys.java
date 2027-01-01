@@ -6,6 +6,7 @@ import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.util.Locale;
 import java.util.Optional;
 
 /**
@@ -14,24 +15,59 @@ import java.util.Optional;
  */
 public enum Keys {
 
+    /** The type of a bee, an egg, a honeycomb or a honey block. */
     BEE_TYPE,
+    /** The name the plugin gave to a bee, to tell it from a name given by a player. */
+    BEE_NAME,
+    /** Set on a bee that is invisible because of its 3D model. */
+    BEE_HIDDEN_BY_MODEL,
+    /** The model of BetterModel given to a bee. */
+    BEE_MODEL,
 
+    /** The upgrade and the honeycombs of a hive, on the block or on its item. */
     BEEHIVE,
 
+    /** Inside {@link #BEEHIVE}: the honeycombs of each type. */
     INTERNAL_BEEHIVE_BEE_TYPES,
+    /** Inside {@link #BEEHIVE}: the upgrade. */
     INTERNAL_BEEHIVE_UPGRADE,
+    /** Inside {@link #BEEHIVE}: the entity that shows the upgrade. */
     INTERNAL_BEEHIVE_DISPLAY_ID,
 
+    /** The kind of a tool. */
     TOOL_ID,
-    MAX_BEES,
+    /** The bees inside a tool. */
     BEES,
 
+    /** Inside {@link #BEES}: the type of the bee. */
     INTERNAL_BEE_DATA_BEE_TYPE,
+    /** Inside {@link #BEES}: whether the bee has nectar. */
     INTERNAL_BEE_DATA_HAS_NECTAR,
+    /** Inside {@link #BEES}: whether the bee is an adult. */
     INTERNAL_BEE_DATA_IS_ADULT,
+    /** Inside {@link #BEES}: the name given to the bee, if it has one. */
+    INTERNAL_BEE_DATA_NAME,
+    /** The id of an upgrade item. */
     UPGRADE_ID;
 
     private static final BeePlugin PLUGIN = JavaPlugin.getPlugin(BeePlugin.class);
+
+    /**
+     * Gets the key as it is written in the persistent data.
+     *
+     * @return the namespaced key
+     */
+    public NamespacedKey key() {
+        return new NamespacedKey(PLUGIN, name().toLowerCase(Locale.ROOT));
+    }
+
+    /**
+     * Removes this key and its value from the given {@link PersistentDataContainer}.
+     * @param container the {@link PersistentDataContainer} to remove the value from
+     */
+    public void remove(PersistentDataContainer container) {
+        container.remove(this.key());
+    }
 
     /**
      * Retrieves the value associated with this key from the given {@link PersistentDataContainer}.
@@ -42,8 +78,7 @@ public enum Keys {
      * @param <T> the type of the value to retrieve
      */
     public <T> Optional<T> get(PersistentDataContainer container, PersistentDataType<?,T> type) {
-        NamespacedKey key = new NamespacedKey(PLUGIN, name().toLowerCase());
-        return Optional.ofNullable(container.get(key, type));
+        return Optional.ofNullable(container.get(this.key(), type));
     }
 
     /**
@@ -56,8 +91,7 @@ public enum Keys {
      * @param <T> the type of the value to retrieve
      */
     public <T> T get(PersistentDataContainer container, PersistentDataType<?,T> type, T def) {
-        NamespacedKey key = new NamespacedKey(PLUGIN, name().toLowerCase());
-        return container.getOrDefault(key, type, def);
+        return container.getOrDefault(this.key(), type, def);
     }
 
     /**
@@ -69,8 +103,7 @@ public enum Keys {
      * @param <T> the type of the value to store
      */
     public <T> void set(PersistentDataContainer container, PersistentDataType<?,T> type, T value) {
-        NamespacedKey key = new NamespacedKey(PLUGIN, name().toLowerCase());
-        container.set(key, type, value);
+        container.set(this.key(), type, value);
     }
 
 }

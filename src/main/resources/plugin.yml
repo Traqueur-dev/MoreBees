@@ -1,16 +1,57 @@
 name: MoreBees
 version: '${version}'
 main: fr.traqueur.morebees.MoreBees
-api-version: '1.21'
+api-version: '${minecraft}'
 authors: [Traqueur_]
 softdepend:
+  - BetterModel
+  - CraftEngine
   - ItemsAdder
   - ModelEngine
   - Oraxen
+  - Jobs
   - Nexo
-paper-skip-libraries: true
-paper-plugin-loader: fr.traqueur.morebees.MoreBeesLoader
+  - WorldGuard
+# Only the libraries made by others: ours are in the jar, the mirror used by Paper can take days to get them
 libraries:
-  - "fr.traqueur.commands:platform-spigot:5.1.1"
-  - "fr.traqueur:recipesapi:3.2.1"
-  - "fr.traqueur.structura:structura-core:2.0.0"
+  - "org.yaml:snakeyaml:${snakeyaml}"
+permissions:
+  morebees.command.help:
+    description: See /morebees and its help
+    default: op
+  # Without the help permission, the server hides the whole command
+  morebees.command.egg:
+    description: Give bee spawn eggs
+    default: op
+    children:
+      morebees.command.help: true
+  morebees.command.honey:
+    description: Give honey items
+    default: op
+    children:
+      morebees.command.help: true
+  morebees.command.machine:
+    description: Give machines
+    default: op
+    children:
+      morebees.command.help: true
+  morebees.command.reload:
+    description: Reload the configuration
+    default: op
+    children:
+      morebees.command.help: true
+  morebees.command.spawn:
+    description: Spawn a bee
+    default: op
+    children:
+      morebees.command.help: true
+  morebees.command.tool:
+    description: Give bee tools
+    default: op
+    children:
+      morebees.command.help: true
+  morebees.command.upgrade:
+    description: Give beehive upgrades
+    default: op
+    children:
+      morebees.command.help: true

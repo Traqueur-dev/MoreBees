@@ -110,6 +110,6 @@ public class Formatter {
      */
     public String handle(BeePlugin api, String message) {
         String content = this.supplier.apply(api);
-        return message.replaceAll("%" + this.pattern + "%", content);
+        return message.replace("%" + this.pattern + "%", content);
     }
 }

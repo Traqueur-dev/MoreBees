@@ -1,5 +1,6 @@
 package fr.traqueur.morebees.managers;
 
+import fr.traqueur.morebees.api.managers.BeeManager;
 import fr.traqueur.morebees.api.managers.ToolsManager;
 import fr.traqueur.morebees.api.models.BeeData;
 import fr.traqueur.morebees.api.models.BeeType;
@@ -9,7 +10,6 @@ import fr.traqueur.morebees.api.serialization.datas.BeeDataDataType;
 import fr.traqueur.morebees.api.serialization.datas.ToolDataType;
 import fr.traqueur.morebees.listeners.ToolsListener;
 import fr.traqueur.morebees.models.BeeDataImpl;
-import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Bee;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -51,13 +51,14 @@ public class ToolsManagerImpl implements ToolsManager {
 
     @Override
     public BeeData toData(Bee bee, BeeType beeType) {
-        return new BeeDataImpl(beeType, bee.hasNectar(), bee.isAdult());
+        return new BeeDataImpl(beeType, bee.hasNectar(), bee.isAdult(),
+                this.getPlugin().getManager(BeeManager.class).getGivenName(bee).orElse(null));
     }
 
     @Override
     public void catchBee(ItemStack tool, Bee bee, BeeType beeType) {
-        if (tool == null || this.getTool(tool).isEmpty()) {
-            return;
+        if (tool == null || tool.getAmount() != 1 || this.getTool(tool).isEmpty()) {
+            return; // A stack shares its data: every tool of it would hold the bee
         }
         Tool toolType = this.getTool(tool).orElseThrow(() -> new IllegalArgumentException("ItemStack is not a valid tool"));
         List<BeeData> bees = this.getBeesInsideTool(tool);
@@ -69,18 +70,17 @@ public class ToolsManagerImpl implements ToolsManager {
         bee.remove();
         bees.add(this.toData(bee, beeType));
 
-        List<Component> newLore = toolType.lore(bees);
         tool.editMeta(meta -> {
             PersistentDataContainer dataContainer = meta.getPersistentDataContainer();
             Keys.BEES.set(dataContainer, PersistentDataType.LIST.listTypeFrom(BeeDataDataType.INSTANCE), bees);
-            meta.lore(newLore);
         });
+        toolType.show(tool, bees);
     }
 
     @Override
     public List<BeeData> releaseBee(ItemStack tool, boolean all) {
-        if (tool == null || this.getTool(tool).isEmpty()) {
-            return List.of();
+        if (tool == null || tool.getAmount() != 1 || this.getTool(tool).isEmpty()) {
+            return List.of(); // A stack shares its data: every tool of it would lose the bee
         }
         Tool toolType = this.getTool(tool).orElseThrow(() -> new IllegalArgumentException("ItemStack is not a valid tool"));
         List<BeeData> bees = this.getBeesInsideTool(tool);
@@ -96,12 +96,15 @@ public class ToolsManagerImpl implements ToolsManager {
             releasedBees.add(bees.removeLast());
         }
 
-        List<Component> newLore = toolType.lore(bees);
         tool.editMeta(meta -> {
             PersistentDataContainer dataContainer = meta.getPersistentDataContainer();
-            Keys.BEES.set(dataContainer, PersistentDataType.LIST.listTypeFrom(BeeDataDataType.INSTANCE), bees);
-            meta.lore(newLore);
+            if (bees.isEmpty()) {
+                Keys.BEES.remove(dataContainer); // Same data as a new tool, so they stack together
+            } else {
+                Keys.BEES.set(dataContainer, PersistentDataType.LIST.listTypeFrom(BeeDataDataType.INSTANCE), bees);
+            }
         });
+        toolType.show(tool, bees);
         return releasedBees;
     }
 

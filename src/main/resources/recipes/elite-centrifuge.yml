@@ -1,0 +1,18 @@
+type: shaped
+
+group: centrifuge
+
+category: misc
+
+pattern:
+  - " # "
+  - "#C#"
+  - " # "
+
+result:
+  item: "morebees:elite-centrifuge"
+  amount: 1
+
+ingredients:
+  "#": "gold_block"
+  C: "morebees:large-centrifuge"

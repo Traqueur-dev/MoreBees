@@ -4,6 +4,7 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
@@ -72,5 +73,27 @@ public interface Beehive {
      */
     void removeHoney(@NotNull BeeType beeType, int count);
 
+    /**
+     * Empties the stored honey combs, as a harvest does. The combs of an unknown type
+     * ({@link BeeType#isUnknown()}) stay in the hive: their item cannot be built.
+     * <p>
+     * This only changes this object: save it, for example with
+     * {@link fr.traqueur.morebees.api.managers.BeehiveManager#editBeehive}. No item is dropped.
+     *
+     * @return the combs taken out of the hive, per bee type
+     */
+    default @NotNull Map<BeeType, Integer> takeKnownHoney() {
+        Map<BeeType, Integer> taken = new HashMap<>(getHoneyCombCounts());
+        taken.keySet().removeIf(BeeType::isUnknown);
+        taken.forEach(this::removeHoney);
+        return taken;
+    }
+
+    /**
+     * Copies an item and writes the upgrade and the honeycombs of this hive in it, so that they come back when it is placed.
+     *
+     * @param item the item of a beehive
+     * @return the copy
+     */
     @NotNull ItemStack patch(@NotNull ItemStack item);
 }
