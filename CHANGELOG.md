@@ -19,6 +19,7 @@ The changes of MoreBees that matter to a server or to a plugin that uses the API
 ### Added
 
 - Centrifuges: three machines that turn honeycombs into the resource of their bee, with a chance to also get wax and honey. The two largest are built with several blocks. Their block, menu, fuel, speed and chances are in the config. [Example packs](https://github.com/Traqueur-dev/MoreBees/blob/main/docs/centrifuges.md#give-them-their-own-look) for Nexo, ItemsAdder and CraftEngine give them their own textures, and also have the frames of the upgrades.
+- The example packs give the centrifuges a menu in the style of Minecraft, with an arrow that fills up. [Another pack](https://github.com/Traqueur-dev/MoreBees/blob/main/docs/centrifuges.md#give-them-a-menu-like-minecraft) has this menu alone, without any other plugin.
 - `honey-crafting: false` in `config.yml` turns off the recipes between honeycombs and honey blocks, to write them with another plugin.
 - CraftEngine hook: its items and blocks work everywhere the ones of Nexo do.
 - BetterModel hook: it gives 3D models to the bees, as ModelEngine does. Only one of the two is used.
@@ -44,6 +45,7 @@ The changes of MoreBees that matter to a server or to a plugin that uses the API
 - A bee can mutate with one block of air between it and the block, so it is easier to guide it there with its food.
 - An explosion or a fire drops the upgrade of a hive.
 - One click does one thing: sneaking with shears on an upgraded hive takes the upgrade off, without a harvest.
+- Most libraries are now inside the plugin. Only one is still downloaded the first time.
 - `debug` is off by default.
 - The [documentation](https://github.com/Traqueur-dev/MoreBees/blob/main/docs/README.md) is rewritten, with one page per task.
 

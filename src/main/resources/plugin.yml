@@ -12,10 +12,9 @@ softdepend:
   - Jobs
   - Nexo
   - WorldGuard
-paper-skip-libraries: true
-paper-plugin-loader: fr.traqueur.morebees.MoreBeesLoader
-# Written by the build, from gradle/libs.versions.toml
-libraries: [${libraries}]
+# Only the libraries made by others: ours are in the jar, the mirror used by Paper can take days to get them
+libraries:
+  - "org.yaml:snakeyaml:${snakeyaml}"
 permissions:
   morebees.command.help:
     description: See /morebees and its help

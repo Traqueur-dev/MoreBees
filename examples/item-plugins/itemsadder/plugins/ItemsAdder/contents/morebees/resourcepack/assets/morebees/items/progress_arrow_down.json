@@ -1,0 +1,69 @@
+{
+  "oversized_in_gui": true,
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:custom_model_data",
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "morebees:item/progress_arrow_down/0"
+    },
+    "entries": [
+      {
+        "threshold": 13,
+        "model": {
+          "type": "minecraft:model",
+          "model": "morebees:item/progress_arrow_down/1"
+        }
+      },
+      {
+        "threshold": 25,
+        "model": {
+          "type": "minecraft:model",
+          "model": "morebees:item/progress_arrow_down/2"
+        }
+      },
+      {
+        "threshold": 37,
+        "model": {
+          "type": "minecraft:model",
+          "model": "morebees:item/progress_arrow_down/3"
+        }
+      },
+      {
+        "threshold": 49,
+        "model": {
+          "type": "minecraft:model",
+          "model": "morebees:item/progress_arrow_down/4"
+        }
+      },
+      {
+        "threshold": 62,
+        "model": {
+          "type": "minecraft:model",
+          "model": "morebees:item/progress_arrow_down/5"
+        }
+      },
+      {
+        "threshold": 74,
+        "model": {
+          "type": "minecraft:model",
+          "model": "morebees:item/progress_arrow_down/6"
+        }
+      },
+      {
+        "threshold": 86,
+        "model": {
+          "type": "minecraft:model",
+          "model": "morebees:item/progress_arrow_down/7"
+        }
+      },
+      {
+        "threshold": 98,
+        "model": {
+          "type": "minecraft:model",
+          "model": "morebees:item/progress_arrow_down/8"
+        }
+      }
+    ]
+  }
+}

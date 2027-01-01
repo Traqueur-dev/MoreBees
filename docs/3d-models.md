@@ -1,6 +1,13 @@
 # 3D models with ModelEngine or BetterModel
 
-[ModelEngine](https://mythiccraft.io/index.php?resources/) or [BetterModel](https://modrinth.com/plugin/bettermodel) can replace a bee with your own model. MoreBees is built with ModelEngine R4.2.0, and tested with BetterModel 2.2.0 and 3.9.0. BetterModel 3 needs Java 25.
+[ModelEngine](https://mythiccraft.io/index.php?resources/) or [BetterModel](https://modrinth.com/plugin/bettermodel) can replace a bee with your own model. MoreBees is built with ModelEngine R4.2.0, and tested with BetterModel 2.2.0 and 3.9.0.
+
+The same MoreBees works with both versions of BetterModel. The one to install depends on your server:
+
+| Server | BetterModel |
+|--------|-------------|
+| Minecraft 1.21, with Java 21 | 2.2.0 |
+| Minecraft 26, with Java 25 | 3.x. The 2.2.0 does not start |
 
 Use one or the other. If the server has both, MoreBees uses ModelEngine, and the console says that BetterModel is ignored.
 
