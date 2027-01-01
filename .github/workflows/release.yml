@@ -5,7 +5,8 @@ name: Release
 # - the tag matches gradle.properties, and CHANGELOG.md has a section for the version;
 # - the build and the tests pass;
 # - the libraries that the server downloads are on the Maven Central mirror.
-# Then the API goes to Maven Central, and the GitHub release is created with the plugin jar.
+# Then the API goes to Maven Central, and the GitHub release is created with the plugin jar
+# and the example packs.
 # A pre-release tag (with a "-") only uploads the API, to check and then release or drop it on
 # central.sonatype.com.
 on:
@@ -71,7 +72,11 @@ jobs:
           LEVEL: ${{ steps.version.outputs.prerelease == 'true' && 'warning' || 'error' }}
         run: |
           mirror="https://maven-central.storage-download.googleapis.com/maven2"
-          libraries="$(unzip -p "target/MoreBees-$VERSION.jar" plugin.yml | grep '^libraries:' | grep -o '"[^"]*"' | tr -d '"')"
+          libraries="$(unzip -p "target/MoreBees-$VERSION.jar" plugin.yml | awk '/^libraries:/ { found = 1; next } /^[^ ]/ { found = 0 } found' | grep -o '"[^"]*"' | tr -d '"')"
+          if [ -z "$libraries" ]; then
+            echo "::error::No library found in plugin.yml"
+            exit 1
+          fi
           missing=0
           while IFS=: read -r group artifact version; do
             url="$mirror/${group//.//}/$artifact/$version/$artifact-$version.jar"
@@ -108,14 +113,14 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
           PRERELEASE: ${{ steps.version.outputs.prerelease }}
         run: |
-          jar="target/MoreBees-$VERSION.jar"
-          # A release created by hand for the tag keeps its text and gets the jar
+          files=("target/MoreBees-$VERSION.jar" target/packs/*-"$VERSION".zip)
+          # A release created by hand for the tag keeps its text and gets the files
           if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
-            gh release upload "$GITHUB_REF_NAME" "$jar" --clobber
+            gh release upload "$GITHUB_REF_NAME" "${files[@]}" --clobber
             exit 0
           fi
           flags=()
           if [ "$PRERELEASE" = true ]; then
             flags+=(--prerelease)
           fi
-          gh release create "$GITHUB_REF_NAME" "$jar" --verify-tag --title "$VERSION" --notes-file notes.md "${flags[@]}"
+          gh release create "$GITHUB_REF_NAME" "${files[@]}" --verify-tag --title "$VERSION" --notes-file notes.md "${flags[@]}"
