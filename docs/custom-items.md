@@ -48,6 +48,31 @@ Write the id of the item that places the block. Bees only see blocks. A piece of
 
 A mutation removes the block and does not drop its item. Oraxen furniture that stores items stays in place.
 
+## Let Nexo items be crafted
+
+By default, Nexo refuses its items in every recipe that is not its own. If the honeycomb or the honey block of a bee is a Nexo item, the [recipes of MoreBees](recipes.md#honey) give nothing, and the console says nothing. The centrifuges are not affected.
+
+To allow one item, add this to its file in `plugins/Nexo/items/`. Do it for the honeycomb and for the honey block:
+
+```yaml
+fluffy_honeycomb:
+  # keep what is already here
+  Mechanics:
+    misc:
+      allow_in_vanilla_recipes: true
+```
+
+To allow all of them, change this line in `plugins/Nexo/settings.yml`:
+
+```yaml
+Recipes:
+  default_allow_in_vanilla_recipes: true
+```
+
+Nexo items are then accepted in the recipes of Minecraft too: an item made of `PAPER` can be used as paper. To avoid it, only allow the items that need it.
+
+Restart the server after the change.
+
 ## Check the ids
 
 Each plugin loads its items a moment after the start. Then MoreBees reads all the names of `foods`, `flowers` and `blocks`, and the console warns you about the wrong ones.
