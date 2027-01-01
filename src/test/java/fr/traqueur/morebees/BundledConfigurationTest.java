@@ -49,6 +49,7 @@ class BundledConfigurationTest {
             "centrifuge", "large-centrifuge", "elite-centrifuge");
     private static final List<String> MACHINES = List.of("centrifuge", "large-centrifuge", "elite-centrifuge");
     private static final Path MENU_PACK = Path.of("examples/menu-resource-pack");
+    private static final Path TOOL_PACK = Path.of("examples/tool-resource-pack");
     private static final Pattern MENU = Pattern.compile("menu:\\R(?: .*\\R)+");
 
     @Test
@@ -289,10 +290,74 @@ class BundledConfigurationTest {
     }
 
     @Test
-    void everyPackHasTheSameMenus() throws IOException {
-        Path assets = MENU_PACK.resolve("assets");
+    void everyPackHasTheSameMenusAndTools() throws IOException {
+        assertCopiedInEveryPack(MENU_PACK.resolve("assets"), MENU_PACK.resolve("assets"));
+        assertCopiedInEveryPack(TOOL_PACK.resolve("assets"), TOOL_PACK.resolve("assets/morebees"));
+    }
+
+    @Test
+    void theToolsLookTheSameInEveryPack() throws IOException {
+        Map<String, Object> nexo = new Yaml().load(Files.readString(Path.of("examples/item-plugins/nexo/plugins/Nexo/items/morebees.yml")));
+        Map<String, Object> itemsAdder = new Yaml().load(Files.readString(Path.of("examples/item-plugins/itemsadder/plugins/ItemsAdder/contents/morebees/configs/morebees.yml")));
+        Map<String, Object> craftEngine = new Yaml().load(Files.readString(Path.of("examples/item-plugins/craftengine/plugins/CraftEngine/resources/morebees/configuration/morebees.yml")));
+
+        for (Map.Entry<String, String> tool : Map.of("bee_jar", "glass_bottle", "bee_box", "paper").entrySet()) {
+            String id = tool.getKey();
+            Map<?, ?> vanilla = (Map<?, ?>) definition(TOOL_PACK.resolve("assets/minecraft/items/" + tool.getValue() + ".json"));
+            Object look = ((Map<?, ?>) ((List<?>) vanilla.get("entries")).getFirst()).get("model");
+            assertLook(look);
+
+            assertEquals(look, definition(Path.of("examples/item-plugins/nexo/plugins/Nexo/pack/assets/morebees/items", id + ".json")));
+            assertEquals(look, definition(Path.of("examples/item-plugins/itemsadder/plugins/ItemsAdder/contents/morebees/resourcepack/assets/morebees/items", id + ".json")));
+            assertEquals(look, craftEngineLook(((Map<?, ?>) ((Map<?, ?>) craftEngine.get("items")).get("morebees:" + id)).get("model")));
+
+            assertEquals(Map.of("item_model", "morebees:" + id), ((Map<?, ?>) nexo.get(id)).get("Components"));
+            assertEquals("morebees:" + id, ((Map<?, ?>) ((Map<?, ?>) itemsAdder.get("items")).get(id)).get("item_model"));
+        }
+    }
+
+    private static Object definition(Path file) throws IOException {
+        Map<String, Object> read = new Yaml().load(Files.readString(file));
+        return read.get("model");
+    }
+
+    /** Checks the models of a tool: each one has its images, and one color for each of its bees. */
+    private static void assertLook(Object node) throws IOException {
+        Map<?, ?> look = (Map<?, ?>) node;
+        if (look.get("type").equals("minecraft:condition")) {
+            assertLook(look.get("on_true"));
+            assertLook(look.get("on_false"));
+            return;
+        }
+        Path assets = TOOL_PACK.resolve("assets/morebees");
+        Map<String, Object> model = new Yaml().load(Files.readString(assets.resolve("models").resolve(path(look.get("model")) + ".json")));
+        Map<?, ?> textures = (Map<?, ?>) model.get("textures");
+        for (Object texture : textures.values()) {
+            BufferedImage image = ImageIO.read(assets.resolve("textures").resolve(path(texture) + ".png").toFile());
+            assertEquals(16, image.getWidth(), texture.toString());
+            assertEquals(16, image.getHeight(), texture.toString());
+        }
+        List<?> tints = look.get("tints") instanceof List<?> list ? list : List.of();
+        assertEquals(textures.values().stream().filter(texture -> texture.toString().matches(".*_bee(_\\d)?")).count(), tints.size(), look.toString());
+    }
+
+    /** CraftEngine writes the same definition with {@code path}, or with the model alone. */
+    private static Object craftEngineLook(Object node) {
+        if (node instanceof String model) {
+            return Map.of("type", "minecraft:model", "model", model);
+        }
+        Map<Object, Object> look = new HashMap<>((Map<?, ?>) node);
+        look.computeIfPresent("on_true", (key, model) -> craftEngineLook(model));
+        look.computeIfPresent("on_false", (key, model) -> craftEngineLook(model));
+        if (look.containsKey("path")) {
+            look.put("model", look.remove("path"));
+        }
+        return look;
+    }
+
+    private static void assertCopiedInEveryPack(Path assets, Path folder) throws IOException {
         List<Path> files;
-        try (Stream<Path> walk = Files.walk(assets)) {
+        try (Stream<Path> walk = Files.walk(folder)) {
             files = walk.filter(Files::isRegularFile).map(assets::relativize).toList();
         }
         assertFalse(files.isEmpty());

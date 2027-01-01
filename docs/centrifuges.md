@@ -42,13 +42,23 @@ If a block is broken, the machine waits and keeps what is inside. Two machines s
 
 ## Give them their own look
 
-The [example packs](../examples/item-plugins) have a texture for the three machines, their [menus](#give-them-a-menu-like-minecraft), and an iron and a gold casing to build the large ones. They also have the frames of the [beehive upgrades](beehive-upgrades.md#change-how-it-looks-on-the-hive). There is one for Nexo, one for ItemsAdder and one for CraftEngine. A resource pack alone cannot do it: it would change every iron block of the world.
+The [example packs](../examples/item-plugins) have a texture for the three machines, their [menus](#give-them-a-menu-like-minecraft), and an iron and a gold casing to build the large ones. They also have the frames of the [beehive upgrades](beehive-upgrades.md#change-how-it-looks-on-the-hive), and a [bee jar and a bee box](catch-bees.md#give-them-their-own-look) that show the bees inside. There is one for Nexo, one for ItemsAdder and one for CraftEngine. A resource pack alone cannot do it: it would change every iron block of the world.
 
 ![The centrifuge, the two casings and the two large centrifuges](../examples/item-plugins/preview.png)
 
 1. Start the server once with MoreBees and the other plugin, so that they create their files, then stop it.
 2. Download `MoreBees-<plugin>-pack-<version>.zip` from the [release](https://github.com/Traqueur-dev/MoreBees/releases) of your version, and copy its folder `plugins` over the one of your server. It replaces `MoreBees/upgrades.yml` and the three files of `MoreBees/machines/`: if you changed them, only copy the lines `block:` and `C:` and the part `menu:` of the machines, and `material:` and `display:` of the upgrades.
-3. Start the server. With CraftEngine, then run `/ce reload all`: it does not update its resource pack on its own. If the players do not see the textures, look at how the other plugin sends its resource pack.
+3. For the bee jar and the bee box, change two lines of `MoreBees/config.yml`. The pack does not have this file, because it also holds your bees:
+
+   ```yaml
+   bee-box:
+     material: morebees:bee_box # with Nexo: bee_box
+     # keep the other lines
+   bee-jar:
+     material: morebees:bee_jar # with Nexo: bee_jar
+     # keep the other lines
+   ```
+4. Start the server. With CraftEngine, then run `/ce reload all`: it does not update its resource pack on its own. If the players do not see the textures, look at how the other plugin sends its resource pack.
 
 The machines already placed on the old blocks stop: take them back before. 4 iron or gold blocks in a square give 4 casings.
 

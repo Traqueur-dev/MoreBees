@@ -113,3 +113,17 @@ upgrade_3:
     fallback:
       type: model
       model: morebees:item/upgrade_3_icon
+
+bee_jar:
+  itemname: "Bee jar"
+  material: PAPER
+  no_auto_update: true # MoreBees changes this item, Nexo must not write it again
+  Components:
+    item_model: morebees:bee_jar
+
+bee_box:
+  itemname: "Bee box"
+  material: PAPER
+  no_auto_update: true # MoreBees changes this item, Nexo must not write it again
+  Components:
+    item_model: morebees:bee_box

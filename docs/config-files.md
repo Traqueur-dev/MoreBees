@@ -46,6 +46,7 @@ Names and lore use [MiniMessage](https://docs.papermc.io/adventure/minimessage/f
 | `product.additional` | yes | The [item](#items) that a honeycomb gives in a [centrifuge](centrifuges.md). For several items, [add by-products](centrifuges.md#change-what-the-honeycombs-give) |
 | `model-id` | no | The custom model data of the spawn egg, for a resource pack |
 | `model` | no | The id of its [3D model](3d-models.md) |
+| `color` | no | Its color in a [jar or a box](catch-bees.md#give-them-their-own-look), with a resource pack: `"#FFAA00"`, with the quotes, or `gold`. Without it, the first color of `display-name` |
 
 ### Rename or remove a bee
 
