@@ -14,16 +14,17 @@ structure:
     C: nexo:gold_casing
 
 menu:
-  title: "Elite Centrifuge"
+  title: "<white><font:morebees:menu>(3)</font></white>Elite Centrifuge" # (3): the image behind the slots
   layout: # I: honeycombs, A: progress, F: fuel, O: results, B: bottles
-    - "IIIIIIAFB"
+    - "III   III"
+    - " F  A  B "
     - "OOOOOOOOO"
     - "OOOOOOOOO"
     - "OOOOOOOOO"
     - "OOOOOOOOO"
   slots:
     B: { name: bottle, item: glass_bottle }
-  decor: { "#": gray_stained_glass_pane }
+  arrow: { model: "morebees:progress_arrow_down", custom-model-data: 0 } # from 0 to 100
 
 fuel: { coal: 1600, charcoal: 1600 } # each honeycomb being spun burns its share
 

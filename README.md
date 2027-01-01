@@ -15,7 +15,7 @@ It is inspired by the mod [Resourceful Bees](https://www.curseforge.com/minecraf
 
 - Paper 1.21.4 or newer, or a server based on it, such as Purpur
 - Java 21 or newer
-- Internet access the first time the server starts, to download its libraries
+- Internet access the first time the server starts, to download a library
 
 There is no other plugin to install.
 

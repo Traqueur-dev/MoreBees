@@ -1,0 +1,38 @@
+{
+  "providers": [
+    {
+      "type": "space",
+      "advances": {
+        "(": -1,
+        ")": -162
+      }
+    },
+    {
+      "type": "bitmap",
+      "file": "morebees:gui/centrifuge.png",
+      "height": 54,
+      "ascent": -4,
+      "chars": [
+        "1"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "morebees:gui/large_centrifuge.png",
+      "height": 72,
+      "ascent": -4,
+      "chars": [
+        "2"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "morebees:gui/elite_centrifuge.png",
+      "height": 108,
+      "ascent": -4,
+      "chars": [
+        "3"
+      ]
+    }
+  ]
+}

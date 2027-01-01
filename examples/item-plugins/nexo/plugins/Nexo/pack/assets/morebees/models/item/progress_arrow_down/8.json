@@ -1,0 +1,32 @@
+{
+  "gui_light": "front",
+  "textures": {
+    "arrow": "morebees:item/progress_arrow_down",
+    "particle": "morebees:item/progress_arrow_down"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        8
+      ],
+      "to": [
+        16,
+        16,
+        8
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            8.0,
+            0.0,
+            16.0,
+            8.0
+          ],
+          "texture": "#arrow"
+        }
+      }
+    }
+  ]
+}
