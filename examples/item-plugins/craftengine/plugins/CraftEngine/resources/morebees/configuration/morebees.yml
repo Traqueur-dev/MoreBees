@@ -219,3 +219,66 @@ items:
         - when: none
           model: morebees:item/upgrade_3_overlay
       fallback: morebees:item/upgrade_3_icon
+
+  morebees:bee_jar:
+    data:
+      item_name: "<!i>Bee jar"
+    model: # the bee has the color of its species
+      type: minecraft:condition
+      property: minecraft:custom_model_data
+      index: 0
+      on_true:
+        type: minecraft:model
+        path: morebees:item/bee_jar_filled
+        tints:
+          - type: minecraft:custom_model_data
+            index: 0
+            default: 16237870
+      on_false: morebees:item/bee_jar
+
+  morebees:bee_box:
+    data:
+      item_name: "<!i>Bee box"
+    model: # the first three bees have the color of their species
+      type: minecraft:condition
+      property: minecraft:custom_model_data
+      index: 2
+      on_true:
+        type: minecraft:model
+        path: morebees:item/bee_box_3
+        tints:
+          - type: minecraft:custom_model_data
+            index: 0
+            default: 16237870
+          - type: minecraft:custom_model_data
+            index: 1
+            default: 16237870
+          - type: minecraft:custom_model_data
+            index: 2
+            default: 16237870
+      on_false:
+        type: minecraft:condition
+        property: minecraft:custom_model_data
+        index: 1
+        on_true:
+          type: minecraft:model
+          path: morebees:item/bee_box_2
+          tints:
+            - type: minecraft:custom_model_data
+              index: 0
+              default: 16237870
+            - type: minecraft:custom_model_data
+              index: 1
+              default: 16237870
+        on_false:
+          type: minecraft:condition
+          property: minecraft:custom_model_data
+          index: 0
+          on_true:
+            type: minecraft:model
+            path: morebees:item/bee_box_1
+            tints:
+              - type: minecraft:custom_model_data
+                index: 0
+                default: 16237870
+          on_false: morebees:item/bee_box

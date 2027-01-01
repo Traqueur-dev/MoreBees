@@ -9,12 +9,17 @@ import fr.traqueur.morebees.api.util.MiniMessageHelper;
 import fr.traqueur.morebees.api.util.Util;
 import fr.traqueur.structura.annotations.Options;
 import fr.traqueur.structura.api.Loadable;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextColor;
+import org.bukkit.Color;
 import org.bukkit.Material;
 import org.bukkit.Tag;
 import org.bukkit.block.Block;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -32,6 +37,7 @@ import java.util.Set;
  * @param flowers     the names of the blocks where it takes nectar
  * @param product     what its honey gives, or null for {@link #NORMAL} and unknown types
  * @param model       the id of its 3D model in ModelEngine or BetterModel, or null
+ * @param color       the color of the bee in a jar or a box, such as {@code #FFAA00} or {@code gold}, or null for the one of its name
  */
 public record BeeType(String type,
                       @Options(optional = true) Integer modelId,
@@ -39,7 +45,8 @@ public record BeeType(String type,
                       List<String> foods,
                       List<String> flowers,
                       Product product,
-                      @Options(optional = true) String model) implements Loadable {
+                      @Options(optional = true) String model,
+                      @Options(optional = true) @Nullable String color) implements Loadable {
 
     private static final Logger LOGGER = LoggerFactory.getLogger("MoreBees");
 
@@ -54,10 +61,17 @@ public record BeeType(String type,
     public record Product(ItemStackWrapper honey, ItemStackWrapper honeyBlock, ItemStackWrapper additional) implements Loadable {}
 
     /** The bee of Minecraft. It is always there, and it has no product. */
-    public static final BeeType NORMAL = new BeeType("normal", null, "Bee", List.of(), List.of(), null, null);
+    public static final BeeType NORMAL = new BeeType("normal", null, "Bee", List.of(), List.of(), null, null, "#F7C52E");
 
-    /** Warns in the console about a type without food or flowers. */
+    /**
+     * Warns in the console about a type without food or flowers.
+     *
+     * @throws IllegalArgumentException if the color cannot be read
+     */
     public BeeType {
+        if (color != null && this.parseColor(color) == null) {
+            throw new IllegalArgumentException("Unknown color '" + color + "': write it like '#FFAA00' or 'gold'.");
+        }
         if(foods.isEmpty() && product != null && !type.equalsIgnoreCase("normal")) {
             LOGGER.warn("No foods defined for the bee type {}", type);
         }
@@ -74,7 +88,7 @@ public record BeeType(String type,
      * @return a type for which {@link #isUnknown()} is true
      */
     public static BeeType unknown(@NotNull String type) {
-        return new BeeType(type, null, type, List.of(), List.of(), null, null);
+        return new BeeType(type, null, type, List.of(), List.of(), null, null, null);
     }
 
     /**
@@ -85,6 +99,17 @@ public record BeeType(String type,
      */
     public boolean isUnknown() {
         return product == null && !this.equals(NORMAL);
+    }
+
+    /**
+     * Gets the color of this bee, for the resource packs that show it in a jar or a box: {@link #color()},
+     * or the first color of its name, or the one of {@link #NORMAL}.
+     *
+     * @return the color
+     */
+    public @NotNull Color tint() {
+        TextColor tint = color != null ? this.parseColor(color) : this.firstColor(MiniMessageHelper.parse(displayName));
+        return tint == null ? NORMAL.tint() : Color.fromRGB(tint.value());
     }
 
     /**
@@ -175,6 +200,17 @@ public record BeeType(String type,
         }
 
        return Util.isValidBlock(block, flowers);
+    }
+
+    private @Nullable TextColor parseColor(String color) {
+        return color.startsWith("#") ? TextColor.fromCSSHexString(color) : NamedTextColor.NAMES.value(color);
+    }
+
+    private @Nullable TextColor firstColor(Component text) {
+        if (text.color() != null) {
+            return text.color();
+        }
+        return text.children().stream().map(this::firstColor).filter(Objects::nonNull).findFirst().orElse(null);
     }
 
     private void requireKnown() {

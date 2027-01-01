@@ -10,7 +10,6 @@ import fr.traqueur.morebees.api.serialization.datas.BeeDataDataType;
 import fr.traqueur.morebees.api.serialization.datas.ToolDataType;
 import fr.traqueur.morebees.listeners.ToolsListener;
 import fr.traqueur.morebees.models.BeeDataImpl;
-import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Bee;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -71,12 +70,11 @@ public class ToolsManagerImpl implements ToolsManager {
         bee.remove();
         bees.add(this.toData(bee, beeType));
 
-        List<Component> newLore = toolType.lore(bees);
         tool.editMeta(meta -> {
             PersistentDataContainer dataContainer = meta.getPersistentDataContainer();
             Keys.BEES.set(dataContainer, PersistentDataType.LIST.listTypeFrom(BeeDataDataType.INSTANCE), bees);
-            meta.lore(newLore);
         });
+        toolType.show(tool, bees);
     }
 
     @Override
@@ -98,7 +96,6 @@ public class ToolsManagerImpl implements ToolsManager {
             releasedBees.add(bees.removeLast());
         }
 
-        List<Component> newLore = toolType.lore(bees);
         tool.editMeta(meta -> {
             PersistentDataContainer dataContainer = meta.getPersistentDataContainer();
             if (bees.isEmpty()) {
@@ -106,8 +103,8 @@ public class ToolsManagerImpl implements ToolsManager {
             } else {
                 Keys.BEES.set(dataContainer, PersistentDataType.LIST.listTypeFrom(BeeDataDataType.INSTANCE), bees);
             }
-            meta.lore(newLore);
         });
+        toolType.show(tool, bees);
         return releasedBees;
     }
 

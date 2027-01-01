@@ -130,6 +130,7 @@ val packs = mapOf(
     "ItemsAdder" to "item-plugins/itemsadder",
     "CraftEngine" to "item-plugins/craftengine",
     "Menus" to "menu-resource-pack",
+    "Tools" to "tool-resource-pack",
     "Upgrades" to "upgrade-resource-pack",
 ).map { (name, folder) ->
     tasks.register<Zip>("zip${name}Pack") {

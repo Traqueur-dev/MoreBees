@@ -1,0 +1,69 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "property": "minecraft:custom_model_data",
+    "index": 2,
+    "on_true": {
+      "type": "minecraft:model",
+      "model": "morebees:item/bee_box_3",
+      "tints": [
+        {
+          "type": "minecraft:custom_model_data",
+          "index": 0,
+          "default": 16237870
+        },
+        {
+          "type": "minecraft:custom_model_data",
+          "index": 1,
+          "default": 16237870
+        },
+        {
+          "type": "minecraft:custom_model_data",
+          "index": 2,
+          "default": 16237870
+        }
+      ]
+    },
+    "on_false": {
+      "type": "minecraft:condition",
+      "property": "minecraft:custom_model_data",
+      "index": 1,
+      "on_true": {
+        "type": "minecraft:model",
+        "model": "morebees:item/bee_box_2",
+        "tints": [
+          {
+            "type": "minecraft:custom_model_data",
+            "index": 0,
+            "default": 16237870
+          },
+          {
+            "type": "minecraft:custom_model_data",
+            "index": 1,
+            "default": 16237870
+          }
+        ]
+      },
+      "on_false": {
+        "type": "minecraft:condition",
+        "property": "minecraft:custom_model_data",
+        "index": 0,
+        "on_true": {
+          "type": "minecraft:model",
+          "model": "morebees:item/bee_box_1",
+          "tints": [
+            {
+              "type": "minecraft:custom_model_data",
+              "index": 0,
+              "default": 16237870
+            }
+          ]
+        },
+        "on_false": {
+          "type": "minecraft:model",
+          "model": "morebees:item/bee_box"
+        }
+      }
+    }
+  }
+}
