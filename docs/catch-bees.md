@@ -48,7 +48,7 @@ With a resource pack, the jar shows the bee inside, in the color of its species,
 
 ![An empty jar, the jars of the five bees of the plugin, and a box with 0, 1, 2 and 3 bees](../examples/tool-resource-pack/preview.png)
 
-With Nexo, ItemsAdder or CraftEngine:
+With Nexo, Oraxen, ItemsAdder or CraftEngine:
 
 1. Install the [pack made for your plugin](centrifuges.md#give-them-their-own-look).
 2. In `config.yml`, only change the line `material:` of the two tools, and keep the other lines:
@@ -60,7 +60,7 @@ With Nexo, ItemsAdder or CraftEngine:
      material: morebees:bee_jar
    ```
 
-   With Nexo, write `bee_box` and `bee_jar`, without `morebees:`.
+   With Nexo or Oraxen, write `bee_box` and `bee_jar`, without `morebees:`.
 3. Run `/morebees reload`.
 
 Without these plugins:

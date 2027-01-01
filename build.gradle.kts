@@ -127,6 +127,7 @@ dependencies {
 // The example packs, zipped for the GitHub release: name of the zip to folder in examples/
 val packs = mapOf(
     "Nexo" to "item-plugins/nexo",
+    "Oraxen" to "item-plugins/oraxen",
     "ItemsAdder" to "item-plugins/itemsadder",
     "CraftEngine" to "item-plugins/craftengine",
     "Menus" to "menu-resource-pack",

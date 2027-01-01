@@ -1,0 +1,367 @@
+# For Oraxen 1.221.0 or later.
+# no_auto_update: MoreBees changes the name, the lore and the data of these items, Oraxen must not write them again
+# custom-variation: from 0 to 773, each number for one block only. Change it here if one of your blocks has the same
+
+centrifuge:
+  name: "<gold>Centrifuge"
+  material: PAPER
+  no_auto_update: true
+  pack:
+    generate_model: true
+    parent_model: block/cube_column
+    textures:
+      side: morebees:block/centrifuge_side
+      end: morebees:block/centrifuge_top
+  mechanics:
+    block:
+      type: FULL
+      custom-variation: 350
+      appearance:
+        model: centrifuge # the one that Oraxen makes from the lines of pack
+      breaking:
+        - when:
+            - "#minecraft:pickaxes"
+          hardness: 3
+          drops:
+            - item: centrifuge
+          durability:
+            remove: 1
+        - else: # without a pickaxe, nothing drops
+          hardness: 3
+
+large_centrifuge:
+  name: "<gold>Large Centrifuge"
+  material: PAPER
+  no_auto_update: true
+  pack:
+    generate_model: true
+    parent_model: block/cube_column
+    textures:
+      side: morebees:block/large_centrifuge_side
+      end: morebees:block/large_centrifuge_top
+  mechanics:
+    block:
+      type: FULL
+      custom-variation: 351
+      appearance:
+        model: large_centrifuge # the one that Oraxen makes from the lines of pack
+      breaking:
+        - when:
+            - "#minecraft:pickaxes"
+          hardness: 3
+          drops:
+            - item: large_centrifuge
+          durability:
+            remove: 1
+        - else: # without a pickaxe, nothing drops
+          hardness: 3
+
+elite_centrifuge:
+  name: "<gold>Elite Centrifuge"
+  material: PAPER
+  no_auto_update: true
+  pack:
+    generate_model: true
+    parent_model: block/cube_column
+    textures:
+      side: morebees:block/elite_centrifuge_side
+      end: morebees:block/elite_centrifuge_top
+  mechanics:
+    block:
+      type: FULL
+      custom-variation: 352
+      appearance:
+        model: elite_centrifuge # the one that Oraxen makes from the lines of pack
+      breaking:
+        - when:
+            - "#minecraft:pickaxes"
+          hardness: 3
+          drops:
+            - item: elite_centrifuge
+          durability:
+            remove: 1
+        - else: # without a pickaxe, nothing drops
+          hardness: 3
+
+iron_casing:
+  name: "<white>Iron Casing"
+  material: PAPER
+  no_auto_update: true
+  pack:
+    generate_model: true
+    parent_model: block/cube_all
+    textures:
+      all: morebees:block/iron_casing
+  mechanics:
+    block:
+      type: FULL
+      custom-variation: 353
+      appearance:
+        model: iron_casing # the one that Oraxen makes from the lines of pack
+      breaking:
+        - when:
+            - "#minecraft:pickaxes"
+          hardness: 3
+          drops:
+            - item: iron_casing
+          durability:
+            remove: 1
+        - else: # without a pickaxe, nothing drops
+          hardness: 3
+
+gold_casing:
+  name: "<yellow>Gold Casing"
+  material: PAPER
+  no_auto_update: true
+  pack:
+    generate_model: true
+    parent_model: block/cube_all
+    textures:
+      all: morebees:block/gold_casing
+  mechanics:
+    block:
+      type: FULL
+      custom-variation: 354
+      appearance:
+        model: gold_casing # the one that Oraxen makes from the lines of pack
+      breaking:
+        - when:
+            - "#minecraft:pickaxes"
+          hardness: 3
+          drops:
+            - item: gold_casing
+          durability:
+            remove: 1
+        - else: # without a pickaxe, nothing drops
+          hardness: 3
+
+upgrade_1:
+  name: "Level 1 Upgrade"
+  material: PAPER
+  no_auto_update: true
+  components:
+    item_model: morebees:upgrade_1 # the frame on the hive, and the icon everywhere else
+
+upgrade_2:
+  name: "Level 2 Upgrade"
+  material: PAPER
+  no_auto_update: true
+  components:
+    item_model: morebees:upgrade_2 # the frame on the hive, and the icon everywhere else
+
+upgrade_3:
+  name: "Level 3 Upgrade"
+  material: PAPER
+  no_auto_update: true
+  components:
+    item_model: morebees:upgrade_3 # the frame on the hive, and the icon everywhere else
+
+bee_jar:
+  name: "Bee jar"
+  material: PAPER
+  no_auto_update: true
+  components:
+    item_model: morebees:bee_jar
+
+bee_box:
+  name: "Bee box"
+  material: PAPER
+  no_auto_update: true
+  components:
+    item_model: morebees:bee_box
+
+# The type of the bee makes them the items of MoreBees: a honey block that was placed still works
+redstone_honeycomb:
+  name: "Redstone Honeycomb"
+  material: HONEYCOMB
+  no_auto_update: true
+  PersistentData:
+    - type: STRING
+      key: morebees:bee_type
+      value: redstone-bee
+  pack:
+    generate_model: true
+    parent_model: item/generated
+    textures:
+      - morebees:item/redstone_honeycomb
+
+redstone_honey_block:
+  name: "Redstone Honey Block"
+  material: PAPER
+  no_auto_update: true
+  PersistentData:
+    - type: STRING
+      key: morebees:bee_type
+      value: redstone-bee
+  pack:
+    generate_model: true
+    parent_model: block/cube_all
+    textures:
+      all: morebees:block/redstone_honey_block
+  mechanics:
+    block:
+      type: FULL
+      custom-variation: 355
+      appearance:
+        model: redstone_honey_block # the one that Oraxen makes from the lines of pack
+      breaking:
+        - else: # with any tool
+          hardness: 0.6
+          drops:
+            - item: redstone_honey_block
+
+emerald_honeycomb:
+  name: "Emerald Honeycomb"
+  material: HONEYCOMB
+  no_auto_update: true
+  PersistentData:
+    - type: STRING
+      key: morebees:bee_type
+      value: emerald-bee
+  pack:
+    generate_model: true
+    parent_model: item/generated
+    textures:
+      - morebees:item/emerald_honeycomb
+
+emerald_honey_block:
+  name: "Emerald Honey Block"
+  material: PAPER
+  no_auto_update: true
+  PersistentData:
+    - type: STRING
+      key: morebees:bee_type
+      value: emerald-bee
+  pack:
+    generate_model: true
+    parent_model: block/cube_all
+    textures:
+      all: morebees:block/emerald_honey_block
+  mechanics:
+    block:
+      type: FULL
+      custom-variation: 356
+      appearance:
+        model: emerald_honey_block # the one that Oraxen makes from the lines of pack
+      breaking:
+        - else: # with any tool
+          hardness: 0.6
+          drops:
+            - item: emerald_honey_block
+
+diamond_honeycomb:
+  name: "Diamond Honeycomb"
+  material: HONEYCOMB
+  no_auto_update: true
+  PersistentData:
+    - type: STRING
+      key: morebees:bee_type
+      value: diamond-bee
+  pack:
+    generate_model: true
+    parent_model: item/generated
+    textures:
+      - morebees:item/diamond_honeycomb
+
+diamond_honey_block:
+  name: "Diamond Honey Block"
+  material: PAPER
+  no_auto_update: true
+  PersistentData:
+    - type: STRING
+      key: morebees:bee_type
+      value: diamond-bee
+  pack:
+    generate_model: true
+    parent_model: block/cube_all
+    textures:
+      all: morebees:block/diamond_honey_block
+  mechanics:
+    block:
+      type: FULL
+      custom-variation: 357
+      appearance:
+        model: diamond_honey_block # the one that Oraxen makes from the lines of pack
+      breaking:
+        - else: # with any tool
+          hardness: 0.6
+          drops:
+            - item: diamond_honey_block
+
+gold_honeycomb:
+  name: "Gold Honeycomb"
+  material: HONEYCOMB
+  no_auto_update: true
+  PersistentData:
+    - type: STRING
+      key: morebees:bee_type
+      value: gold-bee
+  pack:
+    generate_model: true
+    parent_model: item/generated
+    textures:
+      - morebees:item/gold_honeycomb
+
+gold_honey_block:
+  name: "Gold Honey Block"
+  material: PAPER
+  no_auto_update: true
+  PersistentData:
+    - type: STRING
+      key: morebees:bee_type
+      value: gold-bee
+  pack:
+    generate_model: true
+    parent_model: block/cube_all
+    textures:
+      all: morebees:block/gold_honey_block
+  mechanics:
+    block:
+      type: FULL
+      custom-variation: 358
+      appearance:
+        model: gold_honey_block # the one that Oraxen makes from the lines of pack
+      breaking:
+        - else: # with any tool
+          hardness: 0.6
+          drops:
+            - item: gold_honey_block
+
+iron_honeycomb:
+  name: "Iron Honeycomb"
+  material: HONEYCOMB
+  no_auto_update: true
+  PersistentData:
+    - type: STRING
+      key: morebees:bee_type
+      value: iron-bee
+  pack:
+    generate_model: true
+    parent_model: item/generated
+    textures:
+      - morebees:item/iron_honeycomb
+
+iron_honey_block:
+  name: "Iron Honey Block"
+  material: PAPER
+  no_auto_update: true
+  PersistentData:
+    - type: STRING
+      key: morebees:bee_type
+      value: iron-bee
+  pack:
+    generate_model: true
+    parent_model: block/cube_all
+    textures:
+      all: morebees:block/iron_honey_block
+  mechanics:
+    block:
+      type: FULL
+      custom-variation: 359
+      appearance:
+        model: iron_honey_block # the one that Oraxen makes from the lines of pack
+      breaking:
+        - else: # with any tool
+          hardness: 0.6
+          drops:
+            - item: iron_honey_block

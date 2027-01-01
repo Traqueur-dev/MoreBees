@@ -44,7 +44,7 @@ If a block is broken, the machine waits and keeps what is inside. Two machines s
 
 ## Give them their own look
 
-The [example packs](../examples/item-plugins) have a texture for the three machines, their [menus](#give-them-a-menu-like-minecraft), and an iron and a gold casing to build the large ones. Once a large one is complete, it looks like a single big machine. They also have the frames of the [beehive upgrades](beehive-upgrades.md#change-how-it-looks-on-the-hive), and a [bee jar and a bee box](catch-bees.md#give-them-their-own-look) that show the bees inside. There is one for Nexo, one for ItemsAdder and one for CraftEngine. A resource pack alone cannot do it: it would change every iron block of the world.
+The [example packs](../examples/item-plugins) have a texture for the three machines, their [menus](#give-them-a-menu-like-minecraft), and an iron and a gold casing to build the large ones. Once a large one is complete, it looks like a single big machine. They also have the frames of the [beehive upgrades](beehive-upgrades.md#change-how-it-looks-on-the-hive), and a [bee jar and a bee box](catch-bees.md#give-them-their-own-look) that show the bees inside. The honeycombs and the honey blocks of the five bees [have their textures too](custom-items.md#the-honeycombs-of-the-example-packs). There is one for Nexo, one for Oraxen, one for ItemsAdder and one for CraftEngine. The one for Oraxen needs Oraxen 1.221.0 or newer. A resource pack alone cannot do it: it would change every iron block of the world.
 
 ![The centrifuge, the two casings and the two large centrifuges once they are complete](../examples/item-plugins/preview.png)
 
@@ -54,13 +54,13 @@ The [example packs](../examples/item-plugins) have a texture for the three machi
 
    ```yaml
    bee-box:
-     material: morebees:bee_box # with Nexo: bee_box
+     material: morebees:bee_box # with Nexo or Oraxen: bee_box
      # keep the other lines
    bee-jar:
-     material: morebees:bee_jar # with Nexo: bee_jar
+     material: morebees:bee_jar # with Nexo or Oraxen: bee_jar
      # keep the other lines
    ```
-4. Start the server. With CraftEngine, then run `/ce reload all`: it does not update its resource pack on its own. If the players do not see the textures, look at how the other plugin sends its resource pack.
+4. Start the server. With CraftEngine, then run `/ce reload all`: it does not update its resource pack on its own. If the players do not see the textures, look at how the other plugin sends its resource pack. With Oraxen, the blocks use the variations 350 to 359 of the note block: if one of yours has the same number, change it in `Oraxen/items/morebees.yml`.
 
 The machines already placed on the old blocks stop: take them back before. 4 iron or gold blocks in a square give 4 casings.
 
@@ -72,7 +72,7 @@ With a resource pack, the glass panes disappear and the arrow fills up while the
 
 ![The menus of the three centrifuges](../examples/menu-resource-pack/preview.png)
 
-The packs for Nexo, ItemsAdder and CraftEngine already have these menus. Without these plugins:
+The packs for Nexo, Oraxen, ItemsAdder and CraftEngine already have these menus. Without these plugins:
 
 1. Download `MoreBees-Menus-pack-<version>.zip` from the [release](https://github.com/Traqueur-dev/MoreBees/releases) of your version, and give this resource pack to the players. They need it: without it, they see strange characters in the title and a pink and black square instead of the arrow.
 2. Copy the three files of the folder `machines` of the zip over the ones of `plugins/MoreBees/machines/`. If you changed yours, only copy the part `menu:`.

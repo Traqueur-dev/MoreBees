@@ -1,0 +1,14 @@
+type: shaped
+
+category: building
+
+pattern:
+  - "##"
+  - "##"
+
+result:
+  item: "oraxen:gold_casing"
+  amount: 4
+
+ingredients:
+  "#": "gold_block"

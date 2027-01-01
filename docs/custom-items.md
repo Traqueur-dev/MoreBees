@@ -35,6 +35,30 @@ With ItemsAdder or CraftEngine, only the ids change: `my_pack:mythril`, `my_pack
 
 You can mix Minecraft items and custom items. If two plugins have an item with the same id, MoreBees takes one of them: use different ids. If you leave out `name` and `lore`, the item keeps the ones of its plugin.
 
+## The honeycombs of the example packs
+
+The [example packs](centrifuges.md#give-them-their-own-look) have a honeycomb and a honey block for each of the five bees of the plugin:
+
+![The honeycomb and the honey block of the redstone, emerald, diamond, gold and iron bees](../examples/item-plugins/honeycombs.png)
+
+Install the pack, then change `honey` and `honey-block` of each bee in `config.yml`. Remove their `name` and their `lore`: the pack has the name, and a block loses its lore when it is placed.
+
+```yaml
+    product:
+      additional:
+        material: REDSTONE_ORE
+      honey:
+        material: morebees:redstone_honeycomb # with Nexo or Oraxen: redstone_honeycomb
+      honey-block:
+        material: morebees:redstone_honey_block # with Nexo or Oraxen: redstone_honey_block
+```
+
+For the other bees, write `emerald`, `diamond`, `gold` or `iron` instead of `redstone`. Then run `/morebees reload`.
+
+The honeycombs that players already have still work, but they do not stack with the new ones. The old honey blocks do not work any more: ask the players to craft them back into honeycombs before the change.
+
+These honey blocks can be placed and taken back. To do the same with your own, write the type of the bee in the item, as the packs do: it is the text `morebees:bee_type`, with a value such as `mythril-bee`. Without it, a block that was placed gives an item that MoreBees does not know.
+
 ## Blocks for flowers and mutations
 
 Write the id of the item that places the block. Bees only see blocks. A piece of furniture without any block in the world cannot be a flower.
