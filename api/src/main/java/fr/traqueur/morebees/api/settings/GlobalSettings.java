@@ -2,6 +2,7 @@ package fr.traqueur.morebees.api.settings;
 
 import fr.traqueur.morebees.api.models.BeeType;
 import fr.traqueur.structura.annotations.Options;
+import fr.traqueur.structura.annotations.defaults.DefaultBool;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -20,6 +21,7 @@ import java.util.Optional;
  * @param beeBoxSize   how many bees a bee box takes
  * @param beeJar       the item of the bee jar
  * @param beehiveLore  the lore of the item of an upgraded hive, or null
+ * @param honeyCrafting whether honeycombs and honey blocks are crafted into each other
  */
 public record GlobalSettings(boolean debug,
                              String flyAnimation,
@@ -27,7 +29,8 @@ public record GlobalSettings(boolean debug,
                              ItemStackWrapper beeBox,
                              int beeBoxSize,
                              ItemStackWrapper beeJar,
-                             @Options(optional = true) List<String> beehiveLore
+                             @Options(optional = true) List<String> beehiveLore,
+                             @DefaultBool(true) boolean honeyCrafting
                              ) implements Settings {
 
     /** Adds {@link BeeType#NORMAL} to the bee types. */

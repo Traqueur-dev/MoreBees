@@ -24,6 +24,7 @@ Names and lore use [MiniMessage](https://docs.papermc.io/adventure/minimessage/f
 |-----|----------|--------------|
 | `debug` | yes | `true` writes more details in `logs/latest.log`, not in the console |
 | `fly-animation` | yes | The animation of the [3D models](3d-models.md). Without a plugin for the models, leave it as it is |
+| `honey-crafting` | no | `false` removes the [recipes of the honey](recipes.md#honey). Without it, `true` |
 | `bees` | yes | The list of [bees](#bees) |
 | `bee-jar` | yes | The [item](#items) of the bee jar. `%bee%` in the lore is the bee inside |
 | `bee-box` | yes | The [item](#items) of the bee box. `%bees%` in the lore is the list of bees inside |

@@ -3,8 +3,10 @@ package fr.traqueur.morebees.listeners;
 import fr.traqueur.morebees.api.BeePlugin;
 import fr.traqueur.morebees.api.managers.ToolsManager;
 import fr.traqueur.morebees.api.managers.UpgradesManager;
+import fr.traqueur.morebees.api.serialization.Keys;
 import fr.traqueur.morebees.machines.BeeMachines;
 import org.bukkit.Keyed;
+import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.block.Crafter;
 import org.bukkit.event.EventHandler;
@@ -19,7 +21,8 @@ import org.bukkit.inventory.Recipe;
 import java.util.Arrays;
 
 /**
- * Keeps the tools, the upgrades and the machines from being used in a recipe of Minecraft as the item they are made of.
+ * Keeps the tools, the upgrades and the machines from being used in a recipe of Minecraft as the item they are made of,
+ * and the honeycombs of a bee from becoming an ordinary honeycomb block.
  */
 public class CraftingListener implements Listener {
 
@@ -34,7 +37,7 @@ public class CraftingListener implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onPrepare(PrepareItemCraftEvent event) {
         if (this.isVanillaCraft(event.getRecipe(), event.getInventory().getResult())
-                && this.hasOwnItem(event.getInventory().getMatrix())) {
+                && this.isRefused(event.getRecipe(), event.getInventory().getMatrix())) {
             event.getInventory().setResult(null);
         }
     }
@@ -43,7 +46,7 @@ public class CraftingListener implements Listener {
     public void onCrafter(CrafterCraftEvent event) {
         if (this.isVanillaCraft(event.getRecipe(), event.getResult())
                 && event.getBlock().getState() instanceof Crafter crafter
-                && this.hasOwnItem(crafter.getInventory().getContents())) {
+                && this.isRefused(event.getRecipe(), crafter.getInventory().getContents())) {
             event.setCancelled(true);
         }
     }
@@ -53,6 +56,16 @@ public class CraftingListener implements Listener {
         return recipe instanceof Keyed keyed
                 && keyed.getKey().getNamespace().equals(NamespacedKey.MINECRAFT)
                 && (recipe instanceof ComplexRecipe || recipe.getResult().isSimilar(result));
+    }
+
+    private boolean isRefused(Recipe recipe, ItemStack[] grid) {
+        return this.hasOwnItem(grid)
+                || recipe.getResult().getType() == Material.HONEYCOMB_BLOCK && this.hasHoney(grid);
+    }
+
+    private boolean hasHoney(ItemStack[] grid) {
+        return Arrays.stream(grid)
+                .anyMatch(item -> item != null && item.getPersistentDataContainer().has(Keys.BEE_TYPE.key()));
     }
 
     private boolean hasOwnItem(ItemStack[] grid) {
