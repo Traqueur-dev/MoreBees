@@ -1,0 +1,78 @@
+{
+  "textures": {
+    "front": "morebees:item/large_centrifuge_complete_front",
+    "side": "morebees:item/large_centrifuge_complete_side",
+    "top": "morebees:item/large_centrifuge_complete_top",
+    "particle": "morebees:item/large_centrifuge_complete_side"
+  },
+  "elements": [
+    {
+      "from": [
+        -4,
+        -8,
+        -4
+      ],
+      "to": [
+        20,
+        24,
+        20
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            12,
+            16
+          ],
+          "texture": "#front"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            12,
+            16
+          ],
+          "texture": "#side"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            12,
+            16
+          ],
+          "texture": "#side"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            12,
+            16
+          ],
+          "texture": "#side"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            12,
+            12
+          ],
+          "texture": "#top"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            12,
+            12
+          ],
+          "texture": "#top"
+        }
+      }
+    }
+  ]
+}
