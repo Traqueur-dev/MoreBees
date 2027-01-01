@@ -10,7 +10,7 @@ The changes of MoreBees that matter to a server or to a plugin that uses the API
 - **Recipe files have a new format.** Old files are refused, with a message that names the file. If you never changed them, delete the `recipes/` folder and restart: MoreBees creates it again. If you did, rewrite them with the [recipe documentation](https://github.com/Traqueur-dev/MoreBees/blob/main/docs/recipes.md#files-from-morebees-13-or-older).
 - **Honeycombs no longer become their resource in a crafting grid.** They go in a [centrifuge](https://github.com/Traqueur-dev/MoreBees/blob/main/docs/centrifuges.md). To keep the craft, set `comb-crafting: true` in the new `centrifuge.yml`.
 - The first harvest of an old hive can be big: it gives once all the honeycombs that were never removed from it.
-- Players have to unlock the recipes again in the recipe book.
+- Players have to unlock the recipes again in the recipe book. It happens on its own, as soon as they have one of the ingredients.
 - Bee type and upgrade ids used in commands can only contain letters, digits and `_ - . +`.
 - If your permission plugin ignores the child permissions of `plugin.yml`, also give `morebees.command.help` to the players who use a subcommand.
 - Debug messages are in `logs/latest.log`, no longer in the console.
@@ -67,6 +67,7 @@ The changes of MoreBees that matter to a server or to a plugin that uses the API
 - Upgrade icons were duplicated, or did not face with the hive.
 - Tools and upgrades could be used in the recipes of Minecraft: a jar as a bottle, an upgrade as an ingot.
 - Honeycombs made before a change of name or lore did not work in recipes.
+- The recipes were only in the recipe book once crafted. Now a player unlocks a recipe with the first of its ingredients, as in Minecraft.
 
 ### For developers
 
