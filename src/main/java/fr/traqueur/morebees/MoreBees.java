@@ -25,6 +25,7 @@ import fr.traqueur.morebees.commands.arguments.MachineArgument;
 import fr.traqueur.morebees.commands.arguments.UpgradeArgument;
 import fr.traqueur.morebees.hooks.Hooks;
 import fr.traqueur.morebees.listeners.CraftingListener;
+import fr.traqueur.morebees.listeners.RecipeBookListener;
 import fr.traqueur.morebees.managers.BeeManagerImpl;
 import fr.traqueur.morebees.managers.BeehiveManagerImpl;
 import fr.traqueur.morebees.managers.ToolsManagerImpl;
@@ -61,6 +62,7 @@ public final class MoreBees extends BeePlugin {
     private RecipeLoader recipeLoader;
     private boolean filesLoaded;
     private BeeMachines machines;
+    private RecipeBookListener recipeBook;
     private CommandManager<CommandSender> commandManager;
 
     @Override
@@ -96,6 +98,8 @@ public final class MoreBees extends BeePlugin {
         this.recipesAPI.registerHook(new MoreBeesHook(this, this.machines));
         // After RecipesAPI, which has to choose its recipe first
         this.registerListener(new CraftingListener(this, this.machines));
+        this.recipeBook = new RecipeBookListener(this.getServer(), this.recipesAPI::recipes);
+        this.registerListener(this.recipeBook);
 
         // The item plugins give their items to RecipesAPI and to the machines, so they must exist before them
         Hooks.initAll(this, this.machines);
@@ -115,7 +119,11 @@ public final class MoreBees extends BeePlugin {
         this.registerCommands();
 
         // One tick later every hook is there, but the item plugins may still be loading their items
-        Bukkit.getScheduler().runTask(this, () -> this.checkNames(Hook.getByClass(ItemProviderHook.class).isEmpty()));
+        Bukkit.getScheduler().runTask(this, () -> {
+            this.checkNames(Hook.getByClass(ItemProviderHook.class).isEmpty());
+            // The recipes of the bees are there too, and players can already be online after a /reload
+            this.recipeBook.unlockForOnlinePlayers();
+        });
 
         this.getSLF4JLogger().info("MoreBees has been enabled in {}ms", (System.currentTimeMillis() - startTime));
     }
@@ -155,6 +163,7 @@ public final class MoreBees extends BeePlugin {
         this.recipesAPI.unregisterAll();
         this.loadFiles();
         this.getManager(BeeManager.class).registerRecipes();
+        this.recipeBook.unlockForOnlinePlayers();
         // Called by the reload command, and by the item plugins once their items are loaded
         this.checkNames(true);
     }

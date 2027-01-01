@@ -11,6 +11,10 @@ With Nexo items, [allow them in the recipes](custom-items.md#let-nexo-items-be-c
 
 The `additional` item comes from a [centrifuge](centrifuges.md). To also craft it from 1 honeycomb, set `comb-crafting: true` in `centrifuge.yml`.
 
+## The recipe book
+
+Players unlock a recipe as in Minecraft: as soon as they have one of its ingredients. After `/morebees reload`, online players who already have an ingredient of a new recipe unlock it at once.
+
 ## Turn the recipes off
 
 To write all the recipes with another plugin:
