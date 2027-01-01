@@ -1,6 +1,9 @@
 debug: false
 fly-animation: flying
 
+# false: honeycombs and honey blocks are not crafted into each other, for example to write these recipes with another plugin
+honey-crafting: true
+
 bees:
   - type: redstone-bee
     model-id: 1

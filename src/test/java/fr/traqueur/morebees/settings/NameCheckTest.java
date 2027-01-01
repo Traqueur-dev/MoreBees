@@ -51,7 +51,7 @@ class NameCheckTest {
 
     private static List<String> problems(List<String> foods, List<String> flowers) {
         BeeType bee = new BeeType("ruby-bee", null, "Ruby Bee", foods, flowers, null, null);
-        GlobalSettings settings = new GlobalSettings(false, "flying", List.of(bee), ItemStackWrapper.EMPTY, 10, ItemStackWrapper.EMPTY, null);
+        GlobalSettings settings = new GlobalSettings(false, "flying", List.of(bee), ItemStackWrapper.EMPTY, 10, ItemStackWrapper.EMPTY, null, true);
         return CHECK.problems(settings, new BreedSettings(List.of(), List.of()));
     }
 }
