@@ -44,6 +44,7 @@ The changes of MoreBees that matter to a server or to a plugin that uses the API
 - A bee can mutate with one block of air between it and the block, so it is easier to guide it there with its food.
 - An explosion or a fire drops the upgrade of a hive.
 - One click does one thing: sneaking with shears on an upgraded hive takes the upgrade off, without a harvest.
+- Most libraries are now inside the plugin. Only one is still downloaded the first time.
 - `debug` is off by default.
 - The [documentation](https://github.com/Traqueur-dev/MoreBees/blob/main/docs/README.md) is rewritten, with one page per task.
 
