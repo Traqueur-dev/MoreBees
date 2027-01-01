@@ -70,6 +70,7 @@ The changes of MoreBees that matter to a server or to a plugin that uses the API
 - Tools and upgrades could be used in the recipes of Minecraft: a jar as a bottle, an upgrade as an ingot.
 - Honeycombs made before a change of name or lore did not work in recipes.
 - The recipes were only in the recipe book once crafted. Now a player unlocks a recipe with the first of its ingredients, as in Minecraft.
+- The recipe book showed the custom items as ordinary ones, and a click on a recipe could move the honeycomb of another bee.
 
 ### For developers
 
