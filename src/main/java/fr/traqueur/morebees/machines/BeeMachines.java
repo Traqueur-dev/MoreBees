@@ -6,8 +6,10 @@ import fr.traqueur.ingenia.api.MachineLoader;
 import fr.traqueur.ingenia.api.MachineType;
 import fr.traqueur.morebees.api.BeePlugin;
 import fr.traqueur.morebees.api.hooks.ItemProviderHook;
+import org.bukkit.NamespacedKey;
 import org.bukkit.block.Block;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.persistence.PersistentDataType;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -21,6 +23,8 @@ public final class BeeMachines {
     private final BeePlugin plugin;
     private final Ingenia ingenia;
     private final MachineLoader loader;
+    /** Where Ingenia writes the key of a machine on its item. */
+    private final NamespacedKey marker;
     private Combs combs;
     private List<MachineType> types = List.of();
 
@@ -29,6 +33,7 @@ public final class BeeMachines {
         this.ingenia = Ingenia.create(plugin);
         this.ingenia.registerProcessor("combs", options -> CombProcessor.of(this.combs, options));
         this.loader = this.ingenia.createLoader().addFolder("machines");
+        this.marker = new NamespacedKey(plugin, "machine");
     }
 
     /**
@@ -54,8 +59,16 @@ public final class BeeMachines {
         return this.types.stream().map(type -> type.key().getKey()).toList();
     }
 
+    /**
+     * Finds the machine an item places, even when the item was renamed or has the data of another plugin.
+     */
+    public Optional<MachineType> from(ItemStack item) {
+        String key = item.getPersistentDataContainer().get(this.marker, PersistentDataType.STRING);
+        return this.types.stream().filter(type -> type.key().toString().equals(key)).findFirst();
+    }
+
     public boolean isMachine(@Nullable ItemStack item) {
-        return item != null && this.types.stream().anyMatch(type -> type.item().isSimilar(item));
+        return item != null && this.from(item).isPresent();
     }
 
     /** Closes the menus and saves the machines. */

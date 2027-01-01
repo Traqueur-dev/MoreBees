@@ -4,7 +4,7 @@ paper = "1.21.4-R0.1-SNAPSHOT"
 
 commands = "6.0.0"
 ingenia = "1.1.0"
-recipes = "4.0.0"
+recipes = "4.1.0"
 structura = "3.0.2"
 # The one that Structura asks for
 snakeyaml = "2.6"

@@ -49,7 +49,7 @@ public record MoreBeesHook(BeePlugin plugin, BeeMachines machines) implements Ho
         return Keys.UPGRADE_ID.get(container, UpgradeDataType.INSTANCE)
                 .filter(upgrade -> upgrade.id().equalsIgnoreCase(id))
                 .isPresent()
-                || this.machines.get(id).filter(machine -> machine.item().isSimilar(item)).isPresent();
+                || this.machines.from(item).filter(machine -> machine.key().getKey().equalsIgnoreCase(id)).isPresent();
     }
 
     private Optional<Tool> getTool(String id) {
