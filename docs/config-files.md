@@ -43,7 +43,7 @@ Names and lore use [MiniMessage](https://docs.papermc.io/adventure/minimessage/f
 | `flowers` | yes | Blocks where it takes nectar |
 | `product.honey` | yes | The [item](#items) of the honeycomb |
 | `product.honey-block` | yes | The [item](#items) of the honey block |
-| `product.additional` | yes | The [item](#items) that a honeycomb gives in a [centrifuge](centrifuges.md) |
+| `product.additional` | yes | The [item](#items) that a honeycomb gives in a [centrifuge](centrifuges.md). For several items, [add by-products](centrifuges.md#change-what-the-honeycombs-give) |
 | `model-id` | no | The custom model data of the spawn egg, for a resource pack |
 | `model` | no | The id of its [3D model](3d-models.md) |
 

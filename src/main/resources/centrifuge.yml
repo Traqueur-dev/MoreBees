@@ -14,9 +14,13 @@ by-products:
     chance: 0.25
     consumes: bottle # one item of this slot of the machine
 
-# The bees that are different. For example, half of the diamonds, in twice the time:
+# The bees that are different. For example, half of the diamonds, in twice the time, and some coal:
 # bees:
 #   - bee: diamond-bee
 #     chance: 0.5
 #     time: 2.0
+#     by-products: # only for this bee, in addition to the ones above
+#       - item:
+#           material: COAL
+#         chance: 0.1
 bees: []

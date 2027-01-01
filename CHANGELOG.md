@@ -25,6 +25,7 @@ The changes of MoreBees that matter to a server or to a plugin that uses the API
 - Jobs hook: players are paid when they harvest honeycombs.
 - Mutations can have a `chance`. Breeds and mutations can have `conditions`: biomes, weather and time.
 - Players can get their first custom bee without a command: a wild bee with nectar gives a redstone bee above redstone ore. For an existing server, add this [mutation](https://github.com/Traqueur-dev/MoreBees/blob/main/docs/breeding-and-mutations.md) to `breeds.yml`.
+- A bee can give several items in a centrifuge: `by-products` in its part of `centrifuge.yml`, each with its chance.
 - WorldGuard flag `bee-mutation`, to forbid mutations in a region.
 - The client completes and checks the arguments of the commands.
 - Oraxen string, chorus and shaped blocks and furniture, and ItemsAdder furniture, can be flowers and mutation blocks.
