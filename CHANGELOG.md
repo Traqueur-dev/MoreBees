@@ -19,6 +19,7 @@ The changes of MoreBees that matter to a server or to a plugin that uses the API
 ### Added
 
 - Centrifuges: three machines that turn honeycombs into the resource of their bee, with a chance to also get wax and honey. The two largest are built with several blocks. Their block, menu, fuel, speed and chances are in the config. [Example packs](https://github.com/Traqueur-dev/MoreBees/blob/main/docs/centrifuges.md#give-them-their-own-look) for Nexo, ItemsAdder and CraftEngine give them their own textures, and also have the frames of the upgrades.
+- Particles and a sound show that a large centrifuge is complete. With the example packs, it then looks like a single big machine.
 - The example packs give the centrifuges a menu in the style of Minecraft, with an arrow that fills up. [Another pack](https://github.com/Traqueur-dev/MoreBees/blob/main/docs/centrifuges.md#give-them-a-menu-like-minecraft) has this menu alone, without any other plugin.
 - With these packs, the [bee jar and the bee box](https://github.com/Traqueur-dev/MoreBees/blob/main/docs/catch-bees.md#give-them-their-own-look) show the bees inside, in the color of their species. Another pack does it without any other plugin. A bee can have its own `color` in `config.yml`.
 - The packs are ready to download, as zip files next to the plugin in the [release](https://github.com/Traqueur-dev/MoreBees/releases/tag/v1.4.0).

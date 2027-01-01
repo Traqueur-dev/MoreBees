@@ -51,6 +51,11 @@ class BundledConfigurationTest {
     private static final Path MENU_PACK = Path.of("examples/menu-resource-pack");
     private static final Path TOOL_PACK = Path.of("examples/tool-resource-pack");
     private static final Pattern MENU = Pattern.compile("menu:\\R(?: .*\\R)+");
+    private static final Pattern STRUCTURE_MODEL = Pattern.compile("  model: .*\\R");
+    private static final Map<String, Path> PACK_ASSETS = Map.of(
+            "nexo", Path.of("examples/item-plugins/nexo/plugins/Nexo/pack/assets/morebees"),
+            "itemsadder", Path.of("examples/item-plugins/itemsadder/plugins/ItemsAdder/contents/morebees/resourcepack/assets/morebees"),
+            "craftengine", Path.of("examples/item-plugins/craftengine/plugins/CraftEngine/resources/morebees/resourcepack/assets/morebees"));
 
     @Test
     void configLoadsWithUniqueBeeTypesAndExistingMaterials() {
@@ -231,13 +236,46 @@ class BundledConfigurationTest {
                         .replaceFirst("C: (iron|gold)_block", "C: " + pack.getValue() + "$1_casing");
                 Path file = Path.of("examples/item-plugins", pack.getKey(), "plugins/MoreBees/machines", machine + ".yml");
                 String actual = Files.readString(file);
-                assertEquals(withoutMenu(expected), withoutMenu(actual), file.toString());
+                assertEquals(withoutMenu(expected), STRUCTURE_MODEL.matcher(withoutMenu(actual)).replaceFirst(""), file.toString());
                 assertEquals(menu(Files.readString(MENU_PACK.resolve("machines").resolve(machine + ".yml"))), menu(actual), file.toString());
             }
             String upgrades = Files.readString(Path.of("examples/item-plugins", pack.getKey(), "plugins/MoreBees/upgrades.yml"));
             assertEquals(resource("/upgrades.yml").replaceAll("material: \\w+", ""),
                     upgrades.replaceAll("material: [\\w:]+", "").replaceAll("  display:\\R(?:    .*\\R)+", ""), pack.getKey());
         }
+    }
+
+    @Test
+    void thePacksHaveTheModelOfEveryCompleteMachine() throws IOException {
+        for (Map.Entry<String, Path> pack : PACK_ASSETS.entrySet()) {
+            for (String machine : List.of("large-centrifuge", "elite-centrifuge")) {
+                Map<String, Object> file = new Yaml().load(Files.readString(
+                        Path.of("examples/item-plugins", pack.getKey(), "plugins/MoreBees/machines", machine + ".yml")));
+                Map<?, ?> structure = (Map<?, ?>) file.get("structure");
+                Map<?, ?> model = (Map<?, ?>) structure.get("model");
+                Map<?, ?> shown = (Map<?, ?>) definition(pack.getValue().resolve("items").resolve(path(model.get("name")) + ".json"));
+                Map<String, Object> drawn = new Yaml().load(Files.readString(
+                        pack.getValue().resolve("models").resolve(path(shown.get("model")) + ".json")));
+
+                for (Object texture : ((Map<?, ?>) drawn.get("textures")).values()) {
+                    assertTrue(Files.exists(pack.getValue().resolve("textures").resolve(path(texture) + ".png")), texture.toString());
+                }
+                assertEquals(sizeOf(structure), sizeOf(drawn, (int) model.get("scale")), machine);
+            }
+        }
+    }
+
+    /** The blocks of a structure: its width, its height and its depth. */
+    private static List<Integer> sizeOf(Map<?, ?> structure) {
+        List<List<String>> layers = (List<List<String>>) structure.get("layers");
+        return List.of(layers.getFirst().getFirst().length(), layers.size(), layers.getFirst().size());
+    }
+
+    private static List<Integer> sizeOf(Map<String, Object> model, int scale) {
+        Map<?, ?> box = (Map<?, ?>) ((List<?>) model.get("elements")).getFirst();
+        List<Integer> from = (List<Integer>) box.get("from");
+        List<Integer> to = (List<Integer>) box.get("to");
+        return Stream.of(0, 1, 2).map(axis -> (to.get(axis) - from.get(axis)) * scale / 16).toList();
     }
 
     @Test
