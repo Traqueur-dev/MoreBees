@@ -232,11 +232,28 @@ class BundledConfigurationTest {
 
     @Test
     void theValuesOfACentrifugeRuleAreOptionalAndChecked() {
-        assertEquals(new CentrifugeSettings.BeeRule("iron-bee", 1, 1), rule("bee: iron-bee"));
-        assertEquals(new CentrifugeSettings.BeeRule("iron-bee", 0.5, 2), rule("{bee: iron-bee, chance: 0.5, time: 2.0}"));
+        assertEquals(new CentrifugeSettings.BeeRule("iron-bee", 1, 1, List.of()), rule("bee: iron-bee"));
+        assertEquals(new CentrifugeSettings.BeeRule("iron-bee", 0.5, 2, List.of()), rule("{bee: iron-bee, chance: 0.5, time: 2.0}"));
         assertThrows(StructuraException.class, () -> rule("{bee: iron-bee, chance: 20}"));
         assertThrows(StructuraException.class, () -> rule("{bee: iron-bee, chance: .nan}"));
         assertThrows(StructuraException.class, () -> rule("{bee: iron-bee, time: 0}"));
+    }
+
+    @Test
+    void aBeeCanHaveItsOwnByProducts() {
+        CentrifugeSettings.BeeRule rule = rule("""
+                bee: iron-bee
+                by-products:
+                  - item: {material: IRON_NUGGET}
+                  - item: {material: HONEY_BOTTLE}
+                    chance: 0.5
+                    consumes: bottle
+                """);
+
+        assertEquals(List.of("IRON_NUGGET", "HONEY_BOTTLE"), rule.byProducts().stream().map(product -> product.item().material()).toList());
+        assertEquals(List.of(1.0, 0.5), rule.byProducts().stream().map(CentrifugeSettings.ByProduct::chance).toList());
+        assertEquals("bottle", rule.byProducts().get(1).consumes());
+        assertThrows(StructuraException.class, () -> rule("{bee: iron-bee, by-products: [{item: {material: IRON_NUGGET}, chance: 2}]}"));
     }
 
     private static CentrifugeSettings.BeeRule rule(String yaml) {

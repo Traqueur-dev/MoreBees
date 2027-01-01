@@ -21,9 +21,8 @@ import java.util.Optional;
  *
  * @param key      where an item keeps its type of bee
  * @param contents by type of bee
- * @param extras   what every comb can give
  */
-record Combs(NamespacedKey key, Map<String, Content> contents, List<Extra> extras) {
+record Combs(NamespacedKey key, Map<String, Content> contents) {
 
     /**
      * @param comb     the honeycomb, to recognize it
@@ -31,8 +30,9 @@ record Combs(NamespacedKey key, Map<String, Content> contents, List<Extra> extra
      * @param resource what a comb gives
      * @param chance   the chance to get it
      * @param time     how many times longer it takes
+     * @param extras   what a comb can also give, first the items of its bee, then those of every comb
      */
-    record Content(ItemStack comb, ItemStack block, ItemStack resource, double chance, double time) {}
+    record Content(ItemStack comb, ItemStack block, ItemStack resource, double chance, double time, List<Extra> extras) {}
 
     record Extra(ItemStack item, double chance, @Nullable String consumes) {}
 
@@ -43,27 +43,21 @@ record Combs(NamespacedKey key, Map<String, Content> contents, List<Extra> extra
         CentrifugeSettings settings = plugin.getSettings(CentrifugeSettings.class);
         GlobalSettings global = plugin.getSettings(GlobalSettings.class);
 
+        List<Extra> common = extras(plugin, settings.byProducts(), "by-products");
         Map<String, Content> contents = new HashMap<>();
         for (BeeType bee : global.bees()) {
             if (bee == BeeType.NORMAL) {
                 continue;
             }
             CentrifugeSettings.BeeRule rule = settings.getRule(bee.type())
-                    .orElseGet(() -> new CentrifugeSettings.BeeRule(bee.type(), 1, 1));
+                    .orElseGet(() -> new CentrifugeSettings.BeeRule(bee.type(), 1, 1, List.of()));
+            List<Extra> extras = new ArrayList<>(extras(plugin, rule.byProducts(), "by-products of '" + bee.type() + "'"));
+            extras.addAll(common);
             try {
                 contents.put(bee.type(), new Content(bee.honey(1, false), bee.honey(1, true), bee.productItem(),
-                        rule.chance(), rule.time()));
+                        rule.chance(), rule.time(), List.copyOf(extras)));
             } catch (IllegalArgumentException e) {
                 plugin.getSLF4JLogger().error("The centrifuges refuse the combs of bee '{}': {}", bee.type(), e.getMessage());
-            }
-        }
-
-        List<Extra> extras = new ArrayList<>();
-        for (CentrifugeSettings.ByProduct product : settings.byProducts()) {
-            try {
-                extras.add(new Extra(product.item().build(), product.chance(), product.consumes()));
-            } catch (IllegalArgumentException e) {
-                plugin.getSLF4JLogger().error("centrifuge.yml, by-products: {}", e.getMessage());
             }
         }
 
@@ -72,7 +66,19 @@ record Combs(NamespacedKey key, Map<String, Content> contents, List<Extra> extra
                 plugin.getSLF4JLogger().warn("centrifuge.yml, bees: '{}' is not in config.yml", rule.bee());
             }
         }
-        return new Combs(Keys.BEE_TYPE.key(), Map.copyOf(contents), List.copyOf(extras));
+        return new Combs(Keys.BEE_TYPE.key(), Map.copyOf(contents));
+    }
+
+    private static List<Extra> extras(BeePlugin plugin, List<CentrifugeSettings.ByProduct> products, String field) {
+        List<Extra> extras = new ArrayList<>();
+        for (CentrifugeSettings.ByProduct product : products) {
+            try {
+                extras.add(new Extra(product.item().build(), product.chance(), product.consumes()));
+            } catch (IllegalArgumentException e) {
+                plugin.getSLF4JLogger().error("centrifuge.yml, {}: {}", field, e.getMessage());
+            }
+        }
+        return extras;
     }
 
     /** Eggs have a type of bee too: the material tells them apart. */

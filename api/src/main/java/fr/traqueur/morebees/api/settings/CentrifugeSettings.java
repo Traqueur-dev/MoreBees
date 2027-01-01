@@ -65,13 +65,15 @@ public record CentrifugeSettings(boolean combCrafting,
     /**
      * What is different for the honeycombs of a bee.
      *
-     * @param bee    the type of the bee
-     * @param chance the chance to get its {@code additional} item, from 0 to 1
-     * @param time   how many times longer it takes
+     * @param bee        the type of the bee
+     * @param chance     the chance to get its {@code additional} item, from 0 to 1
+     * @param time       how many times longer it takes
+     * @param byProducts what its honeycombs can give, in addition to what every honeycomb can give
      */
     public record BeeRule(String bee,
                           @DefaultDouble(1.0) double chance,
-                          @DefaultDouble(1.0) double time) implements Loadable {
+                          @DefaultDouble(1.0) double time,
+                          @Options(optional = true) List<ByProduct> byProducts) implements Loadable {
 
         /**
          * Checks the values.
@@ -83,6 +85,7 @@ public record CentrifugeSettings(boolean combCrafting,
             if (!Double.isFinite(time) || time <= 0) {
                 throw new IllegalArgumentException("Time must be above 0.");
             }
+            byProducts = byProducts == null ? List.of() : byProducts;
         }
     }
 }
