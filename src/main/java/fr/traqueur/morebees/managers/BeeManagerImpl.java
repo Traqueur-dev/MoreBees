@@ -92,9 +92,13 @@ public class BeeManagerImpl implements BeeManager {
         ItemStack honey = item("product.honey", () -> bee.honey(1, false));
         ItemStack honeyBlock = item("product.honey-block", () -> bee.honey(1, true));
 
-        // Compared by bee type: the combs already harvested still work when their name or their lore changes
-        Ingredient honeyIngredient = Ingredient.byKey(honey, Keys.BEE_TYPE.key());
-        Ingredient honeyBlockIngredient = Ingredient.byKey(honeyBlock, Keys.BEE_TYPE.key());
+        if (honey.isSimilar(honeyBlock)) {
+            // One item would give four of itself
+            throw new IllegalArgumentException("product.honey and product.honey-block are the same item");
+        }
+        boolean sameMaterial = honey.getType() == honeyBlock.getType();
+        Ingredient honeyIngredient = this.honeyIngredient(honey, sameMaterial);
+        Ingredient honeyBlockIngredient = this.honeyIngredient(honeyBlock, sameMaterial);
 
         RecipesAPI recipes = this.getPlugin().getRecipesAPI();
         if (this.getPlugin().getSettings(CentrifugeSettings.class).combCrafting()) {
@@ -113,6 +117,13 @@ public class BeeManagerImpl implements BeeManager {
                 .ingredient('H', honeyIngredient)
                 .result(honeyBlock)
                 .register();
+    }
+
+    private Ingredient honeyIngredient(ItemStack item, boolean sameMaterial) {
+        // Custom items can share their material: only the whole item tells a comb from a block
+        return sameMaterial ? Ingredient.exact(item)
+                // Compared by bee type: the combs already harvested still work when their name or their lore changes
+                : Ingredient.byKey(item, Keys.BEE_TYPE.key());
     }
 
     private ItemStack item(String field, Supplier<ItemStack> supplier) {

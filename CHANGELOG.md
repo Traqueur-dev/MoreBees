@@ -48,6 +48,7 @@ The changes of MoreBees that matter to a server or to a plugin that uses the API
 ### Fixed
 
 - A harvest did not remove the honeycombs from the hive, so the next one gave them again.
+- With custom items made of the same material, one honeycomb was crafted into four honeycombs.
 - Other plugins can refuse a click, a spawn or a mutation, and nothing is lost.
 - With a recent version of Oraxen, bees were removed from the world.
 - Catching a bee with stacked jars or boxes copied it into the whole stack.
