@@ -47,7 +47,7 @@ The [example packs](../examples/item-plugins) have a texture for the three machi
 ![The centrifuge, the two casings and the two large centrifuges](../examples/item-plugins/preview.png)
 
 1. Start the server once with MoreBees and the other plugin, so that they create their files, then stop it.
-2. Copy the folder `plugins` of the pack over the one of your server. It replaces `MoreBees/upgrades.yml` and the three files of `MoreBees/machines/`: if you changed them, only copy the lines `block:` and `C:` and the part `menu:` of the machines, and `material:` and `display:` of the upgrades.
+2. Download `MoreBees-<plugin>-pack-<version>.zip` from the [release](https://github.com/Traqueur-dev/MoreBees/releases) of your version, and copy its folder `plugins` over the one of your server. It replaces `MoreBees/upgrades.yml` and the three files of `MoreBees/machines/`: if you changed them, only copy the lines `block:` and `C:` and the part `menu:` of the machines, and `material:` and `display:` of the upgrades.
 3. Start the server. With CraftEngine, then run `/ce reload all`: it does not update its resource pack on its own. If the players do not see the textures, look at how the other plugin sends its resource pack.
 
 The machines already placed on the old blocks stop: take them back before. 4 iron or gold blocks in a square give 4 casings.
@@ -60,8 +60,8 @@ With a resource pack, the glass panes disappear and the arrow fills up while the
 
 The packs for Nexo, ItemsAdder and CraftEngine already have these menus. Without these plugins:
 
-1. Zip `assets` and `pack.mcmeta` of the folder [`menu-resource-pack`](../examples/menu-resource-pack), and give this resource pack to the players. They need it: without it, they see strange characters in the title and a pink and black square instead of the arrow.
-2. Copy the three files of its folder `machines` over the ones of `plugins/MoreBees/machines/`. If you changed yours, only copy the part `menu:`.
+1. Download `MoreBees-Menus-pack-<version>.zip` from the [release](https://github.com/Traqueur-dev/MoreBees/releases) of your version, and give this resource pack to the players. They need it: without it, they see strange characters in the title and a pink and black square instead of the arrow.
+2. Copy the three files of the folder `machines` of the zip over the ones of `plugins/MoreBees/machines/`. If you changed yours, only copy the part `menu:`.
 3. Run `/morebees reload`. The machines already placed change too, and keep what is inside.
 
 To draw your own menu:

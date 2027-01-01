@@ -59,7 +59,7 @@ With a resource pack, an upgrade can cover the front of the hive instead of show
 
 With Nexo, ItemsAdder or CraftEngine, take the [pack made for your plugin](centrifuges.md#give-them-their-own-look) instead: it has the same frames, with nothing to change by hand. Without them:
 
-1. Zip what is inside the folder `upgrade-resource-pack`, with `pack.mcmeta` at the root of the zip, and give it to the players.
+1. Download `MoreBees-Upgrades-pack-<version>.zip` from the [release](https://github.com/Traqueur-dev/MoreBees/releases) of your version, and give this resource pack to the players.
 2. In `upgrades.yml`, add `model-id` to the item and `display` to the upgrade:
 
    ```yaml

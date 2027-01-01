@@ -124,9 +124,26 @@ dependencies {
     testImplementation(libs.asm)
 }
 
+// The example packs, zipped for the GitHub release: name of the zip to folder in examples/
+val packs = mapOf(
+    "Nexo" to "item-plugins/nexo",
+    "ItemsAdder" to "item-plugins/itemsadder",
+    "CraftEngine" to "item-plugins/craftengine",
+    "Menus" to "menu-resource-pack",
+    "Upgrades" to "upgrade-resource-pack",
+).map { (name, folder) ->
+    tasks.register<Zip>("zip${name}Pack") {
+        from("examples/$folder") {
+            exclude("preview.png")
+        }
+        archiveFileName.set("MoreBees-$name-pack-${project.version}.zip")
+        destinationDirectory.set(targetFolder.resolve("packs"))
+    }
+}
+
 tasks {
     build {
-        dependsOn(shadowJar)
+        dependsOn(shadowJar, packs)
     }
 
     shadowJar {
