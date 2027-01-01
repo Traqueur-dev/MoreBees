@@ -282,3 +282,264 @@ items:
                 index: 0
                 default: 16237870
           on_false: morebees:item/bee_box
+
+  # The type of the bee makes them the items of MoreBees: a honey block that was placed still works
+  morebees:redstone_honeycomb:
+    material: honeycomb
+    data:
+      item_name: "<!i>Redstone Honeycomb"
+      pdc:
+        morebees:bee_type: redstone-bee
+    model:
+      type: minecraft:model
+      path: morebees:item/redstone_honeycomb
+      generation:
+        parent: minecraft:item/generated
+        textures:
+          layer0: morebees:item/redstone_honeycomb
+
+  morebees:redstone_honey_block:
+    data:
+      item_name: "<!i>Redstone Honey Block"
+      pdc:
+        morebees:bee_type: redstone-bee
+    model: morebees:block/redstone_honey_block
+    behavior:
+      type: block_item
+      block:
+        loot:
+          pools:
+            - rolls: 1
+              conditions:
+                - type: survives_explosion
+              entries:
+                - type: item
+                  item: morebees:redstone_honey_block
+        settings:
+          hardness: 0.6
+          resistance: 0.6
+          is_suffocating: true
+          is_redstone_conductor: true
+          push_reaction: push
+          sounds:
+            break: minecraft:block.coral_block.break
+            fall: minecraft:block.coral_block.fall
+            hit: minecraft:block.coral_block.hit
+            place: minecraft:block.coral_block.place
+            step: minecraft:block.coral_block.step
+        state:
+          auto_state: solid
+          model:
+            path: morebees:block/redstone_honey_block
+            generation:
+              parent: minecraft:block/cube_all
+              textures:
+                all: morebees:block/redstone_honey_block
+
+  morebees:emerald_honeycomb:
+    material: honeycomb
+    data:
+      item_name: "<!i>Emerald Honeycomb"
+      pdc:
+        morebees:bee_type: emerald-bee
+    model:
+      type: minecraft:model
+      path: morebees:item/emerald_honeycomb
+      generation:
+        parent: minecraft:item/generated
+        textures:
+          layer0: morebees:item/emerald_honeycomb
+
+  morebees:emerald_honey_block:
+    data:
+      item_name: "<!i>Emerald Honey Block"
+      pdc:
+        morebees:bee_type: emerald-bee
+    model: morebees:block/emerald_honey_block
+    behavior:
+      type: block_item
+      block:
+        loot:
+          pools:
+            - rolls: 1
+              conditions:
+                - type: survives_explosion
+              entries:
+                - type: item
+                  item: morebees:emerald_honey_block
+        settings:
+          hardness: 0.6
+          resistance: 0.6
+          is_suffocating: true
+          is_redstone_conductor: true
+          push_reaction: push
+          sounds:
+            break: minecraft:block.coral_block.break
+            fall: minecraft:block.coral_block.fall
+            hit: minecraft:block.coral_block.hit
+            place: minecraft:block.coral_block.place
+            step: minecraft:block.coral_block.step
+        state:
+          auto_state: solid
+          model:
+            path: morebees:block/emerald_honey_block
+            generation:
+              parent: minecraft:block/cube_all
+              textures:
+                all: morebees:block/emerald_honey_block
+
+  morebees:diamond_honeycomb:
+    material: honeycomb
+    data:
+      item_name: "<!i>Diamond Honeycomb"
+      pdc:
+        morebees:bee_type: diamond-bee
+    model:
+      type: minecraft:model
+      path: morebees:item/diamond_honeycomb
+      generation:
+        parent: minecraft:item/generated
+        textures:
+          layer0: morebees:item/diamond_honeycomb
+
+  morebees:diamond_honey_block:
+    data:
+      item_name: "<!i>Diamond Honey Block"
+      pdc:
+        morebees:bee_type: diamond-bee
+    model: morebees:block/diamond_honey_block
+    behavior:
+      type: block_item
+      block:
+        loot:
+          pools:
+            - rolls: 1
+              conditions:
+                - type: survives_explosion
+              entries:
+                - type: item
+                  item: morebees:diamond_honey_block
+        settings:
+          hardness: 0.6
+          resistance: 0.6
+          is_suffocating: true
+          is_redstone_conductor: true
+          push_reaction: push
+          sounds:
+            break: minecraft:block.coral_block.break
+            fall: minecraft:block.coral_block.fall
+            hit: minecraft:block.coral_block.hit
+            place: minecraft:block.coral_block.place
+            step: minecraft:block.coral_block.step
+        state:
+          auto_state: solid
+          model:
+            path: morebees:block/diamond_honey_block
+            generation:
+              parent: minecraft:block/cube_all
+              textures:
+                all: morebees:block/diamond_honey_block
+
+  morebees:gold_honeycomb:
+    material: honeycomb
+    data:
+      item_name: "<!i>Gold Honeycomb"
+      pdc:
+        morebees:bee_type: gold-bee
+    model:
+      type: minecraft:model
+      path: morebees:item/gold_honeycomb
+      generation:
+        parent: minecraft:item/generated
+        textures:
+          layer0: morebees:item/gold_honeycomb
+
+  morebees:gold_honey_block:
+    data:
+      item_name: "<!i>Gold Honey Block"
+      pdc:
+        morebees:bee_type: gold-bee
+    model: morebees:block/gold_honey_block
+    behavior:
+      type: block_item
+      block:
+        loot:
+          pools:
+            - rolls: 1
+              conditions:
+                - type: survives_explosion
+              entries:
+                - type: item
+                  item: morebees:gold_honey_block
+        settings:
+          hardness: 0.6
+          resistance: 0.6
+          is_suffocating: true
+          is_redstone_conductor: true
+          push_reaction: push
+          sounds:
+            break: minecraft:block.coral_block.break
+            fall: minecraft:block.coral_block.fall
+            hit: minecraft:block.coral_block.hit
+            place: minecraft:block.coral_block.place
+            step: minecraft:block.coral_block.step
+        state:
+          auto_state: solid
+          model:
+            path: morebees:block/gold_honey_block
+            generation:
+              parent: minecraft:block/cube_all
+              textures:
+                all: morebees:block/gold_honey_block
+
+  morebees:iron_honeycomb:
+    material: honeycomb
+    data:
+      item_name: "<!i>Iron Honeycomb"
+      pdc:
+        morebees:bee_type: iron-bee
+    model:
+      type: minecraft:model
+      path: morebees:item/iron_honeycomb
+      generation:
+        parent: minecraft:item/generated
+        textures:
+          layer0: morebees:item/iron_honeycomb
+
+  morebees:iron_honey_block:
+    data:
+      item_name: "<!i>Iron Honey Block"
+      pdc:
+        morebees:bee_type: iron-bee
+    model: morebees:block/iron_honey_block
+    behavior:
+      type: block_item
+      block:
+        loot:
+          pools:
+            - rolls: 1
+              conditions:
+                - type: survives_explosion
+              entries:
+                - type: item
+                  item: morebees:iron_honey_block
+        settings:
+          hardness: 0.6
+          resistance: 0.6
+          is_suffocating: true
+          is_redstone_conductor: true
+          push_reaction: push
+          sounds:
+            break: minecraft:block.coral_block.break
+            fall: minecraft:block.coral_block.fall
+            hit: minecraft:block.coral_block.hit
+            place: minecraft:block.coral_block.place
+            step: minecraft:block.coral_block.step
+        state:
+          auto_state: solid
+          model:
+            path: morebees:block/iron_honey_block
+            generation:
+              parent: minecraft:block/cube_all
+              textures:
+                all: morebees:block/iron_honey_block

@@ -57,7 +57,7 @@ If you remove `level-1`, `level-2` or `level-3`, also delete its file in the `re
 
 With a resource pack, an upgrade can cover the front of the hive instead of showing a small icon. The [example pack](../examples/upgrade-resource-pack) has a copper, an iron and a gold frame for the three upgrades of the plugin. The players need Minecraft 1.21.4 or newer.
 
-With Nexo, ItemsAdder or CraftEngine, take the [pack made for your plugin](centrifuges.md#give-them-their-own-look) instead: it has the same frames, with nothing to change by hand. Without them:
+With Nexo, Oraxen, ItemsAdder or CraftEngine, take the [pack made for your plugin](centrifuges.md#give-them-their-own-look) instead: it has the same frames, with nothing to change by hand. Without them:
 
 1. Download `MoreBees-Upgrades-pack-<version>.zip` from the [release](https://github.com/Traqueur-dev/MoreBees/releases) of your version, and give this resource pack to the players.
 2. In `upgrades.yml`, add `model-id` to the item and `display` to the upgrade:

@@ -127,3 +127,159 @@ bee_box:
   no_auto_update: true # MoreBees changes this item, Nexo must not write it again
   Components:
     item_model: morebees:bee_box
+
+# The type of the bee makes them the items of MoreBees: a honey block that was placed still works
+redstone_honeycomb:
+  itemname: "Redstone Honeycomb"
+  material: HONEYCOMB
+  PersistentData:
+    - type: STRING
+      key: morebees:bee_type
+      value: redstone-bee
+  Pack:
+    parent_model: item/generated
+    texture: morebees:item/redstone_honeycomb
+  Mechanics:
+    misc:
+      allow_in_vanilla_recipes: true # without it, Nexo refuses the recipes of MoreBees
+
+redstone_honey_block:
+  itemname: "Redstone Honey Block"
+  material: PAPER
+  PersistentData:
+    - type: STRING
+      key: morebees:bee_type
+      value: redstone-bee
+  Pack:
+    parent_model: block/cube_all
+    texture: morebees:block/redstone_honey_block
+  Mechanics:
+    custom_block:
+      type: NOTEBLOCK
+      hardness: 0.6
+    misc:
+      allow_in_vanilla_recipes: true
+
+emerald_honeycomb:
+  itemname: "Emerald Honeycomb"
+  material: HONEYCOMB
+  PersistentData:
+    - type: STRING
+      key: morebees:bee_type
+      value: emerald-bee
+  Pack:
+    parent_model: item/generated
+    texture: morebees:item/emerald_honeycomb
+  Mechanics:
+    misc:
+      allow_in_vanilla_recipes: true # without it, Nexo refuses the recipes of MoreBees
+
+emerald_honey_block:
+  itemname: "Emerald Honey Block"
+  material: PAPER
+  PersistentData:
+    - type: STRING
+      key: morebees:bee_type
+      value: emerald-bee
+  Pack:
+    parent_model: block/cube_all
+    texture: morebees:block/emerald_honey_block
+  Mechanics:
+    custom_block:
+      type: NOTEBLOCK
+      hardness: 0.6
+    misc:
+      allow_in_vanilla_recipes: true
+
+diamond_honeycomb:
+  itemname: "Diamond Honeycomb"
+  material: HONEYCOMB
+  PersistentData:
+    - type: STRING
+      key: morebees:bee_type
+      value: diamond-bee
+  Pack:
+    parent_model: item/generated
+    texture: morebees:item/diamond_honeycomb
+  Mechanics:
+    misc:
+      allow_in_vanilla_recipes: true # without it, Nexo refuses the recipes of MoreBees
+
+diamond_honey_block:
+  itemname: "Diamond Honey Block"
+  material: PAPER
+  PersistentData:
+    - type: STRING
+      key: morebees:bee_type
+      value: diamond-bee
+  Pack:
+    parent_model: block/cube_all
+    texture: morebees:block/diamond_honey_block
+  Mechanics:
+    custom_block:
+      type: NOTEBLOCK
+      hardness: 0.6
+    misc:
+      allow_in_vanilla_recipes: true
+
+gold_honeycomb:
+  itemname: "Gold Honeycomb"
+  material: HONEYCOMB
+  PersistentData:
+    - type: STRING
+      key: morebees:bee_type
+      value: gold-bee
+  Pack:
+    parent_model: item/generated
+    texture: morebees:item/gold_honeycomb
+  Mechanics:
+    misc:
+      allow_in_vanilla_recipes: true # without it, Nexo refuses the recipes of MoreBees
+
+gold_honey_block:
+  itemname: "Gold Honey Block"
+  material: PAPER
+  PersistentData:
+    - type: STRING
+      key: morebees:bee_type
+      value: gold-bee
+  Pack:
+    parent_model: block/cube_all
+    texture: morebees:block/gold_honey_block
+  Mechanics:
+    custom_block:
+      type: NOTEBLOCK
+      hardness: 0.6
+    misc:
+      allow_in_vanilla_recipes: true
+
+iron_honeycomb:
+  itemname: "Iron Honeycomb"
+  material: HONEYCOMB
+  PersistentData:
+    - type: STRING
+      key: morebees:bee_type
+      value: iron-bee
+  Pack:
+    parent_model: item/generated
+    texture: morebees:item/iron_honeycomb
+  Mechanics:
+    misc:
+      allow_in_vanilla_recipes: true # without it, Nexo refuses the recipes of MoreBees
+
+iron_honey_block:
+  itemname: "Iron Honey Block"
+  material: PAPER
+  PersistentData:
+    - type: STRING
+      key: morebees:bee_type
+      value: iron-bee
+  Pack:
+    parent_model: block/cube_all
+    texture: morebees:block/iron_honey_block
+  Mechanics:
+    custom_block:
+      type: NOTEBLOCK
+      hardness: 0.6
+    misc:
+      allow_in_vanilla_recipes: true

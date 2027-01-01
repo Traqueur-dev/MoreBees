@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "morebees:item/bee_jar_bee",
+    "layer1": "morebees:item/bee_jar_filled"
+  }
+}

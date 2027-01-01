@@ -1,0 +1,33 @@
+# The name of the file is the name of the machine
+item:
+  block: oraxen:large_centrifuge
+  name: "<gold>Large Centrifuge"
+  lore: "<gray>Place it, then click it to see the blocks to build around it"
+
+structure:
+  model: { name: "morebees:large_centrifuge_complete", scale: 2 } # covers the blocks once they are all there
+  layers: # from bottom to top. @ is the machine, and the last row is the front
+    - ["CCC", "CCC", "CCC"]
+    - ["CCC", "CCC", "C@C"]
+    - ["CCC", "CCC", "CCC"]
+    - ["CCC", "CCC", "CCC"]
+  parts:
+    C: oraxen:iron_casing
+
+menu:
+  title: "<white><font:morebees:menu>(2)</font></white>Large Centrifuge" # (2): the image behind the slots
+  layout: # I: honeycombs, A: progress, F: fuel, O: results, B: bottles
+    - "   III   "
+    - " F  A  B "
+    - "OOOOOOOOO"
+    - "OOOOOOOOO"
+  slots:
+    B: { name: bottle, item: glass_bottle }
+  arrow: { model: "morebees:progress_arrow_down", custom-model-data: 0 } # from 0 to 100
+
+fuel: { coal: 1600, charcoal: 1600 } # each honeycomb being spun burns its share
+
+processor: combs
+options:
+  ticks: 50         # for one honeycomb
+  bonus-chance: 0.0 # to get the resource twice

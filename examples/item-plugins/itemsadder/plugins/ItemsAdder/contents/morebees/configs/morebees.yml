@@ -93,3 +93,89 @@ items:
     item_model: morebees:bee_box
     auto_update: # MoreBees changes this item, ItemsAdder must not write it again
       enabled: false
+
+  # The type of the bee makes them the items of MoreBees: a honey block that was placed still works
+  redstone_honeycomb:
+    name: "Redstone Honeycomb"
+    material: honeycomb
+    item_model: morebees:redstone_honeycomb
+    nbt: '{components:{"minecraft:custom_data":{PublicBukkitValues:{"morebees:bee_type":"redstone-bee"}}}}'
+
+  redstone_honey_block:
+    name: "Redstone Honey Block"
+    graphics:
+      texture: block/redstone_honey_block
+    nbt: '{components:{"minecraft:custom_data":{PublicBukkitValues:{"morebees:bee_type":"redstone-bee"}}}}'
+    behaviours:
+      block:
+        placed_model:
+          type: REAL_NOTE
+        hardness: 0.6
+
+  emerald_honeycomb:
+    name: "Emerald Honeycomb"
+    material: honeycomb
+    item_model: morebees:emerald_honeycomb
+    nbt: '{components:{"minecraft:custom_data":{PublicBukkitValues:{"morebees:bee_type":"emerald-bee"}}}}'
+
+  emerald_honey_block:
+    name: "Emerald Honey Block"
+    graphics:
+      texture: block/emerald_honey_block
+    nbt: '{components:{"minecraft:custom_data":{PublicBukkitValues:{"morebees:bee_type":"emerald-bee"}}}}'
+    behaviours:
+      block:
+        placed_model:
+          type: REAL_NOTE
+        hardness: 0.6
+
+  diamond_honeycomb:
+    name: "Diamond Honeycomb"
+    material: honeycomb
+    item_model: morebees:diamond_honeycomb
+    nbt: '{components:{"minecraft:custom_data":{PublicBukkitValues:{"morebees:bee_type":"diamond-bee"}}}}'
+
+  diamond_honey_block:
+    name: "Diamond Honey Block"
+    graphics:
+      texture: block/diamond_honey_block
+    nbt: '{components:{"minecraft:custom_data":{PublicBukkitValues:{"morebees:bee_type":"diamond-bee"}}}}'
+    behaviours:
+      block:
+        placed_model:
+          type: REAL_NOTE
+        hardness: 0.6
+
+  gold_honeycomb:
+    name: "Gold Honeycomb"
+    material: honeycomb
+    item_model: morebees:gold_honeycomb
+    nbt: '{components:{"minecraft:custom_data":{PublicBukkitValues:{"morebees:bee_type":"gold-bee"}}}}'
+
+  gold_honey_block:
+    name: "Gold Honey Block"
+    graphics:
+      texture: block/gold_honey_block
+    nbt: '{components:{"minecraft:custom_data":{PublicBukkitValues:{"morebees:bee_type":"gold-bee"}}}}'
+    behaviours:
+      block:
+        placed_model:
+          type: REAL_NOTE
+        hardness: 0.6
+
+  iron_honeycomb:
+    name: "Iron Honeycomb"
+    material: honeycomb
+    item_model: morebees:iron_honeycomb
+    nbt: '{components:{"minecraft:custom_data":{PublicBukkitValues:{"morebees:bee_type":"iron-bee"}}}}'
+
+  iron_honey_block:
+    name: "Iron Honey Block"
+    graphics:
+      texture: block/iron_honey_block
+    nbt: '{components:{"minecraft:custom_data":{PublicBukkitValues:{"morebees:bee_type":"iron-bee"}}}}'
+    behaviours:
+      block:
+        placed_model:
+          type: REAL_NOTE
+        hardness: 0.6

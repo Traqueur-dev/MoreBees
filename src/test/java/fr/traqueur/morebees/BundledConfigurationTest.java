@@ -54,6 +54,7 @@ class BundledConfigurationTest {
     private static final Pattern STRUCTURE_MODEL = Pattern.compile("  model: .*\\R");
     private static final Map<String, Path> PACK_ASSETS = Map.of(
             "nexo", Path.of("examples/item-plugins/nexo/plugins/Nexo/pack/assets/morebees"),
+            "oraxen", Path.of("examples/item-plugins/oraxen/plugins/Oraxen/pack/assets/morebees"),
             "itemsadder", Path.of("examples/item-plugins/itemsadder/plugins/ItemsAdder/contents/morebees/resourcepack/assets/morebees"),
             "craftengine", Path.of("examples/item-plugins/craftengine/plugins/CraftEngine/resources/morebees/resourcepack/assets/morebees"));
 
@@ -228,7 +229,7 @@ class BundledConfigurationTest {
 
     @Test
     void theExamplePacksOnlyChangeTheLookOfTheMachinesAndOfTheUpgrades() throws IOException {
-        Map<String, String> packs = Map.of("nexo", "nexo:", "itemsadder", "itemsadder:morebees:", "craftengine", "craftengine:morebees:");
+        Map<String, String> packs = Map.of("nexo", "nexo:", "oraxen", "oraxen:", "itemsadder", "itemsadder:morebees:", "craftengine", "craftengine:morebees:");
         for (Map.Entry<String, String> pack : packs.entrySet()) {
             for (String machine : MACHINES) {
                 String expected = resource("/machines/" + machine + ".yml")
@@ -336,6 +337,7 @@ class BundledConfigurationTest {
     @Test
     void theToolsLookTheSameInEveryPack() throws IOException {
         Map<String, Object> nexo = new Yaml().load(Files.readString(Path.of("examples/item-plugins/nexo/plugins/Nexo/items/morebees.yml")));
+        Map<String, Object> oraxen = new Yaml().load(Files.readString(Path.of("examples/item-plugins/oraxen/plugins/Oraxen/items/morebees.yml")));
         Map<String, Object> itemsAdder = new Yaml().load(Files.readString(Path.of("examples/item-plugins/itemsadder/plugins/ItemsAdder/contents/morebees/configs/morebees.yml")));
         Map<String, Object> craftEngine = new Yaml().load(Files.readString(Path.of("examples/item-plugins/craftengine/plugins/CraftEngine/resources/morebees/configuration/morebees.yml")));
 
@@ -346,12 +348,50 @@ class BundledConfigurationTest {
             assertLook(look);
 
             assertEquals(look, definition(Path.of("examples/item-plugins/nexo/plugins/Nexo/pack/assets/morebees/items", id + ".json")));
+            assertEquals(look, definition(PACK_ASSETS.get("oraxen").resolve("items").resolve(id + ".json")));
             assertEquals(look, definition(Path.of("examples/item-plugins/itemsadder/plugins/ItemsAdder/contents/morebees/resourcepack/assets/morebees/items", id + ".json")));
             assertEquals(look, craftEngineLook(((Map<?, ?>) ((Map<?, ?>) craftEngine.get("items")).get("morebees:" + id)).get("model")));
 
             assertEquals(Map.of("item_model", "morebees:" + id), ((Map<?, ?>) nexo.get(id)).get("Components"));
+            assertEquals(Map.of("item_model", "morebees:" + id), ((Map<?, ?>) oraxen.get(id)).get("components"));
             assertEquals("morebees:" + id, ((Map<?, ?>) ((Map<?, ?>) itemsAdder.get("items")).get(id)).get("item_model"));
         }
+    }
+
+    @Test
+    void everyBeeHasItsHoneycombAndItsHoneyBlockInEveryPack() throws IOException {
+        for (Map.Entry<String, Path> pack : PACK_ASSETS.entrySet()) {
+            String items = itemsOf(pack.getKey());
+            for (BeeType bee : globalSettings().bees()) {
+                if (bee.product() == null) {
+                    continue;
+                }
+                String name = bee.type().replace("-bee", "");
+                for (String file : List.of("item/" + name + "_honeycomb", "block/" + name + "_honey_block")) {
+                    String id = file.substring(file.indexOf('/') + 1);
+                    Path texture = pack.getValue().resolve("textures").resolve(file + ".png");
+                    BufferedImage image = ImageIO.read(texture.toFile());
+                    assertEquals(16, image.getWidth(), texture.toString());
+                    assertEquals(16, image.getHeight(), texture.toString());
+                    assertEquals(-1, Files.mismatch(PACK_ASSETS.get("nexo").resolve("textures").resolve(file + ".png"), texture), texture.toString());
+
+                    // A honey block that was placed is the item of the plugin: without the type of its bee, MoreBees would refuse it
+                    Matcher item = Pattern.compile("(?m)^ *(?:morebees:)?" + id + ":\\R((?:.+\\R)+)").matcher(items);
+                    assertTrue(item.find(), pack.getKey() + ": " + id);
+                    assertTrue(item.group(1).contains("morebees:bee_type") && item.group(1).contains(bee.type()), pack.getKey() + ": " + id);
+                }
+            }
+        }
+    }
+
+    private static String itemsOf(String pack) throws IOException {
+        StringBuilder items = new StringBuilder();
+        try (Stream<Path> walk = Files.walk(Path.of("examples/item-plugins", pack))) {
+            for (Path file : walk.filter(path -> path.toString().endsWith(".yml") && !path.toString().contains("MoreBees")).toList()) {
+                items.append(Files.readString(file)).append('\n');
+            }
+        }
+        return items.toString();
     }
 
     private static Object definition(Path file) throws IOException {
@@ -399,10 +439,9 @@ class BundledConfigurationTest {
             files = walk.filter(Files::isRegularFile).map(assets::relativize).toList();
         }
         assertFalse(files.isEmpty());
-        for (String pack : List.of("nexo/plugins/Nexo/pack/assets", "itemsadder/plugins/ItemsAdder/contents/morebees/resourcepack/assets",
-                "craftengine/plugins/CraftEngine/resources/morebees/resourcepack/assets")) {
+        for (Path pack : PACK_ASSETS.values()) {
             for (Path file : files) {
-                Path copy = Path.of("examples/item-plugins", pack).resolve(file);
+                Path copy = pack.resolveSibling(file);
                 assertEquals(-1, Files.mismatch(assets.resolve(file), copy), copy.toString());
             }
         }
