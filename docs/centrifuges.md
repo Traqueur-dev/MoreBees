@@ -42,15 +42,34 @@ If a block is broken, the machine waits and keeps what is inside. Two machines s
 
 ## Give them their own look
 
-The [example packs](../examples/item-plugins) have a texture for the three machines, and an iron and a gold casing to build the large ones. They also have the frames of the [beehive upgrades](beehive-upgrades.md#change-how-it-looks-on-the-hive). There is one for Nexo, one for ItemsAdder and one for CraftEngine. A resource pack alone cannot do it: it would change every iron block of the world.
+The [example packs](../examples/item-plugins) have a texture for the three machines, their [menus](#give-them-a-menu-like-minecraft), and an iron and a gold casing to build the large ones. They also have the frames of the [beehive upgrades](beehive-upgrades.md#change-how-it-looks-on-the-hive). There is one for Nexo, one for ItemsAdder and one for CraftEngine. A resource pack alone cannot do it: it would change every iron block of the world.
 
 ![The centrifuge, the two casings and the two large centrifuges](../examples/item-plugins/preview.png)
 
 1. Start the server once with MoreBees and the other plugin, so that they create their files, then stop it.
-2. Copy the folder `plugins` of the pack over the one of your server. It replaces `MoreBees/upgrades.yml` and the three files of `MoreBees/machines/`: if you changed them, only copy the lines `block:` and `C:` of the machines, and `material:` and `display:` of the upgrades.
-3. Start the server. If the players do not see the textures, look at how the other plugin sends its resource pack.
+2. Copy the folder `plugins` of the pack over the one of your server. It replaces `MoreBees/upgrades.yml` and the three files of `MoreBees/machines/`: if you changed them, only copy the lines `block:` and `C:` and the part `menu:` of the machines, and `material:` and `display:` of the upgrades.
+3. Start the server. With CraftEngine, then run `/ce reload all`: it does not update its resource pack on its own. If the players do not see the textures, look at how the other plugin sends its resource pack.
 
 The machines already placed on the old blocks stop: take them back before. 4 iron or gold blocks in a square give 4 casings.
+
+## Give them a menu like Minecraft
+
+With a resource pack, the glass panes disappear and the arrow fills up while the machine works:
+
+![The menus of the three centrifuges](../examples/menu-resource-pack/preview.png)
+
+The packs for Nexo, ItemsAdder and CraftEngine already have these menus. Without these plugins:
+
+1. Zip `assets` and `pack.mcmeta` of the folder [`menu-resource-pack`](../examples/menu-resource-pack), and give this resource pack to the players. They need it: without it, they see strange characters in the title and a pink and black square instead of the arrow.
+2. Copy the three files of its folder `machines` over the ones of `plugins/MoreBees/machines/`. If you changed yours, only copy the part `menu:`.
+3. Run `/morebees reload`. The machines already placed change too, and keep what is inside.
+
+To draw your own menu:
+
+- **The slots** are an image of 162 pixels by 18 for each row, in `textures/gui/`. In the title, `(1)` shows the one of `centrifuge`, `(2)` of `large-centrifuge` and `(3)` of `elite-centrifuge`. When you move a letter of `layout`, move its slot in the image too.
+- **The arrow** is an image in `textures/item/`, with the empty arrow and the full one. `custom-model-data: 0` counts from 0 to 100 with the progress, and the file in `items/` chooses the model to show.
+- **With a pack made for `custom_model_data` only**, remove `model` and choose where it starts: `arrow: { custom-model-data: 1000 }` is a normal arrow that goes from 1000 to 1100.
+- **With the items of another plugin**, give them from empty to full: `arrow: { item: ["nexo:arrow_0", "nexo:arrow_1", "nexo:arrow_2"] }`.
 
 ## Change what the honeycombs give
 

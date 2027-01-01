@@ -15,6 +15,8 @@ import org.bukkit.Material;
 import org.junit.jupiter.api.Test;
 import org.yaml.snakeyaml.Yaml;
 
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -22,9 +24,12 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -43,6 +48,8 @@ class BundledConfigurationTest {
     private static final List<String> RECIPES = List.of("beebox", "beejar", "upgrade-1", "upgrade-2", "upgrade-3",
             "centrifuge", "large-centrifuge", "elite-centrifuge");
     private static final List<String> MACHINES = List.of("centrifuge", "large-centrifuge", "elite-centrifuge");
+    private static final Path MENU_PACK = Path.of("examples/menu-resource-pack");
+    private static final Pattern MENU = Pattern.compile("menu:\\R(?: .*\\R)+");
 
     @Test
     void configLoadsWithUniqueBeeTypesAndExistingMaterials() {
@@ -222,12 +229,103 @@ class BundledConfigurationTest {
                         .replaceFirst("block: \\w+", "block: " + pack.getValue() + machine.replace('-', '_'))
                         .replaceFirst("C: (iron|gold)_block", "C: " + pack.getValue() + "$1_casing");
                 Path file = Path.of("examples/item-plugins", pack.getKey(), "plugins/MoreBees/machines", machine + ".yml");
-                assertEquals(expected, Files.readString(file), file.toString());
+                String actual = Files.readString(file);
+                assertEquals(withoutMenu(expected), withoutMenu(actual), file.toString());
+                assertEquals(menu(Files.readString(MENU_PACK.resolve("machines").resolve(machine + ".yml"))), menu(actual), file.toString());
             }
             String upgrades = Files.readString(Path.of("examples/item-plugins", pack.getKey(), "plugins/MoreBees/upgrades.yml"));
             assertEquals(resource("/upgrades.yml").replaceAll("material: \\w+", ""),
-                    upgrades.replaceAll("material: [\\w:]+", "").replaceAll("  display:\\n(    .*\\n)+", ""), pack.getKey());
+                    upgrades.replaceAll("material: [\\w:]+", "").replaceAll("  display:\\R(?:    .*\\R)+", ""), pack.getKey());
         }
+    }
+
+    @Test
+    void theMenusOfThePacksKeepTheSlotsOfTheMachines() throws IOException {
+        for (String machine : MACHINES) {
+            String bundled = resource("/machines/" + machine + ".yml");
+            String skinned = Files.readString(MENU_PACK.resolve("machines").resolve(machine + ".yml"));
+            assertEquals(withoutMenu(bundled), withoutMenu(skinned), machine);
+
+            List<String> rows = layout(skinned);
+            assertTrue(rows.stream().allMatch(row -> row.length() == 9), machine);
+            for (String letter : List.of("I", "O", "F", "A", "B")) {
+                assertEquals(count(layout(bundled), letter), count(rows, letter), machine + ": " + letter);
+            }
+        }
+    }
+
+    @Test
+    void theMenuPackHasEveryImageAndModelItUses() throws IOException {
+        Path assets = MENU_PACK.resolve("assets/morebees");
+        Map<String, Integer> heights = new HashMap<>();
+        Map<String, Object> font = new Yaml().load(Files.readString(assets.resolve("font/menu.json")));
+        for (Map<?, ?> provider : (List<Map<?, ?>>) font.get("providers")) {
+            if (provider.get("type").equals("bitmap")) {
+                BufferedImage image = ImageIO.read(assets.resolve("textures").resolve(path(provider.get("file"))).toFile());
+                assertEquals(162, image.getWidth());
+                assertEquals(provider.get("height"), image.getHeight());
+                heights.put(((List<?>) provider.get("chars")).getFirst().toString(), image.getHeight());
+            }
+        }
+        for (String machine : MACHINES) {
+            String file = Files.readString(MENU_PACK.resolve("machines").resolve(machine + ".yml"));
+            Matcher letter = Pattern.compile("<font:morebees:menu>\\((.)\\)</font>").matcher(file);
+            assertTrue(letter.find(), machine);
+            assertEquals(layout(file).size() * 18, heights.get(letter.group(1)), machine);
+
+            Matcher arrow = Pattern.compile("model: \"morebees:(\\w+)\"").matcher(file);
+            assertTrue(arrow.find(), machine);
+            String definition = Files.readString(assets.resolve("items").resolve(arrow.group(1) + ".json"));
+            List<String> models = Pattern.compile("\"(morebees:item/[^\"]+)\"").matcher(definition).results().map(model -> model.group(1)).toList();
+            assertTrue(models.size() > 1, machine);
+            for (String model : models) {
+                String content = Files.readString(assets.resolve("models").resolve(path(model) + ".json"));
+                Map<String, Object> read = new Yaml().load(content);
+                for (Object texture : ((Map<?, ?>) read.get("textures")).values()) {
+                    assertTrue(Files.exists(assets.resolve("textures").resolve(path(texture) + ".png")), model);
+                }
+            }
+        }
+    }
+
+    @Test
+    void everyPackHasTheSameMenus() throws IOException {
+        Path assets = MENU_PACK.resolve("assets");
+        List<Path> files;
+        try (Stream<Path> walk = Files.walk(assets)) {
+            files = walk.filter(Files::isRegularFile).map(assets::relativize).toList();
+        }
+        assertFalse(files.isEmpty());
+        for (String pack : List.of("nexo/plugins/Nexo/pack/assets", "itemsadder/plugins/ItemsAdder/contents/morebees/resourcepack/assets",
+                "craftengine/plugins/CraftEngine/resources/morebees/resourcepack/assets")) {
+            for (Path file : files) {
+                Path copy = Path.of("examples/item-plugins", pack).resolve(file);
+                assertEquals(-1, Files.mismatch(assets.resolve(file), copy), copy.toString());
+            }
+        }
+    }
+
+    private static String path(Object id) {
+        return id.toString().substring("morebees:".length());
+    }
+
+    private static String menu(String machine) {
+        Matcher menu = MENU.matcher(machine);
+        assertTrue(menu.find());
+        return menu.group();
+    }
+
+    private static String withoutMenu(String machine) {
+        return MENU.matcher(machine).replaceFirst("");
+    }
+
+    private static List<String> layout(String machine) {
+        Map<String, Object> file = new Yaml().load(machine);
+        return (List<String>) ((Map<?, ?>) file.get("menu")).get("layout");
+    }
+
+    private static long count(List<String> rows, String letter) {
+        return String.join("", rows).chars().filter(slot -> slot == letter.charAt(0)).count();
     }
 
     @Test
