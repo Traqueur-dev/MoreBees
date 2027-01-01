@@ -57,6 +57,7 @@ public class BeeManagerImpl implements BeeManager {
 
     // Hooks that already failed to remove a block
     private final Set<ItemProviderHook> failingHooks = new HashSet<>();
+    private final GrowParticles growParticles = new GrowParticles(this.getPlugin());
 
     public BeeManagerImpl() {
 
@@ -326,7 +327,7 @@ public class BeeManagerImpl implements BeeManager {
 
     @Override
     public boolean canFeed(@NotNull Bee bee) {
-        return !bee.isAdult() || (bee.canBreed() && !bee.isLoveMode());
+        return bee.isAdult() ? bee.canBreed() && !bee.isLoveMode() : !bee.getAgeLock();
     }
 
     @Override
@@ -334,14 +335,16 @@ public class BeeManagerImpl implements BeeManager {
         if(!this.canFeed(bee)) {
             return;
         }
-        if(bee.canBreed()) {
-            bee.getWorld().spawnParticle(Particle.HEART,
-                    bee.getLocation().add(0, 0.1, 0),
-                    7, 0.5, 0.5, 0.5, 0);
+        if(bee.isAdult()) {
             bee.setLoveModeTicks(600);
             bee.setBreedCause(player.getUniqueId());
+            // The client places the hearts itself, above the bee
+            bee.playEffect(EntityEffect.LOVE_HEARTS);
         } else {
-            bee.setAge(bee.getAge() - ((int) (bee.getAge() * 0.1)));
+            // Like the server: a tenth of the remaining time, in whole seconds
+            int seconds = (int) (-bee.getAge() / 20 * 0.1f);
+            bee.setAge(bee.getAge() + seconds * 20);
+            this.growParticles.show(bee);
         }
     }
 

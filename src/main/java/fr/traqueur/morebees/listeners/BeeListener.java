@@ -85,6 +85,10 @@ public class BeeListener implements Listener {
         }
 
         beeManager.getBeeTypeFromEntity(bee).ifPresent(beeType -> {
+            // They eat what the bees of Minecraft eat: the server feeds them
+            if (beeType.equals(BeeType.NORMAL) || beeType.isUnknown()) {
+                return;
+            }
             if (!beeType.isFood(item)) {
                 // Without this the server would feed the bee with any flower
                 if (Tag.ITEMS_BEE_FOOD.isTagged(item.getType())) {
@@ -104,6 +108,8 @@ public class BeeListener implements Listener {
                 item.setAmount(item.getAmount() - 1);
             }
             beeManager.feed(player, bee);
+            // The event is cancelled, so the server does not do it
+            player.swingMainHand();
         });
     }
 

@@ -106,8 +106,8 @@ public interface BeeManager extends Manager {
     @NotNull BeeType computeChildType(@NotNull BeeType mother, @NotNull BeeType father, @NotNull Location location);
 
     /**
-     * Tells whether feeding this bee does something now: it is a baby, or an adult that can breed and is not already
-     * in love.
+     * Tells whether feeding this bee does something now: it is a baby whose age is not locked, or an adult that can
+     * breed and is not already in love.
      *
      * @param bee the bee to check
      * @return true if {@link #feed(Player, Bee)} would do something
@@ -115,7 +115,7 @@ public interface BeeManager extends Manager {
     boolean canFeed(@NotNull Bee bee);
 
     /**
-     * Feeds a bee by a player: a baby grows faster, an adult enters love mode.
+     * Feeds a bee by a player: a baby grows faster, an adult enters love mode. Both show the particles of Minecraft.
      * Nothing happens when {@link #canFeed(Bee)} is false. It does not look at items: the caller checks the food and
      * takes it.
      *
