@@ -1,0 +1,22 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "on_true": {
+      "type": "minecraft:model",
+      "model": "morebees:item/bee_jar_filled",
+      "tints": [
+        {
+          "type": "minecraft:custom_model_data",
+          "index": 0,
+          "default": 16237870
+        }
+      ]
+    },
+    "on_false": {
+      "type": "minecraft:model",
+      "model": "morebees:item/bee_jar"
+    }
+  }
+}

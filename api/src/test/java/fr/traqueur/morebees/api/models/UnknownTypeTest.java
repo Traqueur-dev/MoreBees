@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class UnknownTypeTest {
 
     private static final BeeType IRON = new BeeType("iron-bee", null, "Iron Bee", List.of("IRON_INGOT"), List.of("IRON_BLOCK"),
-            new BeeType.Product(ItemStackWrapper.EMPTY, ItemStackWrapper.EMPTY, ItemStackWrapper.EMPTY), null);
+            new BeeType.Product(ItemStackWrapper.EMPTY, ItemStackWrapper.EMPTY, ItemStackWrapper.EMPTY), null, null);
 
     @Test
     void onlyTheTypesMissingFromTheConfigAreUnknown() {

@@ -57,6 +57,6 @@ class SettingsLookupTest {
     }
 
     private static BeeType bee(String type) {
-        return new BeeType(type, null, type, List.of("IRON_INGOT"), List.of("IRON_BLOCK"), null, null);
+        return new BeeType(type, null, type, List.of("IRON_INGOT"), List.of("IRON_BLOCK"), null, null, null);
     }
 }

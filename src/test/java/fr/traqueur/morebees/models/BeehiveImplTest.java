@@ -14,7 +14,7 @@ class BeehiveImplTest {
     private static final BeeType GOLD = beeType("gold-bee");
 
     private static BeeType beeType(String type) {
-        return new BeeType(type, null, type, List.of("POPPY"), List.of("POPPY"), null, null);
+        return new BeeType(type, null, type, List.of("POPPY"), List.of("POPPY"), null, null, null);
     }
 
     @Test

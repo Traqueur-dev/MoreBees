@@ -89,6 +89,7 @@ bees:
 
   - type: iron-bee
     display-name: <gray>Iron Bee
+    color: "#D8D8D8" # in a bee jar or a bee box, with a resource pack. Without it, the color of the name
     foods:
       - IRON_INGOT
     flowers:

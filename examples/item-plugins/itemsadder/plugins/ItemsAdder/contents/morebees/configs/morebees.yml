@@ -81,3 +81,15 @@ items:
   upgrade_3:
     name: "Level 3 Upgrade"
     item_model: morebees:upgrade_3
+
+  bee_jar:
+    name: "Bee jar"
+    item_model: morebees:bee_jar
+    auto_update: # MoreBees changes this item, ItemsAdder must not write it again
+      enabled: false
+
+  bee_box:
+    name: "Bee box"
+    item_model: morebees:bee_box
+    auto_update: # MoreBees changes this item, ItemsAdder must not write it again
+      enabled: false
