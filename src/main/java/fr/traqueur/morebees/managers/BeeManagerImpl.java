@@ -107,6 +107,9 @@ public class BeeManagerImpl implements BeeManager {
                     .result(item("product.additional", bee::productItem))
                     .register();
         }
+        if (!this.getPlugin().getSettings(GlobalSettings.class).honeyCrafting()) {
+            return;
+        }
         recipes.shapeless(type + "_block_to_honey")
                 .ingredient(honeyBlockIngredient)
                 .result(honey)

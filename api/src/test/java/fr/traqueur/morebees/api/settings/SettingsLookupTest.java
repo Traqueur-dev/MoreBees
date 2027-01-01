@@ -17,7 +17,7 @@ class SettingsLookupTest {
     private static final BeeType GOLD = bee("gold-bee");
 
     private static final GlobalSettings SETTINGS = new GlobalSettings(false, "flying", List.of(IRON, GOLD),
-            ItemStackWrapper.EMPTY, 10, ItemStackWrapper.EMPTY, null);
+            ItemStackWrapper.EMPTY, 10, ItemStackWrapper.EMPTY, null, true);
 
     @Test
     void beeTypeIsFoundByItsExactId() {
@@ -40,7 +40,7 @@ class SettingsLookupTest {
     @Test
     void aDeclaredNormalTypeIsReplacedByTheBuiltInOne() {
         GlobalSettings settings = new GlobalSettings(false, "flying", List.of(bee("normal"), IRON),
-                ItemStackWrapper.EMPTY, 10, ItemStackWrapper.EMPTY, null);
+                ItemStackWrapper.EMPTY, 10, ItemStackWrapper.EMPTY, null, true);
 
         assertEquals(List.of(IRON, BeeType.NORMAL), settings.bees());
         assertEquals(Optional.of(BeeType.NORMAL), settings.getBeeType("normal"));
